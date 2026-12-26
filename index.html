@@ -61,18 +61,25 @@ body{overscroll-behavior-y:contain}
 .head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:20px}.head h2{margin:0;min-width:0}.head button{min-width:44px;font-size:1.3rem}
 .menu{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;border:1px solid #8884;margin-bottom:8px}.menu .off{margin:0}
 .track{display:flex;align-items:center;gap:8px}.track span{flex:1;min-width:0}.track a{flex:0 0 40px;height:40px;line-height:40px;text-align:center;border-radius:99px;background:var(--bg);color:#1ed760;text-decoration:none}
+h1{font-size:2rem;margin:16px 0 12px}
+.top{display:flex;gap:8px}#q{flex:1;min-width:0}.top button{flex:0 0 48px;padding:0;font-size:1.25rem;position:relative}
+#rand{width:48px;margin:0;background:var(--card)}#filter.active::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:9px;background:var(--acc)}
+#filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#filters select{width:100%;min-width:0}#filters .opt{margin:0;grid-column:1/-1}
+#status{margin:10px 4px 8px;font-size:.8rem}
+.rack{display:grid;grid-template-columns:repeat(auto-fill,28px);grid-auto-rows:190px;justify-content:center;column-gap:1px;row-gap:34px;margin:0 -8px;padding:22px 6px 18px;border:solid #6e4022;border-width:14px 10px 18px;border-radius:8px 8px 4px 4px;box-shadow:inset 0 0 0 2px #c5905a,inset 12px 0 18px -8px #000c,inset -12px 0 18px -8px #000c,0 18px 30px #0006;
+background:repeating-linear-gradient(#000a 0,transparent 22px,transparent 190px,#e0ab72 190px 192px,#a8713f 192px 198px,#7a4a28 198px 208px,#000c 208px,#0006 224px) 0 0/100% 224px content-box,repeating-linear-gradient(90deg,#3a2415 0 46px,#2b1a0e 46px 48px,#422a18 48px 92px,#2b1a0e 92px 94px);background-origin:content-box,border-box}
+.rack{background-position:0 0,0 0}
+.cd{width:28px;max-width:none;margin:0}
+.rack .cd.out{transform:translateY(-24px) scale(1.1)}
 </style></head><body>
 <h1>CD-Regal</h1>
 <div id="setup">
-<p>Verbinde dein Spotify-Konto. Trag in deiner Spotify-App als Redirect-URI diese Adresse ein: <b id="uri"></b></p>
-<div class="bar"><input id="cid" placeholder="Client-ID" aria-label="Client-ID"><button id="login">Mit Spotify verbinden</button><button id="demo">Demo ansehen</button></div>
+<p>Dein Spotify als CD-Regal: einmal verbinden, dann kannst du stöbern.</p>
+<div class="bar"><button id="login">Mit Spotify verbinden</button><button id="demo">Demo ansehen</button></div>
 </div>
 <div id="tools" hidden>
-<div class="bar"><input id="q" type="search" placeholder="Album oder Künstler suchen" aria-label="Suchen">
-<select id="sort" aria-label="Sortierung"><option value="az">A bis Z</option><option value="genre">Nach Genre</option><option value="often">Oft gehört</option><option value="rare">Selten gehört</option><option value="recent">Zuletzt gehört</option><option value="old">Lange nicht gehört</option></select>
-<select id="box" aria-label="Fach"></select>
-<select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select></div>
-<button id="rand">🎲 Überrasch mich</button><label class="opt"><input type="checkbox" id="rare"> nur selten gehörte</label>
+<div class="top"><input id="q" type="search" placeholder="Suchen" aria-label="Suchen"><button id="rand" aria-label="Überrasch mich">🎲</button><button id="filter" aria-label="Filter und Sortierung" aria-expanded="false">☰</button></div>
+<div id="filters" hidden><select id="sort" aria-label="Sortierung"><option value="az">A bis Z</option><option value="genre">Nach Genre</option><option value="often">Oft gehört</option><option value="rare">Selten gehört</option><option value="recent">Zuletzt gehört</option><option value="old">Lange nicht gehört</option></select><select id="box" aria-label="Fach"></select><select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select><label class="opt"><input type="checkbox" id="rare"> 🎲 zieht nur selten gehörte</label></div>
 <select id="view" hidden><option value="rack">Regal</option><option value="covers">Cover</option></select>
 <nav aria-label="Ansicht"><button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button></nav>
 </div>
@@ -80,18 +87,19 @@ body{overscroll-behavior-y:contain}
 <p id="status" role="status"></p>
 <div id="shelf"></div>
 <footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="hidden">Ausgeblendete</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
-<button id="ver">Version 2.1 · App aktualisieren</button>
+<button id="ver">Version 2.4 · App aktualisieren</button>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
+const CLIENT_ID='7930041cead24421b1b2db8c40fc52b8';
 const $=id=>document.getElementById(id), redirect=location.origin+location.pathname;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let albums=[];
-$('uri').textContent=redirect; $('cid').value=store.get('cid')||'';
+store.set('cid',CLIENT_ID);
 const say=t=>$('status').textContent=t;
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 
 $('login').onclick=async()=>{
-  const cid=$('cid').value.trim(); if(!cid)return say('Bitte erst die Client-ID eintragen.');
+  const cid=CLIENT_ID;
   const v=b64(crypto.getRandomValues(new Uint8Array(48)));
   store.set('cid',cid); store.set('verifier',v);
   const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
@@ -210,7 +218,7 @@ function tint(a,b){
 }
 function art(a){const c=el(a.img?'img':'div');c.className='ph';if(a.img){c.src=a.img;c.alt='Cover von '+a.name;c.loading='lazy'}else c.style.background=color(a.artist+a.name);return c}
 function render(){
-  boxes();guessLangs();
+  boxes();guessLangs();$('filter').classList.toggle('active',$('sort').value!=='az'||!!$('box').value||!!$('lang').value);
   const q=$('q').value.toLowerCase(),f=$('box').value,byGenre=$('sort').value==='genre',covers=$('view').value==='covers';
   const list=albums.filter(a=>isHidden(a)===showHidden&&(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||tags(a.id).includes(f))&&(!$('lang').value||langOf(a)===$('lang').value))
     .sort((a,b)=>(byGenre?genre(a).localeCompare(genre(b),'de'):0)||(SORT[$('sort').value]?.(a,b)||0)||a.artist.localeCompare(b.artist,'de')||a.name.localeCompare(b.name,'de'));
@@ -289,6 +297,7 @@ function open_(a){
 }
 function show(){$('setup').hidden=true;$('foot').hidden=false;$('tools').hidden=false}
 $('q').oninput=render;
+$('filter').onclick=()=>{const f=$('filters');f.hidden=!f.hidden;$('filter').setAttribute('aria-expanded',!f.hidden)};
 $('hidden').onclick=()=>{showHidden=!showHidden;render();scrollTo(0,0)};
 function drag(node,canStart,move,end){
   let x,y,d=0,on=false;
