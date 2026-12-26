@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CD-Regal</title>
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f2f3f7;--card:#fff;--ink:#161a26;--soft:#666d80;--acc:#4f3fe0;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10131b;--card:#1c2130;--ink:#f0f2f8;--soft:#9aa2b7;--acc:#a89dff;--on:#14102e}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:720px;background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(100px + env(safe-area-inset-bottom))}
+h1{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;margin:22px 0 14px}
+input,button,select,a.b{font:inherit;min-height:44px;padding:8px 16px;border:0;border-radius:14px;background:var(--card);color:inherit;text-decoration:none;box-shadow:0 1px 3px #0001}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#login,a.b{background:var(--acc);color:var(--on);font-weight:800;text-align:center;line-height:28px}
+#setup{background:var(--card);border-radius:24px;padding:4px 20px 20px}#setup b{word-break:break-all}
+#setup .bar{flex-direction:column}#setup input{background:var(--bg)}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+#q,#lfm{flex:1 0 100%;min-width:0}#tools select{border-radius:99px;flex:1;min-width:0}
+#status{color:var(--soft);font-size:.85rem;margin:12px 4px}
+#shelf h2{font-size:1.25rem;margin:24px 4px 10px}
+.rack{display:flex;justify-content:center;flex-wrap:wrap;align-items:flex-end;row-gap:30px;padding:16px 10px 14px;border:8px solid #7a4a28;border-radius:16px;box-shadow:0 14px 30px #0004,inset 0 12px 24px #0008;background:repeating-linear-gradient(transparent 0 190px,#c08a57 190px 193px,#8c5a33 193px 204px,#0008 204px,transparent 216px 220px) content-box,linear-gradient(90deg,#2c1b10,#46301e,#2c1b10)}
+.cd{flex:1 0 32px;max-width:38px;height:190px;min-height:0;padding:10px 0;border-radius:3px;margin-right:2px;writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#fff;box-shadow:inset 3px 0 #fff6,inset -3px 0 #0005,3px 0 6px #0006;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.cd.out{transform:translateY(-24px) scale(1.1)}
+.covers{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 14% 28px;margin:0 -16px;scrollbar-width:none}
+.cover{flex:0 0 72%;max-width:300px;scroll-snap-align:center;padding:0;text-align:center;background:none;box-shadow:none}
+.cover .ph{box-shadow:0 18px 30px #0005;margin-bottom:14px}.cover b{font-size:1.15rem}.cover span{color:var(--soft)}
+.ph{width:100%;aspect-ratio:1;display:block;object-fit:cover;border-radius:10px}
+nav{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:99px;background:var(--card);box-shadow:0 8px 28px #0005}
+nav button{border-radius:99px;min-width:110px;box-shadow:none}nav [aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:800}
+dialog:focus{outline:0}dialog{margin:auto auto 0;width:100%;max-width:480px;max-height:90vh;border:0;border-radius:28px 28px 0 0;padding:28px 24px calc(24px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#080a10b0;backdrop-filter:blur(8px)}
+dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}@keyframes sheet{from{transform:translateY(100%)}}
+.stage{position:relative;width:68%;margin:0 0 0 4%}.stage .ph{position:relative;z-index:1;box-shadow:0 12px 28px #0007}
+.disc{position:absolute;inset:3%;border-radius:50%;background:radial-gradient(circle,var(--card) 0 8%,#999 9% 16%,transparent 17%),conic-gradient(#ccd,#a8cde0,#f4f4f4,#d8bfe0,#ccd,#bde0cc,#ccd);animation:slide .8s .25s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes slide{to{transform:translateX(42%) rotate(240deg)}}
+dialog h2{margin:20px 0 0;line-height:1.2}dialog p{margin:4px 0 16px;color:var(--soft)}
+dialog input{flex:1 0 100%;background:var(--bg)}dialog .bar>a,dialog .bar>button{flex:1}dialog button{background:var(--bg)}
+ol{padding-left:24px}li{padding:8px 0;border-bottom:1px solid #8883}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+.cover>button{display:block;width:100%;padding:0;background:none;box-shadow:none}.cover>a{display:inline-block;margin-top:12px}
+#rand{width:100%;margin-top:8px;background:var(--acc);color:var(--on);font-weight:800}.opt{display:flex;align-items:center;gap:8px;margin:8px 4px 0;color:var(--soft)}.opt input{min-height:0;box-shadow:none}footer{flex-wrap:wrap;display:flex;gap:8px;justify-content:center;margin-top:24px}
+</style></head><body>
+<h1>CD-Regal</h1>
+<div id="setup">
+<p>Verbinde dein Spotify-Konto. Trag in deiner Spotify-App als Redirect-URI diese Adresse ein: <b id="uri"></b></p>
+<div class="bar"><input id="cid" placeholder="Client-ID" aria-label="Client-ID"><button id="login">Mit Spotify verbinden</button><button id="demo">Demo ansehen</button></div>
+</div>
+<div id="tools" hidden>
+<div class="bar"><input id="q" type="search" placeholder="Album oder Künstler suchen" aria-label="Suchen">
+<select id="sort" aria-label="Sortierung"><option value="az">A bis Z</option><option value="genre">Nach Genre</option><option value="often">Oft gehört</option><option value="rare">Selten gehört</option><option value="recent">Zuletzt gehört</option><option value="old">Lange nicht gehört</option></select>
+<select id="box" aria-label="Fach"></select>
+<button id="reload" aria-label="Neu laden">↻</button>
+<input id="lfm" placeholder="Last.fm-API-Key für Genres" hidden></div>
+<button id="rand">🎲 Überrasch mich</button><label class="opt"><input type="checkbox" id="rare"> nur selten gehörte</label>
+<select id="view" hidden><option value="rack">Regal</option><option value="covers">Cover</option></select>
+<nav aria-label="Ansicht"><button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button></nav>
+</div>
+<p id="status" role="status"></p>
+<div id="shelf"></div>
+<footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" hidden></footer>
+<dialog id="case" tabindex="-1"></dialog>
+<script>
+const $=id=>document.getElementById(id), redirect=location.origin+location.pathname;
+const store={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let albums=[];
+$('uri').textContent=redirect; $('cid').value=store.get('cid')||'';
+const say=t=>$('status').textContent=t;
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+
+$('login').onclick=async()=>{
+  const cid=$('cid').value.trim(); if(!cid)return say('Bitte erst die Client-ID eintragen.');
+  const v=b64(crypto.getRandomValues(new Uint8Array(48)));
+  store.set('cid',cid); store.set('verifier',v);
+  const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:redirect,scope:'user-library-read user-top-read user-read-recently-played',code_challenge_method:'S256',code_challenge:c});
+};
+async function token(params){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:store.get('cid'),...params})});
+  if(!r.ok){store.set('tok',null);throw Error('Anmeldung abgelaufen. Seite neu laden und neu verbinden.')}
+  const d=await r.json();
+  store.set('tok',{a:d.access_token,r:d.refresh_token||params.refresh_token,exp:Date.now()+(d.expires_in-60)*1000});
+}
+async function api(url){
+  if(Date.now()>store.get('tok').exp) await token({grant_type:'refresh_token',refresh_token:store.get('tok').r});
+  const r=await fetch(url,{headers:{Authorization:'Bearer '+store.get('tok').a}});
+  if(r.status===429){const s=+r.headers.get('Retry-After')||5;if(s>60)throw Error('Spotify-Limit erreicht. Versuch es später noch mal.');await new Promise(f=>setTimeout(f,s*1000));return api(url)}
+  if(!r.ok)throw Error('Spotify-Fehler '+r.status+'. Ist dein Konto in der App freigeschaltet?');
+  return r.json();
+}
+async function all(path,label){
+  let url='https://api.spotify.com/v1/me/'+path+'?limit=50',out=[];
+  while(url){const d=await api(url);out.push(...d.items);url=d.next;say(label+': '+out.length+' geladen …')}
+  return out;
+}
+const slim=a=>({id:a.id,name:a.name,artist:a.artists[0].name,img:a.images[0]?.url,tracks:[]});
+async function load(){
+  const map=new Map();
+  for(const {album:a} of await all('albums','Alben')){const x=slim(a);x.saved=true;x.tracks=a.tracks.items.map(t=>t.name);map.set(a.id,x)}
+  for(const {track:t} of await all('tracks','Gelikte Songs')){
+    let x=map.get(t.album.id); if(!x)map.set(t.album.id,x=slim(t.album));
+    if(!x.saved)x.tracks.push(t.name);
+  }
+  albums=[...map.values()].filter(x=>x.saved||x.tracks.length>=3).sort((a,b)=>a.artist.localeCompare(b.artist));
+  store.set('albums',albums); render();
+}
+function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 32%)`}
+function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
+const fach=store.get('fach')||{}, genres=store.get('genres')||{};
+const score={}, last=store.get('last')||{};
+const SORT={often:(a,b)=>(score[b.id]||0)-(score[a.id]||0),rare:(a,b)=>(score[a.id]||0)-(score[b.id]||0),recent:(a,b)=>(last[b.id]||0)-(last[a.id]||0),old:(a,b)=>(last[a.id]||0)-(last[b.id]||0)};
+async function history_(){
+  if(!store.get('tok'))return;
+  try{
+    for(const {track:t,played_at} of (await api('https://api.spotify.com/v1/me/player/recently-played?limit=50')).items)last[t.album.id]=Math.max(last[t.album.id]||0,Date.parse(played_at));
+    store.set('last',last);
+    const sum={};let url='https://api.spotify.com/v1/me/top/tracks?time_range=long_term&limit=50',rank=0;
+    while(url&&rank<200){const d=await api(url);for(const t of d.items)sum[t.album.id]=(sum[t.album.id]||0)+200-rank++;url=d.next}
+    Object.assign(score,sum);render();sync();
+  }catch(e){if(e.message.includes('403')){$('setup').hidden=false;say('Bitte einmal neu auf „Mit Spotify verbinden“ tippen, damit die App deinen Hörverlauf lesen darf.')}else say(e.message)}
+}
+const NAME='CD-Regal Sicherung', FILE='cd-regal.json';
+async function gh(path,method='GET',body){
+  const r=await fetch('https://api.github.com/gists'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+store.get('gh'),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(!r.ok){if(r.status===404)store.set('gist',null);throw Error('Online-Abgleich fehlgeschlagen ('+r.status+'). Prüf den GitHub-Schlüssel.')}
+  return r.json();
+}
+async function syncNow(){
+  if(!store.get('gh'))return;
+  let id=store.get('gist');
+  for(let page=1;!id;page++){const l=await gh('?per_page=100&page='+page);id=l.find(g=>g.description===NAME)?.id;if(l.length<100)break}
+  let remote='';
+  if(id){
+    remote=(await gh('/'+id)).files[FILE]?.content||'';
+    const d=JSON.parse(remote||'{}');
+    if((d.stamp||0)>(store.get('stamp')||0)){for(const k in fach)delete fach[k];Object.assign(fach,d.fach);store.set('fach',fach);store.set('stamp',d.stamp)}
+    for(const k in d.last||{})last[k]=Math.max(last[k]||0,d.last[k]);
+    store.set('last',last);
+  }
+  const content=JSON.stringify({fach,last,stamp:store.get('stamp')||0});
+  if(content!==remote){const files={[FILE]:{content}};id=(id?await gh('/'+id,'PATCH',{files}):await gh('','POST',{description:NAME,public:false,files})).id}
+  store.set('gist',id);
+  if(albums.length&&!$('case').open)render();
+}
+let queue=Promise.resolve();
+const sync=()=>queue=queue.then(syncNow).catch(e=>say(e.message));
+const genre=a=>a.genre||genres[a.artist]||'Ohne Genre';
+function boxes(){const v=$('box').value;$('box').replaceChildren(...['',...new Set(Object.values(fach))].map(n=>new Option(n||'Alle Fächer',n)));$('box').value=v;if($('box').selectedIndex<0)$('box').value=''}
+function item(a,covers){
+  const b=el('button',covers?'':a.artist+'  |  '+a.name);let card=b;
+  if(covers){card=el('div');card.className='cover';card.append(b);if(!a.demo)card.append(link(a));b.append(art(a),el('b',a.name),el('br'),el('span',a.artist));b.onclick=()=>open_(a)}
+  else{b.className='cd';b.dataset.id=a.id;b.style.background=tints[a.id]||color(a.artist+a.name);if(a.img&&!tints[a.id])tint(a,b);b.onclick=()=>{b.classList.add('out');setTimeout(()=>{b.classList.remove('out');open_(a)},320)}}
+  return card;
+}
+function link(a){const l=el('a','▶ In Spotify hören');l.className='b';l.href='https://open.spotify.com/album/'+a.id;l.target='_blank';l.rel='noopener';return l}
+const tints=store.get('tints')||{};
+function tint(a,b){
+  const i=new Image();i.crossOrigin='anonymous';
+  i.onload=()=>{try{
+    const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(i,0,0,16,16);
+    const p=x.getImageData(0,0,16,16).data;let r=0,g=0,bl=0,n=0;
+    for(let k=0;k<p.length;k+=4){const w=1+(Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2]))**2/500;r+=p[k]*w;g+=p[k+1]*w;bl+=p[k+2]*w;n+=w}
+    const f=Math.min(1,110/((.3*r+.6*g+.1*bl)/n||1));
+    b.style.background=tints[a.id]=`rgb(${[r,g,bl].map(v=>Math.round(v/n*f))})`;store.set('tints',tints);
+  }catch{}};
+  i.src=a.img;
+}
+function art(a){const c=el(a.img?'img':'div');c.className='ph';if(a.img){c.src=a.img;c.alt='Cover von '+a.name;c.loading='lazy'}else c.style.background=color(a.artist+a.name);return c}
+function render(){
+  boxes();
+  const q=$('q').value.toLowerCase(),f=$('box').value,byGenre=$('sort').value==='genre',covers=$('view').value==='covers';
+  const list=albums.filter(a=>(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||fach[a.id]===f))
+    .sort((a,b)=>(byGenre?genre(a).localeCompare(genre(b),'de'):0)||(SORT[$('sort').value]?.(a,b)||0)||a.artist.localeCompare(b.artist,'de')||a.name.localeCompare(b.name,'de'));
+  const groups=new Map();
+  for(const a of list){const g=byGenre?genre(a):'';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(a)}
+  $('shelf').replaceChildren(...[...groups].flatMap(([g,items])=>{const d=el('div');d.className=covers?'covers':'rack';d.append(...items.map(a=>item(a,covers)));return g?[el('h2',g),d]:[d]}));
+  say(list.length?list.length+' CDs':'Keine CDs gefunden.');
+}
+let busy=false;
+async function loadGenres(){
+  const key=$('lfm').value.trim();store.set('lfm',key);
+  if(!key||busy)return;busy=true;
+  const open=[...new Set(albums.filter(a=>!a.demo&&!(a.artist in genres)).map(a=>a.artist))];
+  try{for(const [i,name] of open.entries()){
+    const d=await(await fetch('https://ws.audioscrobbler.com/2.0/?'+new URLSearchParams({method:'artist.gettoptags',artist:name,api_key:key,format:'json'}))).json();
+    if(d.error&&d.error!==6)throw Error('Last.fm: '+d.message);
+    const t=d.toptags?.tag.find(t=>t.name.toLowerCase()!=='seen live')?.name;
+    genres[name]=t?t[0].toUpperCase()+t.slice(1).toLowerCase():'Ohne Genre';
+    store.set('genres',genres);say('Genres: '+(i+1)+' von '+open.length);
+    await new Promise(f=>setTimeout(f,250));
+  }render()}catch(e){say(e.message)}
+  busy=false;
+}
+function open_(a){
+  const stage=el('div'),disc=el('div');stage.className='stage';disc.className='disc';stage.append(disc,art(a));
+  const ol=el('ol');ol.append(...a.tracks.map(t=>el('li',t)));
+  const bar=el('div');bar.className='bar';
+  const inp=el('input');inp.placeholder='Fach, z. B. Sommer';inp.value=fach[a.id]||'';inp.setAttribute('list','names');
+  const names=el('datalist');names.id='names';names.append(...[...new Set(Object.values(fach))].map(n=>new Option(n)));
+  const x=el('button','Zurück ins Regal');
+  x.onclick=()=>$('case').close();
+  $('case').onclose=()=>{const n=inp.value.trim(),changed=n!==(fach[a.id]||'');n?fach[a.id]=n:delete fach[a.id];store.set('fach',fach);render();if(changed){store.set('stamp',Date.now());sync()}};
+  bar.append(inp,names);
+  if(!a.demo)bar.append(link(a));
+  bar.append(x);
+  $('case').replaceChildren(stage,el('h2',a.name),el('p',a.artist),bar,ol);$('case').showModal();$('case').focus();
+}
+function show(){$('setup').hidden=true;$('foot').hidden=false;$('tools').hidden=false}
+$('q').oninput=render;
+$('rand').onclick=()=>{
+  const q=$('q').value.toLowerCase(),f=$('box').value;
+  let list=albums.filter(a=>(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||fach[a.id]===f));
+  if($('rare').checked){const r=list.filter(a=>!score[a.id]);list=r.length?r:[...list].sort(SORT.rare).slice(0,Math.ceil(list.length/4))}
+  if(!list.length)return say('Keine CDs gefunden.');
+  const a=list[Math.random()*list.length|0],b=document.querySelector('.cd[data-id="'+a.id+'"]');
+  if(b){b.scrollIntoView({block:'center'});b.click()}else open_(a);
+};
+$('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({fach,last})],{type:'application/json'}));l.download='cd-regal-sicherung.json';l.click()};
+$('cloud').onclick=()=>{$('gh').hidden=!$('gh').hidden};
+$('gh').onchange=async()=>{store.set('gh',$('gh').value.trim());store.set('gist',null);$('gh').value='';$('gh').hidden=true;await sync();if(store.get('gist'))say('Online-Abgleich ist aktiv.')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string')fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$('view').value=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('case').onclick=e=>{if(e.target===$('case')&&e.clientY<$('case').getBoundingClientRect().top)$('case').close()};$('view').onchange=render;$('box').onchange=render;
+$('lfm').value=store.get('lfm')||'';$('lfm').onchange=loadGenres;
+$('sort').onchange=()=>{$('lfm').hidden=$('sort').value!=='genre';render();if(!$('lfm').hidden)loadGenres()};
+$('reload').onclick=()=>store.get('tok')?load().catch(e=>say(e.message)):location.reload();
+$('demo').onclick=()=>{albums=Array.from({length:36},(_,i)=>({demo:true,id:'demo'+i,genre:['Indie','Pop','Rock'][i%3],name:'Beispielalbum '+(i+1),artist:'Band '+'ABCDEF'[i%6],tracks:['Erster Song','Zweiter Song','Dritter Song']}));show();render()};
+(async()=>{
+  const code=new URLSearchParams(location.search).get('code');
+  try{
+    if(code){history.replaceState(null,'',redirect);await token({grant_type:'authorization_code',code,redirect_uri:redirect,code_verifier:store.get('verifier')})}
+    if(!store.get('tok'))return;
+    show();await sync();albums=store.get('albums')||[];albums.length?render():await load();await history_();
+  }catch(e){say(e.message)}
+})();
+</script></body></html>

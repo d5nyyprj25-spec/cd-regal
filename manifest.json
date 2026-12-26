@@ -1,0 +1,1 @@
+{"name": "CD-Regal", "short_name": "CD-Regal", "start_url": "./", "display": "standalone", "background_color": "#10131b", "theme_color": "#10131b", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
