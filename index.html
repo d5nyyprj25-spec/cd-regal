@@ -79,7 +79,7 @@ background:repeating-linear-gradient(#000a 0,transparent 22px,transparent 190px,
 </div>
 <div id="tools" hidden>
 <div class="top"><input id="q" type="search" placeholder="Suchen" aria-label="Suchen"><button id="rand" aria-label="Überrasch mich">🎲</button><button id="filter" aria-label="Filter und Sortierung" aria-expanded="false">☰</button></div>
-<div id="filters" hidden><select id="sort" aria-label="Sortierung"><option value="az">A bis Z</option><option value="genre">Nach Genre</option><option value="often">Oft gehört</option><option value="rare">Selten gehört</option><option value="recent">Zuletzt gehört</option><option value="old">Lange nicht gehört</option></select><select id="box" aria-label="Fach"></select><select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select><label class="opt"><input type="checkbox" id="rare"> 🎲 zieht nur selten gehörte</label></div>
+<div id="filters" hidden><select id="sort" aria-label="Sortierung"><option value="az">A bis Z</option><option value="genre">Nach Genre</option><option value="often">Oft gehört</option><option value="rare">Selten gehört</option><option value="recent">Zuletzt gehört</option><option value="old">Lange nicht gehört</option><option value="new">Neu hinzugefügt</option><option value="first">Am längsten dabei</option></select><select id="box" aria-label="Fach"></select><select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select><label class="opt"><input type="checkbox" id="rare"> 🎲 zieht nur selten gehörte</label></div>
 <select id="view" hidden><option value="rack">Regal</option><option value="covers">Cover</option></select>
 <nav aria-label="Ansicht"><button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button></nav>
 </div>
@@ -87,7 +87,7 @@ background:repeating-linear-gradient(#000a 0,transparent 22px,transparent 190px,
 <p id="status" role="status"></p>
 <div id="shelf"></div>
 <footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="hidden">Ausgeblendete</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
-<button id="ver">Version 2.4 · App aktualisieren</button>
+<button id="ver">Version 2.5 · App aktualisieren</button>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
 const CLIENT_ID='7930041cead24421b1b2db8c40fc52b8';
@@ -126,10 +126,10 @@ async function all(path,label){
 const slim=a=>({id:a.id,name:a.name,artist:a.artists[0].name,img:a.images[0]?.url,tracks:[],ids:[]});
 async function load(){
   const map=new Map();
-  for(const {album:a} of await all('albums','Alben')){const x=slim(a);x.saved=true;x.tracks=a.tracks.items.map(t=>t.name);x.ids=a.tracks.items.map(t=>t.id);map.set(a.id,x)}
-  for(const {track:t} of await all('tracks','Gelikte Songs')){
+  for(const {album:a,added_at} of await all('albums','Alben')){const x=slim(a);x.saved=true;x.added=Date.parse(added_at);x.tracks=a.tracks.items.map(t=>t.name);x.ids=a.tracks.items.map(t=>t.id);map.set(a.id,x)}
+  for(const {track:t,added_at} of await all('tracks','Gelikte Songs')){
     let x=map.get(t.album.id); if(!x)map.set(t.album.id,x=slim(t.album));
-    if(!x.saved){x.tracks.push(t.name);x.ids.push(t.id)}
+    if(!x.saved){x.tracks.push(t.name);x.ids.push(t.id);x.added=Math.min(x.added||Infinity,Date.parse(added_at))}
   }
   albums=[...map.values()].filter(x=>x.saved||x.tracks.length>=3).sort((a,b)=>a.artist.localeCompare(b.artist));
   store.set('albums',albums); render(); say(albums.length+' CDs, Stand '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr');
@@ -138,7 +138,7 @@ function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
 const fach=store.get('fach')||{}, genres=store.get('genres3')||{};
 const score={}, last=store.get('last')||{};
-const SORT={often:(a,b)=>(score[b.id]||0)-(score[a.id]||0),rare:(a,b)=>(score[a.id]||0)-(score[b.id]||0),recent:(a,b)=>(last[b.id]||0)-(last[a.id]||0),old:(a,b)=>(last[a.id]||0)-(last[b.id]||0)};
+const SORT={new:(a,b)=>(b.added||0)-(a.added||0),first:(a,b)=>(a.added||Infinity)-(b.added||Infinity)||0,often:(a,b)=>(score[b.id]||0)-(score[a.id]||0),rare:(a,b)=>(score[a.id]||0)-(score[b.id]||0),recent:(a,b)=>(last[b.id]||0)-(last[a.id]||0),old:(a,b)=>(last[a.id]||0)-(last[b.id]||0)};
 async function history_(){
   if(!store.get('tok'))return;
   try{
@@ -163,11 +163,11 @@ async function syncNow(){
   if(id){
     remote=(await gh('/'+id)).files[FILE]?.content||'';
     const d=JSON.parse(remote||'{}');
-    if((d.stamp||0)>(store.get('stamp')||0)){for(const k in fach)delete fach[k];Object.assign(fach,d.fach);store.set('fach',fach);for(const k in hide)delete hide[k];Object.assign(hide,d.hide);for(const k in langs)delete langs[k];Object.assign(langs,d.langs);store.set('langs',langs);store.set('hide',hide);store.set('stamp',d.stamp)}
+    if((d.stamp||0)>(store.get('stamp')||0)){for(const k in fach)delete fach[k];Object.assign(fach,d.fach);store.set('fach',fach);for(const k in hide)delete hide[k];Object.assign(hide,d.hide);for(const k in langs)delete langs[k];Object.assign(langs,d.langs);for(const k in myg)delete myg[k];Object.assign(myg,d.myg);store.set('myg',myg);store.set('langs',langs);store.set('hide',hide);store.set('stamp',d.stamp)}
     for(const k in d.last||{})last[k]=Math.max(last[k]||0,d.last[k]);
     store.set('last',last);
   }
-  const content=JSON.stringify({fach,last,hide,langs,stamp:store.get('stamp')||0});
+  const content=JSON.stringify({fach,last,hide,langs,myg,stamp:store.get('stamp')||0});
   if(content!==remote){const files={[FILE]:{content}};id=(id?await gh('/'+id,'PATCH',{files}):await gh('','POST',{description:NAME,public:false,files})).id}
   store.set('gist',id);
   if(albums.length&&!$('case').open)render();
@@ -194,7 +194,9 @@ function guessLangs(){
   guess=Object.fromEntries(Object.entries(sum).map(([k,[d,e]])=>[k,d>e?'de':e>d?'en':'?']));
 }
 const langOf=a=>langs[a.artist]||guess[a.artist]||'?';
-const genre=a=>a.genre||genres[a.id]||'Ohne Genre';
+const myg=store.get('myg')||{};
+const GENRES=['Pop','Rock','Indie','Alternative','Hip-Hop/Rap','Deutschrap','R&B/Soul','Electro','Dance','Techno/House','Jazz','Klassik','Metal','Punk','Folk','Country','Reggae','Schlager','Singer-Songwriter','Soundtrack','Kindermusik'];
+const genre=a=>myg[a.id]||a.genre||genres[a.id]||'Ohne Genre';
 function boxes(){const v=$('box').value;$('box').replaceChildren(...['',...allTags()].map(n=>new Option(n||'Alle Fächer',n)));$('box').value=v;if($('box').selectedIndex<0)$('box').value=''}
 function item(a,covers){
   const b=el('button',covers?'':a.artist+'  |  '+a.name);let card=b;
@@ -283,6 +285,7 @@ function open_(a){
   guessLangs();sel.value=langOf(a);
   sel.onchange=()=>{langs[a.artist]=sel.value;store.set('langs',langs);store.set('stamp',Date.now());sync()};
   if(!a.demo)bar.append(link(a));
+  const since=a.added?(a.saved?'Gespeichert am ':'Erster Like am ')+new Date(a.added).toLocaleDateString('de-DE'):'';
   const grip=el('div');grip.className='grip';
   const off=el('div');off.className='bar off';
   const act=(t,k,v)=>{const b=el('button',t);b.onclick=()=>setHidden(k,v);off.append(b)};
@@ -291,9 +294,15 @@ function open_(a){
   const menu=el('div'),more=el('button','⋯'),head=el('div');menu.className='menu';menu.hidden=true;head.className='head';
   more.setAttribute('aria-label','Weitere Optionen');more.setAttribute('aria-expanded','false');
   more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden)};
-  head.append(el('h2',a.name),more);menu.append(chips,row,sel,off);
+  head.append(el('h2',a.name),more);const gs=el('select'),own=el('input');gs.setAttribute('aria-label','Genre');own.placeholder='Eigenes Genre eingeben';
+  const cur=genre(a),auto=myg[a.id]?'':cur;
+  gs.append(...[...new Set([cur,...GENRES])].map(g=>new Option('Genre: '+g,g)),new Option('Genre: Sonstiges …','*'));gs.value=cur;own.hidden=true;
+  const setG=v=>{if(!v)return;myg[a.id]=v;store.set('myg',myg);store.set('stamp',Date.now());sync()};
+  gs.onchange=()=>{own.hidden=gs.value!=='*';if(gs.value!=='*')setG(gs.value);else own.focus()};
+  own.onchange=()=>setG(own.value.trim());
+  menu.append(chips,row,sel,gs,own,off);
 
-  $('case').replaceChildren(grip,stage,head,el('p',a.artist),el('p',a.demo?'Beispiel':a.saved?'Im Regal, weil das Album in deiner Bibliothek gespeichert ist.':'Im Regal, weil du '+a.tracks.length+' Songs daraus geliked hast.'),menu,bar,ol);$('case').showModal();$('case').focus();
+  $('case').replaceChildren(grip,stage,head,el('p',a.artist),el('p',a.demo?'Beispiel':a.saved?'Im Regal, weil das Album in deiner Bibliothek gespeichert ist.':'Im Regal, weil du '+a.tracks.length+' Songs daraus geliked hast.'),el('p',since),menu,bar,ol);$('case').showModal();$('case').focus();
 }
 function show(){$('setup').hidden=true;$('foot').hidden=false;$('tools').hidden=false}
 $('q').oninput=render;
@@ -324,7 +333,7 @@ $('rand').onclick=()=>{
   const a=list[Math.random()*list.length|0],b=document.querySelector('.cd[data-id="'+a.id+'"]');
   if(b){b.scrollIntoView({block:'center'});b.click()}else open_(a);
 };
-$('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({fach,last,hide,langs})],{type:'application/json'}));l.download='cd-regal-sicherung.json';l.click()};
+$('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({fach,last,hide,langs,myg})],{type:'application/json'}));l.download='cd-regal-sicherung.json';l.click()};
 $('cloud').onclick=()=>{$('gh').hidden=$('ghok').hidden=!$('gh').hidden;$('ghmsg').textContent=store.get('gist')?'Online-Abgleich ist aktiv.':''};
 $('ghok').onclick=async()=>{
   const t=$('gh').value.trim(),msg=x=>$('ghmsg').textContent=x;
@@ -335,7 +344,7 @@ $('ghok').onclick=async()=>{
 $('gh').onkeydown=e=>{if(e.key==='Enter')$('ghok').click()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 $('restore').onclick=()=>$('file').click();
-$('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string'||Array.isArray(v))fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);Object.assign(hide,d.hide||{});Object.assign(langs,d.langs||{});store.set('langs',langs);store.set('hide',hide);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
+$('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string'||Array.isArray(v))fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);Object.assign(hide,d.hide||{});Object.assign(langs,d.langs||{});Object.assign(myg,d.myg||{});store.set('myg',myg);store.set('langs',langs);store.set('hide',hide);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$('view').value=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('case').onclick=e=>{if(e.target===$('case')&&e.clientY<$('case').getBoundingClientRect().top)$('case').close()};$('view').onchange=render;$('box').onchange=render;$('lang').onchange=render;
 $('sort').onchange=()=>{render();if($('sort').value==='genre')loadGenres()};
