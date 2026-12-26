@@ -62,8 +62,6 @@ h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;let
 #filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 #filters select{width:100%;min-width:0;text-overflow:ellipsis}
 #filters #sort{grid-column:1/-1}
-#filters .opt{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px}
-.opt input{min-height:0;width:20px;height:20px;accent-color:var(--ink)}
 #status:not(:empty){margin:6px 0 14px;color:var(--soft);font-size:15px}
 #pull{height:0;overflow:hidden;text-align:center;font-size:22px}
 #setup{max-width:560px;padding-block:8px 24px}
@@ -143,11 +141,30 @@ h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;let
 .jewel::before{content:"";position:absolute;inset:0 88% 0 0;border-radius:3px 0 0 3px;background:repeating-linear-gradient(90deg,#fff2 0 1px,#0000 1px 3px),linear-gradient(90deg,#4b4f51,#1c1f20)}
 .jewel::after{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(112deg,#ffffff3d 0 18%,#ffffff12 34%,#fff0 34.4%);box-shadow:inset 0 0 0 1px #ffffff40,inset 0 -1px 0 #0006}
 
+/* ---------- Stimmungen ---------- */
+#picks{max-width:1080px;margin:0 auto 30px}
+.pickhead{display:flex;align-items:center;gap:8px;padding:4px 16px 12px}
+.pickhead h2{flex:1;min-width:0;margin:0;font-size:22px;line-height:1.2;font-weight:800}
+#picks .bay{content-visibility:visible}
+#picks .board{margin-inline:0}
+.mix{aspect-ratio:142/125;width:100%;min-height:0;padding:0;align-self:start;display:grid;place-content:center;justify-items:center;gap:6px;border-radius:3px;background:#0005;color:#fff;font-size:13px;font-weight:650;box-shadow:inset 0 0 0 1.5px #ffffff59}
+#moods{--c:var(--card)}
+#moods h2{padding-right:52px}
+#moods p{margin:6px 0 18px;color:var(--soft)}
+/* Ein Stapel liegender CDs */
+.stack{display:grid;gap:2px}
+.stack button{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 22px;border-radius:2px;background:linear-gradient(90deg,#24282a 0 9px,#0000 9px calc(100% - 9px),#24282a calc(100% - 9px)),var(--c);color:var(--i);box-shadow:0 2px 4px #0006;font-size:17px;font-weight:750}
+.stack button::after{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none;background:linear-gradient(90deg,#fff3 0 8px,#ffffff80 8px 9px,#0000 9px calc(100% - 9px),#ffffff80 calc(100% - 9px) calc(100% - 8px),#fff3 0),linear-gradient(#ffffffa0 0 1px,#fff2 1px 4px,#0000 4px 26%,#ffffff2e 36%,#0000 50%,#0004)}
+.stack span{font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+#moods .any{width:100%;margin-top:14px}
+.feel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+
 /* ---------- Leiste unten ---------- */
 nav{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px #0002,0 8px 26px #0007}
 nav button{border-radius:11px;min-width:92px;background:none;font-weight:600}
 nav [aria-pressed=true]{background:var(--ink);color:var(--on)}
-nav .square{min-width:52px}
+nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+@media(max-width:350px){nav button{min-width:0;padding-inline:12px}}
 footer{padding-top:40px}
 footer>div{display:flex;flex-wrap:wrap;gap:8px}
 footer button{font-size:15px}
@@ -181,6 +198,7 @@ dialog .meta{margin:8px 0 18px;color:var(--soft);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips:empty{display:none}
 .chip{min-height:40px;padding:6px 14px;font-size:15px}
+.chip{border-radius:10px}span.chip{display:inline-flex;align-items:center}
 .chip.on{background:var(--ink);color:var(--on);font-weight:650}
 .addrow{display:flex;gap:8px}
 .addrow input{flex:1}.addrow button{flex:none}
@@ -196,7 +214,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <body>
 <svg hidden>
   <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
-  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path stroke-width="2.8" d="M8.5 8.5h0M15.5 8.5h0M12 12h0M8.5 15.5h0M15.5 15.5h0"/></symbol>
+  <symbol id="i-mix" viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.3 4-3M13.5 10c1-1.7 2.2-3 4-3H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.2" d="M5 12h0M12 12h0M19 12h0"/></symbol>
@@ -216,22 +234,23 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
     <select id="sort" aria-label="Sortierung"><option value="az">Sortiert von A bis Z</option><option value="genre">Nach Genre</option><option value="often">Oft gehört</option><option value="rare">Selten gehört</option><option value="recent">Zuletzt gehört</option><option value="old">Lange nicht gehört</option><option value="new">Neu hinzugefügt</option><option value="first">Am längsten dabei</option></select>
     <select id="box" aria-label="Fach"></select>
     <select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select>
-    <label class="opt"><input type="checkbox" id="rare"> Würfel zieht nur selten gehörte CDs</label>
   </div>
 </div></div>
 <div id="pull" aria-hidden="true">↓</div>
 <div class="wrap"><p id="status" role="status"></p><button id="reset" hidden>Suche und Filter zurücksetzen</button></div>
+<section id="picks" aria-label="Vorschläge" hidden></section>
 <main id="shelf"></main>
 <nav id="nav" aria-label="Ansicht" hidden>
   <button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button>
-  <button id="rand" class="square" aria-label="Zufällige CD ziehen"><svg class="ic"><use href="#i-dice"/></svg></button>
+  <button id="moodbtn" aria-haspopup="dialog" aria-pressed="false">Stimmung</button>
 </nav>
 <footer class="wrap">
   <div id="foot" hidden><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 3.1, App aktualisieren</button>
+  <button id="ver">Version 3.2, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
+<dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
 
 <script>
 /* ===== Grundlagen ===== */
@@ -253,10 +272,10 @@ const prefs=store.get('prefs')||{};
 let view=prefs.view==='covers'?'covers':'rack';
 
 // Eigene Angaben, die zwischen Geräten abgeglichen werden
-const own={fach:store.get('fach')||{},hide:store.get('hide')||{},langs:store.get('langs')||{},myg:store.get('myg')||{}};
-const {fach,hide,langs,myg}=own;
+const own={fach:store.get('fach')||{},hide:store.get('hide')||{},langs:store.get('langs')||{},myg:store.get('myg')||{},mood:store.get('mood')||{}};
+const {fach,hide,langs,myg,mood}=own;
 // Hörverlauf und Zwischenspeicher
-const last=store.get('last')||{}, score=store.get('score')||{}, genres=store.get('genres3')||{}, tints=store.get('tints3')||{};
+const last=store.get('last')||{}, score=store.get('score')||{}, genres=store.get('genres3')||{}, tempo=store.get('tempo')||{}, tints=store.get('tints3')||{};
 for(const k of ['gh','gist','cid','tints','tints2'])localStorage.removeItem(k);
 
 /* ===== Spotify: Anmeldung und Abruf ===== */
@@ -346,7 +365,7 @@ let loading=false;
 async function refresh(){
   if(loading||demo)return;
   loading=true;
-  try{await load();await loadHistory();if($('sort').value==='genre')loadGenres()}catch(e){failed(e)}
+  try{await load();await loadHistory();if($('sort').value==='genre'||feeling)loadGenres()}catch(e){failed(e)}
   loading=false;
 }
 
@@ -363,6 +382,7 @@ function merge(remote){
   if((remote.stamp||0)<(store.get('baseStamp')||0))return;
   const base=store.get('base'),newer=(remote.stamp||0)>(store.get('stamp')||0);
   for(const name in own){
+    if(!(name in remote))continue; // von einer älteren App-Version gespeichert
     const mine=own[name],theirs=remote[name]||{};
     for(const k of new Set([...Object.keys(mine),...Object.keys(theirs)])){
       const keep=base?!same(mine[k],base[name]?.[k]):!newer;
@@ -379,7 +399,7 @@ async function syncNow(){
   if(remote.fach)merge(remote);
   for(const k in remote.last||{})last[k]=Math.max(last[k]||0,remote.last[k]);
   store.set('last',last);
-  const content=JSON.stringify({fach,last,hide,langs,myg,stamp:store.get('stamp')||0});
+  const content=JSON.stringify({fach,last,hide,langs,myg,mood,stamp:store.get('stamp')||0});
   if(content!==text)await cloud('PUT',content);
   const {last:_,stamp,...base}=JSON.parse(content);store.set('base',base);store.set('baseStamp',stamp);
   $('ghmsg').textContent='Online gesichert ✓';
@@ -448,26 +468,124 @@ let busy=false;
 async function loadGenres(){
   if(busy||demo)return;
   busy=true;
-  const open=albums.filter(a=>!isHidden(a)&&!(a.id in genres));
+  const todo=albums.filter(a=>!isHidden(a)&&!(a.id in genres&&a.id in tempo)).sort((a,b)=>(a.id in genres)-(b.id in genres));
+  const wanted=()=>$('sort').value==='genre'||feeling;
   let row=0,why='';
-  for(const [i,a] of open.entries()){
-    say('Genres werden geladen: '+(i+1)+' von '+open.length);
+  for(const [i,a] of todo.entries()){
+    if(wanted())say((feeling?'Stimmungen':'Genres')+' werden ermittelt: '+(i+1)+' von '+todo.length);
     try{
       const byArtist=r=>norm(a.artist)&&norm(r.artist.name).includes(norm(a.artist));
       let res=(await deezer('search/album',{q:a.artist+' '+bare(a.name),limit:10})).data.filter(byArtist);
       if(!res.length){await sleep(300);res=(await deezer('search/album',{q:a.artist,limit:10})).data.filter(byArtist)}
-      const hit=res.find(r=>norm(bare(r.title))===norm(bare(a.name)))||res[0];
-      let g;
-      if(hit){await sleep(300);g=(await deezer('album/'+hit.id)).genres?.data?.[0]?.name}
-      genres[a.id]=g||NOGENRE;store.set('genres3',genres);row=0;
+      const exact=res.find(r=>norm(bare(r.title))===norm(bare(a.name))),hit=exact||res[0];
+      let g,bpm=0;
+      if(hit){
+        await sleep(300);
+        const d=await deezer('album/'+hit.id);g=d.genres?.data?.[0]?.name;
+        // Tempo: mittlerer Wert aus bis zu drei Songs. Deezer kennt es nicht für jeden.
+        const t=exact?d.tracks?.data||[]:[],some=[0,t.length>>1,t.length-1].filter((v,k,l)=>t[v]&&l.indexOf(v)===k);
+        const found=(await Promise.all(some.map(k=>deezer('track/'+t[k].id).catch(()=>null)))).map(x=>x?.bpm).filter(Boolean).sort((x,y)=>x-y);
+        bpm=found[found.length>>1]||0;
+      }
+      if(!(a.id in genres))genres[a.id]=g||NOGENRE;
+      tempo[a.id]=Math.round(bpm);
+      store.set('genres3',genres);store.set('tempo',tempo);row=0;
       if(i%20===19)redraw();
     }catch(e){why=e.message;if(++row>=5)break;await sleep(5000)}
     await sleep(300);
   }
   busy=false;
-  if(open.length)redraw();
-  say(why?'Einige Genres fehlen noch (Deezer: '+why+'). Wähle „Nach Genre“ später erneut.':'');
+  if(todo.length)redraw();
+  if(wanted())say(why?'Bei einigen CDs fehlen noch Angaben (Deezer: '+why+'). Beim nächsten Öffnen geht es weiter.':'');
 }
+
+/* ===== Stimmungen ===== */
+const MOODS={
+  'Ruhig':['#24506b','#e6f1f5'],'Gemütlich':['#8a4a2b','#ffe9cf'],'Gute Laune':['#f2c230','#2b2208'],'Party':['#c2256b','#fff0f6'],
+  'Energie':['#d63a22','#fff3e8'],'Roadtrip':['#2f7a5b','#f3f7dc'],'Melancholisch':['#3a3560','#dcd8f5'],'Konzentration':['#e4e7e4','#20282a'],
+};
+// Grobe Zuordnung: Muster fürs Genre, dann Stimmungen bei unbekanntem/mittlerem, langsamem und schnellem Tempo
+const FEEL=[
+  [/chill|lounge|ambient|trip-?hop/i,['Ruhig','Gemütlich']],
+  [/klassik|classical|oper/i,['Ruhig','Konzentration']],
+  [/soundtrack|film|games|score/i,['Konzentration','Ruhig']],
+  [/techno|house|dance|disco/i,['Party','Energie']],
+  [/metal|punk|hard ?rock/i,['Energie']],
+  [/jazz|blues/i,['Gemütlich','Ruhig']],
+  [/indie|alternativ/i,['Roadtrip','Melancholisch'],['Melancholisch','Ruhig'],['Roadtrip','Gute Laune']],
+  [/hip.?hop|rap/i,['Energie','Party'],['Energie','Roadtrip']],
+  [/r&b|soul|funk/i,['Gemütlich','Gute Laune'],['Gemütlich','Ruhig'],['Gute Laune','Party']],
+  [/electro|elektro/i,['Konzentration','Party'],['Konzentration','Ruhig'],['Party','Energie']],
+  [/country/i,['Roadtrip','Gemütlich']],
+  [/folk|singer|liedermacher|akustik/i,['Gemütlich','Melancholisch'],['Melancholisch','Ruhig'],['Gemütlich','Roadtrip']],
+  [/reggae|\bska\b/i,['Gute Laune','Gemütlich']],
+  [/latin|brasil|afro/i,['Party','Gute Laune']],
+  [/schlager|volksmusik/i,['Gute Laune','Party']],
+  [/kinder|kids/i,['Gute Laune']],
+  [/rock/i,['Roadtrip','Energie'],['Roadtrip','Melancholisch'],['Energie','Roadtrip']],
+  [/pop/i,['Gute Laune'],['Melancholisch','Gemütlich'],['Gute Laune','Party']],
+];
+const TITLE=[[/weihnacht|christmas|xmas/i,['Gemütlich','Gute Laune']],[/akustik|acoustic|unplugged|piano|klavier|sleep|schlaf/i,['Ruhig','Gemütlich']],[/\bparty\b|\bclub\b|\bremix(es)?\b/i,['Party']]];
+function guessMoods(a){
+  const byTitle=TITLE.find(([re])=>re.test(a.name));
+  if(byTitle)return byTitle[1];
+  const hit=FEEL.find(([re])=>re.test(genre(a)));
+  if(!hit)return [];
+  const [,mid,slow,fast]=hit,bpm=tempo[a.id]||0;
+  return bpm&&bpm<95?slow||mid:bpm>=122?fast||mid:mid;
+}
+const moodsOf=a=>mood[a.id]||guessMoods(a);
+
+let feeling='',picks=[]; // '' = aus, '*' = egal, sonst Name der Stimmung
+const shuffled=l=>{l=[...l];for(let i=l.length;i-->1;){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+// Füllt auf 5 Vorschläge auf: etwa drei Lieblinge und zwei CDs, die lange nicht liefen
+function fillPicks(list,avoid=[]){
+  picks=picks.filter(p=>list.includes(p));
+  const long=Date.now()-60*864e5,fresh=shuffled(list).filter(a=>!picks.includes(a)).sort((a,b)=>avoid.includes(a)-avoid.includes(b));
+  const good=a=>!avoid.includes(a),fav=fresh.filter(a=>score[a.id]&&good(a)),old=fresh.filter(a=>!score[a.id]&&(last[a.id]||0)<long&&good(a));
+  const need=5-picks.length;
+  const mix=[...fav.slice(0,Math.ceil(need*.6)),...old.slice(0,Math.floor(need*.4))];
+  picks.push(...shuffled([...mix,...fresh.filter(a=>!mix.includes(a)).slice(0,need-mix.length)]));
+}
+function drawPicks(list){
+  const box=$('picks'),on=!!feeling&&!$('q').value&&!showHidden;
+  box.hidden=!on;
+  $('moodbtn').setAttribute('aria-pressed',!!feeling);
+  if(!on)return box.replaceChildren();
+  fillPicks(list);
+  const change=el('button','','Ändern'),off=el('button','square',icon('close'));
+  change.setAttribute('aria-label','Andere Stimmung wählen');change.onclick=openMoods;
+  off.setAttribute('aria-label','Stimmung aufheben');off.onclick=()=>setMood('');
+  const head=el('div','pickhead',el('h2','',feeling==='*'?'Für dich gezogen':feeling),change,off);
+  if(!picks.length)return box.replaceChildren(head);
+  const mix=el('button','mix',icon('mix'),'Neu mischen');
+  mix.onclick=()=>{const before=picks;picks=[];fillPicks(list,before);drawPicks(list);box.querySelector('.mix').focus({preventScroll:true})};
+  const cells=[...picks.map(front),...(list.length>5?[mix]:[])],per=box.clientWidth>=760?6:3,unit=el('div','unit front');
+  unit.style.setProperty('--cols',1);unit.style.setProperty('--per',per);
+  for(let i=0;i<cells.length;i+=per)unit.append(bay(el('div','fronts',...cells.slice(i,i+per))));
+  box.replaceChildren(head,unit);
+}
+function setMood(m){
+  feeling=m;picks=[];$('moods').close();
+  if(!busy)say('');
+  if(m){showHidden=false;$('q').value='';loadGenres()}
+  render();scrollTo(0,0);
+}
+function openMoods(){
+  const dlg=$('moods'),feel=feeling;if(dlg.open)return;
+  feeling='';const base=matches(false);feeling=feel; // Anzahl ohne die gerade gewählte Stimmung
+  const close=el('button','square close',icon('close')),title=el('h2','','Wonach ist dir?');
+  close.setAttribute('aria-label','Schließen');close.onclick=()=>dlg.close();title.id='moods-title';
+  const rows=Object.entries(MOODS).map(([m,[c,i]])=>{
+    const n=base.filter(a=>moodsOf(a).includes(m)).length,b=el('button','',m,el('span','',n+(n===1?' CD':' CDs')));
+    b.style.setProperty('--c',c);b.style.setProperty('--i',i);b.onclick=()=>setMood(m);return b;
+  });
+  const any=el('button','main any','Egal, zieh mir welche');any.onclick=()=>setMood('*');
+  const missing=base.some(a=>!mood[a.id]&&!a.demo&&!(a.id in genres));
+  dlg.replaceChildren(el('div','grip'),close,title,el('p','',missing?'Such dir eine Stimmung aus. Beim ersten Mal werden die CDs nach und nach zugeordnet.':'Such dir eine Stimmung aus, du bekommst fünf CDs.'),el('div','stack',...rows),any);
+  dlg.showModal();dlg.focus();dlg.scrollTop=0;
+}
+$('moodbtn').onclick=openMoods;
 
 /* ===== Farben der CD-Rücken aus dem Cover ===== */
 const lum=c=>{const [r,g,b]=c.map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
@@ -533,7 +651,7 @@ function matches(hidden){
   const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),f=$('box').value,l=$('lang').value;
   return albums.filter(a=>{
     const text=(a.artist+' '+a.name).toLowerCase();
-    return isHidden(a)===hidden&&words.every(w=>text.includes(w))&&(!f||tags(a.id).includes(f))&&(!l||langOf(a)===l);
+    return isHidden(a)===hidden&&words.every(w=>text.includes(w))&&(!f||tags(a.id).includes(f))&&(!l||langOf(a)===l)&&(!feeling||feeling==='*'||moodsOf(a).includes(feeling));
   });
 }
 const isFat=a=>a.tracks.length>30;
@@ -621,7 +739,7 @@ let drawnWidth=0;
 function render(){
   fillBoxes();guessLangs();
   const sort=$('sort').value,covers=view==='covers',byGenre=sort==='genre',letters=sort==='az';
-  const filtered=!!($('q').value||$('box').value||$('lang').value);
+  const filtered=!!($('q').value||$('box').value||$('lang').value||feeling&&feeling!=='*');
   $('filter').classList.toggle('active',sort!=='az'||!!$('box').value||!!$('lang').value);
   const list=matches(showHidden).sort((a,b)=>(SORT[sort]?.(a,b)||0)||byName(a,b));
   const total=albums.filter(a=>isHidden(a)===showHidden).length;
@@ -629,7 +747,8 @@ function render(){
   $('hidden').textContent=showHidden?'Zurück zum Regal':'Ausgeblendete ('+albums.filter(isHidden).length+')';
   $('reset').hidden=!!list.length||!filtered;
   drawnWidth=$('shelf').clientWidth;
-  if(!list.length){$('shelf').replaceChildren();if(albums.length)say(filtered?'Dazu steht keine CD im Regal.':showHidden?'Du hast nichts ausgeblendet.':'Dein Regal ist noch leer.');return}
+  drawPicks(list);
+  if(!list.length){$('shelf').replaceChildren();if(albums.length)if(!busy)say(filtered?'Dazu steht keine CD im Regal.':showHidden?'Du hast nichts ausgeblendet.':'Dein Regal ist noch leer.');return}
   if(/^(Dazu|Du hast nichts|Dein Regal)/.test($('status').textContent))say('');
 
   const cols=drawnWidth>=760?2:1,width=(drawnWidth-16*(cols+1))/cols,per=Math.max(2,Math.floor(width/112));
@@ -689,6 +808,22 @@ function open_(a){
   const menu=el('div','menu',chips,el('div','addrow',input,ok,names),genreRow,mine,langRow,...hideRow);menu.hidden=true;
   more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden)};
 
+  // Stimmung: sichtbar und direkt änderbar, höchstens zwei
+  const feel=el('div','feel');let editing=false;
+  const drawFeel=()=>{
+    const now=moodsOf(a),edit=el('button','chip',editing?'Fertig':now.length?'Ändern':'Stimmung wählen');
+    if(!editing&&now.length)edit.setAttribute('aria-label','Stimmung ändern');
+    edit.onclick=()=>{editing=!editing;drawFeel();feel.lastChild.focus()};
+    feel.replaceChildren(...(editing?Object.keys(MOODS):now).map((m,i)=>{
+      const on=now.includes(m);
+      if(!editing)return el('span','chip on',m);
+      const c=el('button',on?'chip on':'chip',m);c.setAttribute('aria-pressed',on);
+      c.onclick=()=>{mood[a.id]=on?now.filter(x=>x!==m):[...now,m].slice(-2);changed('mood');drawFeel();feel.children[i].focus()};
+      return c;
+    }),edit);
+  };
+  drawFeel();
+
   const day=a.added?new Date(a.added).toLocaleDateString('de-DE'):'';
   const meta=a.saved?'In deiner Bibliothek'+(day?' seit '+day:''):a.tracks.length+' gelikte Songs'+(day?', der erste am '+day:'');
   let listen;
@@ -699,38 +834,30 @@ function open_(a){
     return el('li','',row);
   }));
   dlg.onclose=()=>{add();render()};
-  dlg.replaceChildren(el('div','grip'),close,stage,el('div','head',el('div','',title,el('p','artist',a.artist)),more),el('p','meta',meta),menu,...(listen?[listen]:[]),list);
+  dlg.replaceChildren(el('div','grip'),close,stage,el('div','head',el('div','',title,el('p','artist',a.artist)),more),el('p','meta',meta),feel,menu,...(listen?[listen]:[]),list);
   dlg.showModal();dlg.focus();dlg.scrollTop=0;
 }
 
 /* ===== Bedienung ===== */
 function show(){$('setup').hidden=true;$('foot').hidden=$('tools').hidden=$('nav').hidden=false}
-function remember(){store.set('prefs',{view,sort:$('sort').value,rare:$('rare').checked})}
+function remember(){store.set('prefs',{view,sort:$('sort').value})}
 $('q').oninput=render;
 $('box').onchange=$('lang').onchange=render;
 $('sort').onchange=()=>{remember();render();if($('sort').value==='genre')loadGenres()};
-$('rare').onchange=remember;
 $('filter').onclick=()=>{const f=$('filters');f.hidden=!f.hidden;$('filter').setAttribute('aria-expanded',!f.hidden)};
-$('reset').onclick=()=>{$('q').value=$('box').value=$('lang').value='';render()};
-$('hidden').onclick=()=>{showHidden=!showHidden;render();scrollTo(0,0)};
+$('reset').onclick=()=>{$('q').value=$('box').value=$('lang').value='';setMood('')};
+$('hidden').onclick=()=>{feeling='';showHidden=!showHidden;render();scrollTo(0,0)};
 $('ver').onclick=async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()};
 const viewButtons=document.querySelectorAll('nav [data-v]');
 function setView(v){view=v;viewButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 viewButtons.forEach(b=>b.onclick=()=>{setView(b.dataset.v);remember();render();scrollTo(0,0)});
-$('rand').onclick=()=>{
-  if($('case').open)return;
-  let list=matches(showHidden);
-  if($('rare').checked){const r=list.filter(a=>!score[a.id]);list=r.length?r:list.sort(SORT.rare).slice(0,Math.ceil(list.length/4))}
-  if(!list.length)return;
-  const a=list[Math.random()*list.length|0],b=document.querySelector('#shelf [data-id="'+CSS.escape(a.id)+'"]');
-  b?.scrollIntoView({block:'center'});
-  if(b?.matches('.cd'))pull(b,a);else open_(a);
-};
-$('case').onclick=e=>{
-  if(e.target!==$('case'))return;
-  const r=$('case').getBoundingClientRect();
-  if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)$('case').close();
-};
+for(const dlg of [$('case'),$('moods')]){
+  dlg.onclick=e=>{
+    if(e.target!==dlg)return;
+    const r=dlg.getBoundingClientRect();
+    if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)dlg.close();
+  };
+}
 // Nach unten ziehen: auf der Seite neu laden, in der geöffneten CD schließen
 function drag(node,canStart,move,end){
   let x,y,d=0,on=false;
@@ -744,17 +871,17 @@ function drag(node,canStart,move,end){
   const stop=e=>{if(on){on=false;end(e.type==='touchend'?d:0)}};
   node.addEventListener('touchend',stop);node.addEventListener('touchcancel',stop);
 }
-drag(document,e=>!$('case').open&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
+drag(document,e=>!$('case').open&&!$('moods').open&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
   d=>{$('pull').style.height=Math.min(d/2,60)+'px';$('pull').textContent=d>110?'↻':'↓'},
   d=>{$('pull').style.height='0';if(d>110)refresh()});
-drag($('case'),e=>$('case').scrollTop<=0&&!e.target.closest('input,select'),
-  d=>$('case').style.transform='translateY('+d+'px)',
-  d=>{$('case').style.transform='';if(d>110)$('case').close()});
+for(const dlg of [$('case'),$('moods')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
+  d=>dlg.style.transform='translateY('+d+'px)',
+  d=>{dlg.style.transform='';if(d>110)dlg.close()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 
 /* ===== Sicherung als Datei ===== */
 $('save').onclick=()=>{
-  const l=el('a'),url=URL.createObjectURL(new Blob([JSON.stringify({fach,last,hide,langs,myg})],{type:'application/json'}));
+  const l=el('a'),url=URL.createObjectURL(new Blob([JSON.stringify({fach,last,hide,langs,myg,mood})],{type:'application/json'}));
   l.href=url;l.download='cd-regal-sicherung.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
 };
 $('restore').onclick=()=>$('file').click();
@@ -764,7 +891,7 @@ $('file').onchange=async()=>{
     if(!d||typeof d!=='object'||Array.isArray(d))throw 0;
     for(const [k,v] of Object.entries(d.fach||(d.last||d.hide?{}:d)))if(typeof v==='string'||Array.isArray(v))fach[k]=v;
     for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);
-    for(const n of ['hide','langs','myg'])Object.assign(own[n],d[n]||{});
+    for(const n of ['hide','langs','myg','mood'])Object.assign(own[n],d[n]||{});
     store.set('last',last);for(const n in own)store.set(n,own[n]);
     changed('fach');render();say('Sicherung geladen.');
   }catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}
@@ -798,7 +925,7 @@ $('demo').onclick=()=>{demo=true;albums=demoAlbums();say('');show();$('foot').hi
 (async()=>{
   if(prefs.sort)$('sort').value=prefs.sort;
   if($('sort').selectedIndex<0)$('sort').value='az';
-  $('rare').checked=!!prefs.rare;setView(view);
+  setView(view);
   try{
     const back=new URLSearchParams(location.search),code=back.get('code');
     if(code||back.get('error')){
