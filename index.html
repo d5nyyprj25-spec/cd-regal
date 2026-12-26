@@ -73,7 +73,7 @@ body{overscroll-behavior-y:contain}
 <p id="status" role="status"></p>
 <div id="shelf"></div>
 <footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="hidden">Ausgeblendete</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
-<button id="ver">Version 1.7 · App aktualisieren</button>
+<button id="ver">Version 1.8 · App aktualisieren</button>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
 const $=id=>document.getElementById(id), redirect=location.origin+location.pathname;
@@ -121,7 +121,7 @@ async function load(){
 }
 function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 32%)`}
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
-const fach=store.get('fach')||{}, genres=store.get('genres2')||{};
+const fach=store.get('fach')||{}, genres=store.get('genres3')||{};
 const score={}, last=store.get('last')||{};
 const SORT={often:(a,b)=>(score[b.id]||0)-(score[a.id]||0),rare:(a,b)=>(score[a.id]||0)-(score[b.id]||0),recent:(a,b)=>(last[b.id]||0)-(last[a.id]||0),old:(a,b)=>(last[a.id]||0)-(last[b.id]||0)};
 async function history_(){
@@ -200,12 +200,12 @@ function render(){
   say(list.length?list.length+' CDs':'Keine CDs gefunden.');
 }
 let busy=false;
-function itunes(term){return new Promise((ok,fail)=>{
-  const cb='it'+Date.now(),sc=document.createElement('script');
+function deezer(path,params={}){return new Promise((ok,fail)=>{
+  const cb='dz'+Date.now()+Math.random().toString(36).slice(2),sc=document.createElement('script');
   const done=()=>{clearTimeout(t);sc.remove();window[cb]=()=>{}};
-  const t=setTimeout(()=>{done();fail(Error('timeout'))},10000);
-  window[cb]=d=>{done();ok(d.results)};sc.onerror=()=>{done();fail(Error('netz'))};
-  sc.src='https://itunes.apple.com/search?'+new URLSearchParams({term,country:'DE',media:'music',entity:'album',limit:10,callback:cb});
+  const t=setTimeout(()=>{done();fail(Error('keine Antwort'))},10000);
+  window[cb]=d=>{done();d.error?fail(Error(d.error.message)):ok(d)};sc.onerror=()=>{done();fail(Error('nicht erreichbar'))};
+  sc.src='https://api.deezer.com/'+path+'?'+new URLSearchParams({...params,output:'jsonp',callback:cb});
   document.head.append(sc);
 })}
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
@@ -213,20 +213,23 @@ const title=x=>norm(x.replace(/[([].*| - .*/g,''));
 async function loadGenres(){
   if(busy)return;busy=true;
   const open=albums.filter(a=>!a.demo&&!isHidden(a)&&!(a.id in genres));
-  let failed=0,row=0;
+  let failed=0,row=0,why='';
+  const wait=()=>new Promise(f=>setTimeout(f,300));
   for(const [i,a] of open.entries()){
     say('Genres werden geladen: '+(i+1)+' von '+open.length);
     try{
-      const same=r=>norm(r.artistName).includes(norm(a.artist))&&norm(a.artist);
-      let res=(await itunes(a.artist+' '+a.name.replace(/[([].*| - .*/g,''))).filter(same);
-      if(!res.length){await new Promise(f=>setTimeout(f,3200));res=(await itunes(a.artist)).filter(same)}
-      const hit=res.find(r=>title(r.collectionName)===title(a.name))||res[0];
-      genres[a.id]=hit?.primaryGenreName||'Ohne Genre';store.set('genres2',genres);row=0;
-    }catch{failed++;if(++row>=3)break}
-    await new Promise(f=>setTimeout(f,3200));
+      const same=r=>norm(a.artist)&&norm(r.artist.name).includes(norm(a.artist));
+      let res=(await deezer('search/album',{q:a.artist+' '+a.name.replace(/[([].*| - .*/g,''),limit:10})).data.filter(same);
+      if(!res.length){await wait();res=(await deezer('search/album',{q:a.artist,limit:10})).data.filter(same)}
+      const hit=res.find(r=>title(r.title)===title(a.name))||res[0];
+      let g;
+      if(hit){await wait();g=(await deezer('album/'+hit.id)).genres?.data?.[0]?.name}
+      genres[a.id]=g||'Ohne Genre';store.set('genres3',genres);row=0;
+    }catch(e){failed++;why=e.message;if(++row>=5)break;await new Promise(f=>setTimeout(f,5000))}
+    await wait();
   }
   busy=false;render();
-  if(failed)say('Einige Genres fehlen noch. Wähle „Nach Genre“ in ein paar Minuten erneut.');
+  if(failed)say('Einige Genres fehlen noch (Deezer: '+why+'). Wähle „Nach Genre“ später erneut.');
 }
 function open_(a){
   const stage=el('div'),disc=el('div');stage.className='stage';disc.className='disc';stage.append(disc,art(a));
