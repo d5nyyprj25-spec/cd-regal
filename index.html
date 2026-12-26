@@ -66,7 +66,7 @@ dialog{overflow-x:hidden;overflow-wrap:anywhere}
 <p id="status" role="status"></p>
 <div id="shelf"></div>
 <footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
-<button id="ver">Version 1.1 · Neu laden</button>
+<button id="ver">Version 1.2 · Neu laden</button>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
 const $=id=>document.getElementById(id), redirect=location.origin+location.pathname;
@@ -91,7 +91,7 @@ async function token(params){
 }
 async function api(url){
   if(Date.now()>store.get('tok').exp) await token({grant_type:'refresh_token',refresh_token:store.get('tok').r});
-  const r=await fetch(url,{headers:{Authorization:'Bearer '+store.get('tok').a}});
+  const r=await fetch(url,{cache:'no-store',headers:{Authorization:'Bearer '+store.get('tok').a}});
   if(r.status===429){const s=+r.headers.get('Retry-After')||5;if(s>60)throw Error('Spotify-Limit erreicht. Versuch es später noch mal.');await new Promise(f=>setTimeout(f,s*1000));return api(url)}
   if(!r.ok)throw Error('Spotify-Fehler '+r.status+'. Ist dein Konto in der App freigeschaltet?');
   return r.json();
@@ -110,7 +110,7 @@ async function load(){
     if(!x.saved)x.tracks.push(t.name);
   }
   albums=[...map.values()].filter(x=>x.saved||x.tracks.length>=3).sort((a,b)=>a.artist.localeCompare(b.artist));
-  store.set('albums',albums); render();
+  store.set('albums',albums); render(); say(albums.length+' CDs, Stand '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr');
 }
 function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 32%)`}
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
@@ -212,7 +212,7 @@ function open_(a){
   bar.append(inp,names);
   if(!a.demo)bar.append(link(a));
   bar.append(x);
-  $('case').replaceChildren(stage,el('h2',a.name),el('p',a.artist),bar,ol);$('case').showModal();$('case').focus();
+  $('case').replaceChildren(stage,el('h2',a.name),el('p',a.artist),el('p',a.demo?'Beispiel':a.saved?'Im Regal, weil das Album in deiner Bibliothek gespeichert ist.':'Im Regal, weil du '+a.tracks.length+' Songs daraus geliked hast.'),bar,ol);$('case').showModal();$('case').focus();
 }
 function show(){$('setup').hidden=true;$('foot').hidden=false;$('tools').hidden=false}
 $('q').oninput=render;
@@ -248,7 +248,7 @@ $('demo').onclick=()=>{albums=Array.from({length:36},(_,i)=>({demo:true,id:'demo
   try{
     if(code){history.replaceState(null,'',redirect);await token({grant_type:'authorization_code',code,redirect_uri:redirect,code_verifier:store.get('verifier')})}
     if(!store.get('tok'))return;
-    show();await sync();albums=store.get('albums')||[];albums.length?render():await load();await history_();
+    show();await sync();albums=store.get('albums')||[];if(albums.length)render();await load();await history_();
   }catch(e){say(e.message)}
 })();
 </script></body></html>
