@@ -150,21 +150,22 @@ function boxes(){const v=$('box').value;$('box').replaceChildren(...['',...new S
 function item(a,covers){
   const b=el('button',covers?'':a.artist+'  |  '+a.name);let card=b;
   if(covers){card=el('div');card.className='cover';card.append(b);if(!a.demo)card.append(link(a));b.append(art(a),el('b',a.name),el('br'),el('span',a.artist));b.onclick=()=>open_(a)}
-  else{b.className='cd';b.dataset.id=a.id;b.style.background=tints[a.id]||color(a.artist+a.name);if(a.img&&!tints[a.id])tint(a,b);b.onclick=()=>{b.classList.add('out');setTimeout(()=>{b.classList.remove('out');open_(a)},320)}}
+  else{b.className='cd';b.dataset.id=a.id;b.style.background=color(a.artist+a.name);if(tints[a.id])paint(b,tints[a.id]);if(a.img&&!tints[a.id])tint(a,b);b.onclick=()=>{b.classList.add('out');setTimeout(()=>{b.classList.remove('out');open_(a)},320)}}
   return card;
 }
 function link(a){const l=el('a','▶ In Spotify hören');l.className='b';l.href='https://open.spotify.com/album/'+a.id;l.target='_blank';l.rel='noopener';return l}
-const tints=store.get('tints')||{};
+const tints=store.get('tints2')||{};
+function paint(b,c){const [r,g,bl]=c;b.style.background=`rgb(${c})`;b.style.color=.3*r+.6*g+.1*bl>145?'#111':'#fff'}
 function tint(a,b){
   const i=new Image();i.crossOrigin='anonymous';
   i.onload=()=>{try{
-    const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(i,0,0,16,16);
-    const p=x.getImageData(0,0,16,16).data;let r=0,g=0,bl=0,n=0;
-    for(let k=0;k<p.length;k+=4){const w=1+(Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2]))**2/500;r+=p[k]*w;g+=p[k+1]*w;bl+=p[k+2]*w;n+=w}
-    const f=Math.min(1,110/((.3*r+.6*g+.1*bl)/n||1));
-    b.style.background=tints[a.id]=`rgb(${[r,g,bl].map(v=>Math.round(v/n*f))})`;store.set('tints',tints);
+    const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(i,0,0,32,32);
+    const p=x.getImageData(0,0,32,32).data,m={};
+    for(let k=0;k<p.length;k+=4){const [r,g,bl]=[p[k],p[k+1],p[k+2]],q=m[[r>>6,g>>6,bl>>6]]||=[0,0,0,0,0];q[0]+=r;q[1]+=g;q[2]+=bl;q[3]++;q[4]+=1+(Math.max(r,g,bl)-Math.min(r,g,bl))/128}
+    const q=Object.values(m).sort((a,b)=>b[4]-a[4])[0];
+    tints[a.id]=q.slice(0,3).map(v=>Math.round(v/q[3]));store.set('tints2',tints);paint(b,tints[a.id]);
   }catch{}};
-  i.src=a.img;
+  i.src=a.img+'?cors';
 }
 function art(a){const c=el(a.img?'img':'div');c.className='ph';if(a.img){c.src=a.img;c.alt='Cover von '+a.name;c.loading='lazy'}else c.style.background=color(a.artist+a.name);return c}
 function render(){
