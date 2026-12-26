@@ -14,4 +14,4 @@ Gespeicherte Alben und Alben, aus denen mindestens drei Songs gelikt sind. Hörs
 
 - **Spotify**: Alben, Likes und Hörverlauf (nur lesend)
 - **Deezer**: Genres. Läuft in einem abgeschotteten Rahmen ohne Zugriff auf die Spotify-Anmeldung.
-- **Cloudflare-Worker** (`CLOUD` in `index.html`): gleicht Fächer, Sprache, Genre, Ausgeblendetes und Hörverlauf zwischen Geräten ab. Sein Code liegt nicht in diesem Repo.
+- **Cloudflare-Worker** (`CLOUD` in `index.html`): gleicht Fächer, Sprache, Genre, Ausgeblendetes und Hörverlauf zwischen Geräten ab. Er liegt bei Cloudflare unter dem Namen `cd-regal`, nicht in diesem Repo.

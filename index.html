@@ -229,7 +229,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 3.0, App aktualisieren</button>
+  <button id="ver">Version 3.1, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 
@@ -359,6 +359,8 @@ async function cloud(method='GET',body){
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // Führt pro Eintrag zusammen: Was hier seit dem letzten Abgleich geändert wurde, gewinnt. Alles andere kommt aus der Cloud.
 function merge(remote){
+  // Cloudflare KV liefert nach dem Speichern kurz noch den alten Stand. Der darf nichts zurücknehmen.
+  if((remote.stamp||0)<(store.get('baseStamp')||0))return;
   const base=store.get('base'),newer=(remote.stamp||0)>(store.get('stamp')||0);
   for(const name in own){
     const mine=own[name],theirs=remote[name]||{};
@@ -379,13 +381,13 @@ async function syncNow(){
   store.set('last',last);
   const content=JSON.stringify({fach,last,hide,langs,myg,stamp:store.get('stamp')||0});
   if(content!==text)await cloud('PUT',content);
-  const {last:_,stamp:__,...base}=JSON.parse(content);store.set('base',base);
+  const {last:_,stamp,...base}=JSON.parse(content);store.set('base',base);store.set('baseStamp',stamp);
   $('ghmsg').textContent='Online gesichert ✓';
   redraw();
 }
 let queue=Promise.resolve();
 const sync=()=>queue=queue.then(syncNow).catch(e=>{$('ghmsg').textContent=e.message;if(e instanceof LoginError)failed(e)});
-function changed(name){if(demo)return;store.set(name,own[name]);store.set('stamp',Date.now());sync()}
+function changed(name){if(demo)return;store.set(name,own[name]);store.set('stamp',Math.max(Date.now(),(store.get('stamp')||0)+1));sync()}
 
 /* ===== Einordnen: Fächer, Sprache, Genre, Hörspiele ===== */
 const AUDIO=/h(ö|oe)rspiel|h(ö|oe)rbuch|\bfolge \d|bibi (&|und) tina|bibi blocksberg|benjamin blümchen|die drei (\?\?\?|!!!)|tkkg|sherlock holmes(?!.*(soundtrack|score|motion picture))/i;
@@ -804,7 +806,7 @@ $('demo').onclick=()=>{demo=true;albums=demoAlbums();say('');show();$('foot').hi
       history.replaceState(null,'',redirect);localStorage.removeItem('state');
       if(code&&valid){
         await token({grant_type:'authorization_code',code,redirect_uri:redirect,code_verifier:store.get('verifier')});
-        localStorage.removeItem('verifier');localStorage.removeItem('base');
+        localStorage.removeItem('verifier');localStorage.removeItem('base');localStorage.removeItem('baseStamp');
       }else if(!store.get('tok'))throw Error('Die Verbindung mit Spotify wurde abgebrochen.');
     }
     if(!store.get('tok')){
