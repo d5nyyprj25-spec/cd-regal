@@ -51,6 +51,7 @@ a.b.play{display:table;flex:0 0 auto!important;min-height:0;margin:12px auto 0;p
 .grip{width:40px;height:5px;border-radius:9px;background:var(--soft);opacity:.5;margin:-16px auto 18px}
 body{overscroll-behavior-y:contain}
 #pull{height:0;overflow:hidden;text-align:center;font-size:1.4rem;color:var(--acc)}
+.off{margin-top:20px}.off button{font-size:.85rem;min-height:36px;color:var(--soft)}
 </style></head><body>
 <h1>CD-Regal</h1>
 <div id="setup">
@@ -69,8 +70,8 @@ body{overscroll-behavior-y:contain}
 <div id="pull" aria-hidden="true">↓</div>
 <p id="status" role="status"></p>
 <div id="shelf"></div>
-<footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
-<button id="ver">Version 1.3 · App aktualisieren</button>
+<footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="hidden">Ausgeblendete</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
+<button id="ver">Version 1.4 · App aktualisieren</button>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
 const $=id=>document.getElementById(id), redirect=location.origin+location.pathname;
@@ -145,17 +146,23 @@ async function syncNow(){
   if(id){
     remote=(await gh('/'+id)).files[FILE]?.content||'';
     const d=JSON.parse(remote||'{}');
-    if((d.stamp||0)>(store.get('stamp')||0)){for(const k in fach)delete fach[k];Object.assign(fach,d.fach);store.set('fach',fach);store.set('stamp',d.stamp)}
+    if((d.stamp||0)>(store.get('stamp')||0)){for(const k in fach)delete fach[k];Object.assign(fach,d.fach);store.set('fach',fach);for(const k in hide)delete hide[k];Object.assign(hide,d.hide);store.set('hide',hide);store.set('stamp',d.stamp)}
     for(const k in d.last||{})last[k]=Math.max(last[k]||0,d.last[k]);
     store.set('last',last);
   }
-  const content=JSON.stringify({fach,last,stamp:store.get('stamp')||0});
+  const content=JSON.stringify({fach,last,hide,stamp:store.get('stamp')||0});
   if(content!==remote){const files={[FILE]:{content}};id=(id?await gh('/'+id,'PATCH',{files}):await gh('','POST',{description:NAME,public:false,files})).id}
   store.set('gist',id);
   if(albums.length&&!$('case').open)render();
 }
 let queue=Promise.resolve();
 const sync=()=>queue=queue.then(syncNow).catch(e=>say(e.message));
+const hide=store.get('hide')||{};
+let showHidden=false;
+const AUDIO=/h(ö|oe)rspiel|h(ö|oe)rbuch|\bfolge \d|bibi (&|und) tina|bibi blocksberg|benjamin blümchen|die drei (\?\?\?|!!!)|tkkg|sherlock holmes(?!.*(soundtrack|score|motion picture))/i;
+const isAudio=a=>AUDIO.test(a.artist+' '+a.name)||(a.tracks.length>2&&a.tracks.filter(t=>/kapitel|\bteil \d/i.test(t)).length>a.tracks.length*.6);
+const isHidden=a=>hide[a.id]??hide['artist:'+a.artist]??isAudio(a);
+function setHidden(key,val){hide[key]=val;store.set('hide',hide);store.set('stamp',Date.now());$('case').close();render();sync()}
 const genre=a=>a.genre||genres[a.artist]||'Ohne Genre';
 function boxes(){const v=$('box').value;$('box').replaceChildren(...['',...new Set(Object.values(fach))].map(n=>new Option(n||'Alle Fächer',n)));$('box').value=v;if($('box').selectedIndex<0)$('box').value=''}
 function item(a,covers){
@@ -182,10 +189,11 @@ function art(a){const c=el(a.img?'img':'div');c.className='ph';if(a.img){c.src=a
 function render(){
   boxes();
   const q=$('q').value.toLowerCase(),f=$('box').value,byGenre=$('sort').value==='genre',covers=$('view').value==='covers';
-  const list=albums.filter(a=>(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||fach[a.id]===f))
+  const list=albums.filter(a=>isHidden(a)===showHidden&&(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||fach[a.id]===f))
     .sort((a,b)=>(byGenre?genre(a).localeCompare(genre(b),'de'):0)||(SORT[$('sort').value]?.(a,b)||0)||a.artist.localeCompare(b.artist,'de')||a.name.localeCompare(b.name,'de'));
   const groups=new Map();
   for(const a of list){const g=byGenre?genre(a):'';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(a)}
+  $('hidden').textContent=showHidden?'Zurück zum Regal':'Ausgeblendete ('+albums.filter(isHidden).length+')';
   $('shelf').replaceChildren(...[...groups].flatMap(([g,items])=>{const d=el('div');d.className=covers?'covers':'rack';d.append(...items.map(a=>item(a,covers)));return g?[el('h2',g),d]:[d]}));
   say(list.length?list.length+' CDs':'Keine CDs gefunden.');
 }
@@ -214,10 +222,15 @@ function open_(a){
   bar.append(inp,names);
   if(!a.demo)bar.append(link(a));
   const grip=el('div');grip.className='grip';
-  $('case').replaceChildren(grip,stage,el('h2',a.name),el('p',a.artist),el('p',a.demo?'Beispiel':a.saved?'Im Regal, weil das Album in deiner Bibliothek gespeichert ist.':'Im Regal, weil du '+a.tracks.length+' Songs daraus geliked hast.'),bar,ol);$('case').showModal();$('case').focus();
+  const off=el('div');off.className='bar off';
+  const act=(t,k,v)=>{const b=el('button',t);b.onclick=()=>setHidden(k,v);off.append(b)};
+  if(isHidden(a))act('Wieder ins Regal stellen',a.id,false);
+  else{act('Album ausblenden',a.id,true);act('Alles von diesem Künstler ausblenden','artist:'+a.artist,true)}
+  $('case').replaceChildren(grip,stage,el('h2',a.name),el('p',a.artist),el('p',a.demo?'Beispiel':a.saved?'Im Regal, weil das Album in deiner Bibliothek gespeichert ist.':'Im Regal, weil du '+a.tracks.length+' Songs daraus geliked hast.'),bar,ol,off);$('case').showModal();$('case').focus();
 }
 function show(){$('setup').hidden=true;$('foot').hidden=false;$('tools').hidden=false}
 $('q').oninput=render;
+$('hidden').onclick=()=>{showHidden=!showHidden;render();scrollTo(0,0)};
 function drag(node,canStart,move,end){
   let x,y,d=0,on=false;
   node.addEventListener('touchstart',e=>{on=e.touches.length===1&&canStart(e);d=0;if(on){x=e.touches[0].clientX;y=e.touches[0].clientY}},{passive:true});
@@ -237,13 +250,13 @@ drag($('case'),()=>$('case').scrollTop<=0,
 $('ver').onclick=async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()};
 $('rand').onclick=()=>{
   const q=$('q').value.toLowerCase(),f=$('box').value;
-  let list=albums.filter(a=>(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||fach[a.id]===f));
+  let list=albums.filter(a=>!isHidden(a)&&(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||fach[a.id]===f));
   if($('rare').checked){const r=list.filter(a=>!score[a.id]);list=r.length?r:[...list].sort(SORT.rare).slice(0,Math.ceil(list.length/4))}
   if(!list.length)return say('Keine CDs gefunden.');
   const a=list[Math.random()*list.length|0],b=document.querySelector('.cd[data-id="'+a.id+'"]');
   if(b){b.scrollIntoView({block:'center'});b.click()}else open_(a);
 };
-$('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({fach,last})],{type:'application/json'}));l.download='cd-regal-sicherung.json';l.click()};
+$('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({fach,last,hide})],{type:'application/json'}));l.download='cd-regal-sicherung.json';l.click()};
 $('cloud').onclick=()=>{$('gh').hidden=$('ghok').hidden=!$('gh').hidden;$('ghmsg').textContent=store.get('gist')?'Online-Abgleich ist aktiv.':''};
 $('ghok').onclick=async()=>{
   const t=$('gh').value.trim(),msg=x=>$('ghmsg').textContent=x;
@@ -254,7 +267,7 @@ $('ghok').onclick=async()=>{
 $('gh').onkeydown=e=>{if(e.key==='Enter')$('ghok').click()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 $('restore').onclick=()=>$('file').click();
-$('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string')fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
+$('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string')fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);Object.assign(hide,d.hide||{});store.set('hide',hide);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$('view').value=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('case').onclick=e=>{if(e.target===$('case')&&e.clientY<$('case').getBoundingClientRect().top)$('case').close()};$('view').onchange=render;$('box').onchange=render;
 $('lfm').value=store.get('lfm')||'';$('lfm').onchange=loadGenres;
