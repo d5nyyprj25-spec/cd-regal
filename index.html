@@ -17,7 +17,7 @@ input,button,select,a.b{font:inherit;min-height:44px;padding:8px 16px;border:0;b
 #setup{background:var(--card);border-radius:24px;padding:4px 20px 20px}#setup b{word-break:break-all}
 #setup .bar{flex-direction:column}#setup input{background:var(--bg)}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
-#q,#lfm{flex:1 0 100%;min-width:0}#tools select{border-radius:99px;flex:1;min-width:0}
+#q{flex:1 0 100%;min-width:0}#tools select{border-radius:99px;flex:1;min-width:0}
 #status{color:var(--soft);font-size:.85rem;margin:12px 4px}
 #shelf h2{font-size:1.25rem;margin:24px 4px 10px}
 .rack{display:flex;justify-content:center;flex-wrap:wrap;align-items:flex-end;row-gap:30px;padding:16px 10px 14px;border:8px solid #7a4a28;border-radius:16px;box-shadow:0 14px 30px #0004,inset 0 12px 24px #0008;background:repeating-linear-gradient(transparent 0 190px,#c08a57 190px 193px,#8c5a33 193px 204px,#0008 204px,transparent 216px 220px) content-box,linear-gradient(90deg,#2c1b10,#46301e,#2c1b10)}
@@ -61,8 +61,7 @@ body{overscroll-behavior-y:contain}
 <div id="tools" hidden>
 <div class="bar"><input id="q" type="search" placeholder="Album oder Künstler suchen" aria-label="Suchen">
 <select id="sort" aria-label="Sortierung"><option value="az">A bis Z</option><option value="genre">Nach Genre</option><option value="often">Oft gehört</option><option value="rare">Selten gehört</option><option value="recent">Zuletzt gehört</option><option value="old">Lange nicht gehört</option></select>
-<select id="box" aria-label="Fach"></select>
-<input id="lfm" placeholder="Last.fm-API-Key für Genres" hidden></div>
+<select id="box" aria-label="Fach"></select></div>
 <button id="rand">🎲 Überrasch mich</button><label class="opt"><input type="checkbox" id="rare"> nur selten gehörte</label>
 <select id="view" hidden><option value="rack">Regal</option><option value="covers">Cover</option></select>
 <nav aria-label="Ansicht"><button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button></nav>
@@ -71,7 +70,7 @@ body{overscroll-behavior-y:contain}
 <p id="status" role="status"></p>
 <div id="shelf"></div>
 <footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="hidden">Ausgeblendete</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
-<button id="ver">Version 1.4 · App aktualisieren</button>
+<button id="ver">Version 1.5 · App aktualisieren</button>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
 const $=id=>document.getElementById(id), redirect=location.origin+location.pathname;
@@ -199,16 +198,17 @@ function render(){
 }
 let busy=false;
 async function loadGenres(){
-  const key=$('lfm').value.trim();store.set('lfm',key);
-  if(!key||busy)return;busy=true;
-  const open=[...new Set(albums.filter(a=>!a.demo&&!(a.artist in genres)).map(a=>a.artist))];
+  if(busy)return;busy=true;
+  const open=[...new Set(albums.filter(a=>!a.demo&&!isHidden(a)&&!(a.artist in genres)).map(a=>a.artist))];
+  const skip=/^(seen live|german|deutsch|germany|american|british|english|usa|uk|\d.*|male vocalists?|female vocalists?)$/i;
   try{for(const [i,name] of open.entries()){
-    const d=await(await fetch('https://ws.audioscrobbler.com/2.0/?'+new URLSearchParams({method:'artist.gettoptags',artist:name,api_key:key,format:'json'}))).json();
-    if(d.error&&d.error!==6)throw Error('Last.fm: '+d.message);
-    const t=d.toptags?.tag.find(t=>t.name.toLowerCase()!=='seen live')?.name;
-    genres[name]=t?t[0].toUpperCase()+t.slice(1).toLowerCase():'Ohne Genre';
-    store.set('genres',genres);say('Genres: '+(i+1)+' von '+open.length);
-    await new Promise(f=>setTimeout(f,250));
+    say('Genres werden geladen: '+(i+1)+' von '+open.length);
+    const r=await fetch('https://musicbrainz.org/ws/2/artist?'+new URLSearchParams({query:'artist:"'+name.replace(/["\\]/g,' ')+'"',fmt:'json',limit:3}));
+    if(!r.ok)throw Error('MusicBrainz ist gerade ausgelastet. Wähle die Sortierung später noch mal.');
+    const hit=(await r.json()).artists?.find(x=>x.score>=90);
+    const t=hit?.tags?.filter(t=>t.count>0&&!skip.test(t.name)).sort((a,b)=>b.count-a.count)[0]?.name;
+    genres[name]=t?t[0].toUpperCase()+t.slice(1):'Ohne Genre';store.set('genres',genres);
+    await new Promise(f=>setTimeout(f,1100));
   }render()}catch(e){say(e.message)}
   busy=false;
 }
@@ -270,8 +270,7 @@ $('restore').onclick=()=>$('file').click();
 $('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string')fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);Object.assign(hide,d.hide||{});store.set('hide',hide);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$('view').value=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('case').onclick=e=>{if(e.target===$('case')&&e.clientY<$('case').getBoundingClientRect().top)$('case').close()};$('view').onchange=render;$('box').onchange=render;
-$('lfm').value=store.get('lfm')||'';$('lfm').onchange=loadGenres;
-$('sort').onchange=()=>{$('lfm').hidden=$('sort').value!=='genre';render();if(!$('lfm').hidden)loadGenres()};
+$('sort').onchange=()=>{render();if($('sort').value==='genre')loadGenres()};
 $('demo').onclick=()=>{albums=Array.from({length:36},(_,i)=>({demo:true,id:'demo'+i,genre:['Indie','Pop','Rock'][i%3],name:'Beispielalbum '+(i+1),artist:'Band '+'ABCDEF'[i%6],tracks:['Erster Song','Zweiter Song','Dritter Song']}));show();render()};
 (async()=>{
   const code=new URLSearchParams(location.search).get('code');
