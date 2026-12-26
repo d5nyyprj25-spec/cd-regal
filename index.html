@@ -86,8 +86,8 @@ background:repeating-linear-gradient(#000a 0,transparent 22px,transparent 190px,
 <div id="pull" aria-hidden="true">↓</div>
 <p id="status" role="status"></p>
 <div id="shelf"></div>
-<footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="hidden">Ausgeblendete</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
-<button id="ver">Version 2.5 · App aktualisieren</button>
+<footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="hidden">Ausgeblendete</button><input type="file" id="file" accept=".json" hidden><p id="ghmsg" role="status"></p></footer>
+<button id="ver">Version 2.6 · App aktualisieren</button>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
 const CLIENT_ID='7930041cead24421b1b2db8c40fc52b8';
@@ -149,31 +149,31 @@ async function history_(){
     Object.assign(score,sum);render();sync();
   }catch(e){if(e.message.includes('403')){$('setup').hidden=false;say('Bitte einmal neu auf „Mit Spotify verbinden“ tippen, damit die App deinen Hörverlauf lesen darf.')}else say(e.message)}
 }
-const NAME='CD-Regal Sicherung', FILE='cd-regal.json';
-async function gh(path,method='GET',body){
-  const r=await fetch('https://api.github.com/gists'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+store.get('gh'),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
-  if(!r.ok){if(r.status===404)store.set('gist',null);throw Error('Online-Abgleich fehlgeschlagen ('+r.status+'). Prüf den GitHub-Schlüssel.')}
-  return r.json();
+const CLOUD='https://cd-regal.9cv6swhts7.workers.dev';
+async function cloud(method='GET',body){
+  if(Date.now()>store.get('tok').exp)await token({grant_type:'refresh_token',refresh_token:store.get('tok').r});
+  let r;
+  try{r=await fetch(CLOUD,{method,cache:'no-store',headers:{Authorization:'Bearer '+store.get('tok').a},body})}catch{throw Error('Online-Speicher nicht erreichbar.')}
+  if(!r.ok)throw Error('Online-Speicher: Fehler '+r.status);
+  return r.text();
 }
 async function syncNow(){
-  if(!store.get('gh'))return;
-  let id=store.get('gist');
-  for(let page=1;!id;page++){const l=await gh('?per_page=100&page='+page);id=l.find(g=>g.description===NAME)?.id;if(l.length<100)break}
-  let remote='';
-  if(id){
-    remote=(await gh('/'+id)).files[FILE]?.content||'';
+  if(!store.get('tok'))return;
+  let remote;
+  {
+    remote=await cloud();
     const d=JSON.parse(remote||'{}');
     if((d.stamp||0)>(store.get('stamp')||0)){for(const k in fach)delete fach[k];Object.assign(fach,d.fach);store.set('fach',fach);for(const k in hide)delete hide[k];Object.assign(hide,d.hide);for(const k in langs)delete langs[k];Object.assign(langs,d.langs);for(const k in myg)delete myg[k];Object.assign(myg,d.myg);store.set('myg',myg);store.set('langs',langs);store.set('hide',hide);store.set('stamp',d.stamp)}
     for(const k in d.last||{})last[k]=Math.max(last[k]||0,d.last[k]);
     store.set('last',last);
   }
   const content=JSON.stringify({fach,last,hide,langs,myg,stamp:store.get('stamp')||0});
-  if(content!==remote){const files={[FILE]:{content}};id=(id?await gh('/'+id,'PATCH',{files}):await gh('','POST',{description:NAME,public:false,files})).id}
-  store.set('gist',id);
+  if(content!==remote)await cloud('PUT',content);
+  $('ghmsg').textContent='Online gesichert ✓';
   if(albums.length&&!$('case').open)render();
 }
 let queue=Promise.resolve();
-const sync=()=>queue=queue.then(syncNow).catch(e=>say(e.message));
+const sync=()=>queue=queue.then(syncNow).catch(e=>$('ghmsg').textContent=e.message);
 const hide=store.get('hide')||{};
 let showHidden=false;
 const AUDIO=/h(ö|oe)rspiel|h(ö|oe)rbuch|\bfolge \d|bibi (&|und) tina|bibi blocksberg|benjamin blümchen|die drei (\?\?\?|!!!)|tkkg|sherlock holmes(?!.*(soundtrack|score|motion picture))/i;
@@ -334,14 +334,7 @@ $('rand').onclick=()=>{
   if(b){b.scrollIntoView({block:'center'});b.click()}else open_(a);
 };
 $('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({fach,last,hide,langs,myg})],{type:'application/json'}));l.download='cd-regal-sicherung.json';l.click()};
-$('cloud').onclick=()=>{$('gh').hidden=$('ghok').hidden=!$('gh').hidden;$('ghmsg').textContent=store.get('gist')?'Online-Abgleich ist aktiv.':''};
-$('ghok').onclick=async()=>{
-  const t=$('gh').value.trim(),msg=x=>$('ghmsg').textContent=x;
-  if(!t)return msg('Bitte erst den Token einfügen.');
-  store.set('gh',t);store.set('gist',null);msg('Verbinde …');
-  try{await(queue=queue.then(syncNow,syncNow));$('gh').value='';$('gh').hidden=$('ghok').hidden=true;msg('Online-Abgleich ist aktiv.')}catch(e){msg(e.message)}
-};
-$('gh').onkeydown=e=>{if(e.key==='Enter')$('ghok').click()};
+localStorage.removeItem('gh');localStorage.removeItem('gist');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 $('restore').onclick=()=>$('file').click();
 $('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string'||Array.isArray(v))fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);Object.assign(hide,d.hide||{});Object.assign(langs,d.langs||{});Object.assign(myg,d.myg||{});store.set('myg',myg);store.set('langs',langs);store.set('hide',hide);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
