@@ -55,6 +55,9 @@ a.b.play{display:table;flex:0 0 auto!important;min-height:0;margin:12px auto 0;p
 body{overscroll-behavior-y:contain}
 #pull{height:0;overflow:hidden;text-align:center;font-size:1.4rem;color:var(--acc)}
 .off{margin-top:20px}.off button{font-size:.85rem;min-height:36px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;width:100%}dialog .bar .chip{flex:0 0 auto;min-height:34px;padding:4px 14px;border-radius:99px;font-size:.85rem;color:var(--soft)}dialog .bar .chip.on{background:var(--acc);color:var(--on);font-weight:800}
+.addrow{display:flex;gap:8px;width:100%}dialog .addrow input{flex:1;min-width:0}.addrow button{min-width:48px}
+#tools select{flex:1 0 40%}dialog select{width:100%;background:var(--bg)}
 </style></head><body>
 <h1>CD-Regal</h1>
 <div id="setup">
@@ -64,7 +67,8 @@ body{overscroll-behavior-y:contain}
 <div id="tools" hidden>
 <div class="bar"><input id="q" type="search" placeholder="Album oder Künstler suchen" aria-label="Suchen">
 <select id="sort" aria-label="Sortierung"><option value="az">A bis Z</option><option value="genre">Nach Genre</option><option value="often">Oft gehört</option><option value="rare">Selten gehört</option><option value="recent">Zuletzt gehört</option><option value="old">Lange nicht gehört</option></select>
-<select id="box" aria-label="Fach"></select></div>
+<select id="box" aria-label="Fach"></select>
+<select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select></div>
 <button id="rand">🎲 Überrasch mich</button><label class="opt"><input type="checkbox" id="rare"> nur selten gehörte</label>
 <select id="view" hidden><option value="rack">Regal</option><option value="covers">Cover</option></select>
 <nav aria-label="Ansicht"><button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button></nav>
@@ -73,7 +77,7 @@ body{overscroll-behavior-y:contain}
 <p id="status" role="status"></p>
 <div id="shelf"></div>
 <footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="hidden">Ausgeblendete</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
-<button id="ver">Version 1.8 · App aktualisieren</button>
+<button id="ver">Version 2.0 · App aktualisieren</button>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
 const $=id=>document.getElementById(id), redirect=location.origin+location.pathname;
@@ -148,11 +152,11 @@ async function syncNow(){
   if(id){
     remote=(await gh('/'+id)).files[FILE]?.content||'';
     const d=JSON.parse(remote||'{}');
-    if((d.stamp||0)>(store.get('stamp')||0)){for(const k in fach)delete fach[k];Object.assign(fach,d.fach);store.set('fach',fach);for(const k in hide)delete hide[k];Object.assign(hide,d.hide);store.set('hide',hide);store.set('stamp',d.stamp)}
+    if((d.stamp||0)>(store.get('stamp')||0)){for(const k in fach)delete fach[k];Object.assign(fach,d.fach);store.set('fach',fach);for(const k in hide)delete hide[k];Object.assign(hide,d.hide);for(const k in langs)delete langs[k];Object.assign(langs,d.langs);store.set('langs',langs);store.set('hide',hide);store.set('stamp',d.stamp)}
     for(const k in d.last||{})last[k]=Math.max(last[k]||0,d.last[k]);
     store.set('last',last);
   }
-  const content=JSON.stringify({fach,last,hide,stamp:store.get('stamp')||0});
+  const content=JSON.stringify({fach,last,hide,langs,stamp:store.get('stamp')||0});
   if(content!==remote){const files={[FILE]:{content}};id=(id?await gh('/'+id,'PATCH',{files}):await gh('','POST',{description:NAME,public:false,files})).id}
   store.set('gist',id);
   if(albums.length&&!$('case').open)render();
@@ -165,8 +169,22 @@ const AUDIO=/h(ö|oe)rspiel|h(ö|oe)rbuch|\bfolge \d|bibi (&|und) tina|bibi bloc
 const isAudio=a=>AUDIO.test(a.artist+' '+a.name)||(a.tracks.length>2&&a.tracks.filter(t=>/kapitel|\bteil \d/i.test(t)).length>a.tracks.length*.6);
 const isHidden=a=>hide[a.id]??hide['artist:'+a.artist]??isAudio(a);
 function setHidden(key,val){hide[key]=val;store.set('hide',hide);store.set('stamp',Date.now());$('case').close();render();sync()}
+const tags=id=>[].concat(fach[id]||[]);
+const allTags=()=>[...new Set(Object.values(fach).flat())];
+const langs=store.get('langs')||{};
+const DE=new Set('ich du der das und nicht mein meine dein deine ein eine kein wir für mit auf zu ist wie noch nur mir dich mich wenn liebe leben nacht welt zeit immer alles dir uns von vom zum im am'.split(' '));
+const EN=new Set('the you i my me of and to on love is it your we be don\'t can\'t i\'m all for this that what when night life time never with from'.split(' '));
+let guess={};
+function guessLangs(){
+  const sum={};
+  for(const a of albums){const x=sum[a.artist]||=[0,0];
+    for(const t of [a.name,...a.tracks]){const w=t.toLowerCase().replace(/[([].*| - .*/g,'').split(/[^a-zäöüß']+/);
+      if(w.some(v=>DE.has(v)||/[äöüß]/.test(v)))x[0]++; if(w.some(v=>EN.has(v)))x[1]++}}
+  guess=Object.fromEntries(Object.entries(sum).map(([k,[d,e]])=>[k,d>e?'de':e>d?'en':'?']));
+}
+const langOf=a=>langs[a.artist]||guess[a.artist]||'?';
 const genre=a=>a.genre||genres[a.id]||'Ohne Genre';
-function boxes(){const v=$('box').value;$('box').replaceChildren(...['',...new Set(Object.values(fach))].map(n=>new Option(n||'Alle Fächer',n)));$('box').value=v;if($('box').selectedIndex<0)$('box').value=''}
+function boxes(){const v=$('box').value;$('box').replaceChildren(...['',...allTags()].map(n=>new Option(n||'Alle Fächer',n)));$('box').value=v;if($('box').selectedIndex<0)$('box').value=''}
 function item(a,covers){
   const b=el('button',covers?'':a.artist+'  |  '+a.name);let card=b;
   if(covers){card=el('div');card.className='cover';card.append(b);if(!a.demo)card.append(link(a));b.append(art(a),el('b',a.name),el('span',a.artist));b.onclick=()=>open_(a)}
@@ -189,9 +207,9 @@ function tint(a,b){
 }
 function art(a){const c=el(a.img?'img':'div');c.className='ph';if(a.img){c.src=a.img;c.alt='Cover von '+a.name;c.loading='lazy'}else c.style.background=color(a.artist+a.name);return c}
 function render(){
-  boxes();
+  boxes();guessLangs();
   const q=$('q').value.toLowerCase(),f=$('box').value,byGenre=$('sort').value==='genre',covers=$('view').value==='covers';
-  const list=albums.filter(a=>isHidden(a)===showHidden&&(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||fach[a.id]===f))
+  const list=albums.filter(a=>isHidden(a)===showHidden&&(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||tags(a.id).includes(f))&&(!$('lang').value||langOf(a)===$('lang').value))
     .sort((a,b)=>(byGenre?genre(a).localeCompare(genre(b),'de'):0)||(SORT[$('sort').value]?.(a,b)||0)||a.artist.localeCompare(b.artist,'de')||a.name.localeCompare(b.name,'de'));
   const groups=new Map();
   for(const a of list){const g=byGenre?genre(a):'';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(a)}
@@ -235,10 +253,23 @@ function open_(a){
   const stage=el('div'),disc=el('div');stage.className='stage';disc.className='disc';stage.append(disc,art(a));
   const ol=el('ol');ol.append(...a.tracks.map(t=>el('li',t)));
   const bar=el('div');bar.className='bar';
-  const inp=el('input');inp.placeholder='Fach, z. B. Sommer';inp.value=fach[a.id]||'';inp.setAttribute('list','names');
-  const names=el('datalist');names.id='names';names.append(...[...new Set(Object.values(fach))].map(n=>new Option(n)));
-    $('case').onclose=()=>{const n=inp.value.trim(),changed=n!==(fach[a.id]||'');n?fach[a.id]=n:delete fach[a.id];store.set('fach',fach);render();if(changed){store.set('stamp',Date.now());sync()}};
-  bar.append(inp,names);
+  const chips=el('div'),inp=el('input'),ok=el('button','✓'),row=el('div'),names=el('datalist');
+  chips.className='chips';row.className='addrow';inp.placeholder='Fach hinzufügen, z. B. Sommer';inp.setAttribute('list','names');names.id='names';ok.setAttribute('aria-label','Fach speichern');
+  const save=list=>{list.length?fach[a.id]=list:delete fach[a.id];store.set('fach',fach);store.set('stamp',Date.now());sync();draw()};
+  const add=()=>{const n=inp.value.trim();inp.value='';if(n&&!tags(a.id).includes(n))save([...tags(a.id),n])};
+  function draw(){
+    chips.replaceChildren(...tags(a.id).map(n=>{const c=el('button',n+'  ✕');c.className='chip on';c.setAttribute('aria-label',n+' entfernen');c.onclick=()=>save(tags(a.id).filter(x=>x!==n));return c}),
+      ...allTags().filter(n=>!tags(a.id).includes(n)).map(n=>{const c=el('button','+ '+n);c.className='chip';c.onclick=()=>save([...tags(a.id),n]);return c}));
+    names.replaceChildren(...allTags().map(n=>new Option(n)));
+  }
+  ok.onclick=add;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  $('case').onclose=()=>{add();render()};
+  draw();row.append(inp,ok,names);bar.append(chips,row);
+  const sel=el('select');sel.setAttribute('aria-label','Sprache des Künstlers');
+  sel.append(new Option('Sprache: automatisch',''),new Option('Sprache: Deutsch','de'),new Option('Sprache: Englisch','en'),new Option('Sprache: andere','?'));
+  sel.value=langs[a.artist]||'';
+  sel.onchange=()=>{sel.value?langs[a.artist]=sel.value:delete langs[a.artist];store.set('langs',langs);store.set('stamp',Date.now());sync()};
+  bar.append(sel);
   if(!a.demo)bar.append(link(a));
   const grip=el('div');grip.className='grip';
   const off=el('div');off.className='bar off';
@@ -269,13 +300,13 @@ drag($('case'),()=>$('case').scrollTop<=0,
 $('ver').onclick=async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()};
 $('rand').onclick=()=>{
   const q=$('q').value.toLowerCase(),f=$('box').value;
-  let list=albums.filter(a=>!isHidden(a)&&(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||fach[a.id]===f));
+  let list=albums.filter(a=>!isHidden(a)&&(a.artist+' '+a.name).toLowerCase().includes(q)&&(!f||tags(a.id).includes(f))&&(!$('lang').value||langOf(a)===$('lang').value));
   if($('rare').checked){const r=list.filter(a=>!score[a.id]);list=r.length?r:[...list].sort(SORT.rare).slice(0,Math.ceil(list.length/4))}
   if(!list.length)return say('Keine CDs gefunden.');
   const a=list[Math.random()*list.length|0],b=document.querySelector('.cd[data-id="'+a.id+'"]');
   if(b){b.scrollIntoView({block:'center'});b.click()}else open_(a);
 };
-$('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({fach,last,hide})],{type:'application/json'}));l.download='cd-regal-sicherung.json';l.click()};
+$('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({fach,last,hide,langs})],{type:'application/json'}));l.download='cd-regal-sicherung.json';l.click()};
 $('cloud').onclick=()=>{$('gh').hidden=$('ghok').hidden=!$('gh').hidden;$('ghmsg').textContent=store.get('gist')?'Online-Abgleich ist aktiv.':''};
 $('ghok').onclick=async()=>{
   const t=$('gh').value.trim(),msg=x=>$('ghmsg').textContent=x;
@@ -286,9 +317,9 @@ $('ghok').onclick=async()=>{
 $('gh').onkeydown=e=>{if(e.key==='Enter')$('ghok').click()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 $('restore').onclick=()=>$('file').click();
-$('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string')fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);Object.assign(hide,d.hide||{});store.set('hide',hide);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
+$('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string'||Array.isArray(v))fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);Object.assign(hide,d.hide||{});Object.assign(langs,d.langs||{});store.set('langs',langs);store.set('hide',hide);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$('view').value=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
-$('case').onclick=e=>{if(e.target===$('case')&&e.clientY<$('case').getBoundingClientRect().top)$('case').close()};$('view').onchange=render;$('box').onchange=render;
+$('case').onclick=e=>{if(e.target===$('case')&&e.clientY<$('case').getBoundingClientRect().top)$('case').close()};$('view').onchange=render;$('box').onchange=render;$('lang').onchange=render;
 $('sort').onchange=()=>{render();if($('sort').value==='genre')loadGenres()};
 $('demo').onclick=()=>{albums=Array.from({length:36},(_,i)=>({demo:true,id:'demo'+i,genre:['Indie','Pop','Rock'][i%3],name:'Beispielalbum '+(i+1),artist:'Band '+'ABCDEF'[i%6],tracks:['Erster Song','Zweiter Song','Dritter Song']}));show();render()};
 (async()=>{
