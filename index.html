@@ -41,6 +41,11 @@ ol{padding-left:24px}li{padding:8px 0;border-bottom:1px solid #8883}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 .cover>button{display:block;width:100%;padding:0;background:none;box-shadow:none}.cover>a{display:inline-block;margin-top:12px}
 #rand{width:100%;margin-top:8px;background:var(--acc);color:var(--on);font-weight:800}.opt{display:flex;align-items:center;gap:8px;margin:8px 4px 0;color:var(--soft)}.opt input{min-height:0;box-shadow:none}footer{flex-wrap:wrap;display:flex;gap:8px;justify-content:center;margin-top:24px}
+dialog{overflow-x:hidden;overflow-wrap:anywhere}
+.covers{align-items:flex-start}.cover{min-width:0}
+.cover b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.6em;line-height:1.3;overflow-wrap:anywhere}
+.cover span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ghmsg{width:100%;text-align:center;margin:0;color:var(--soft)}
 </style></head><body>
 <h1>CD-Regal</h1>
 <div id="setup">
@@ -59,7 +64,7 @@ ol{padding-left:24px}li{padding:8px 0;border-bottom:1px solid #8883}
 </div>
 <p id="status" role="status"></p>
 <div id="shelf"></div>
-<footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" hidden></footer>
+<footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
 const $=id=>document.getElementById(id), redirect=location.origin+location.pathname;
@@ -149,7 +154,7 @@ const genre=a=>a.genre||genres[a.artist]||'Ohne Genre';
 function boxes(){const v=$('box').value;$('box').replaceChildren(...['',...new Set(Object.values(fach))].map(n=>new Option(n||'Alle Fächer',n)));$('box').value=v;if($('box').selectedIndex<0)$('box').value=''}
 function item(a,covers){
   const b=el('button',covers?'':a.artist+'  |  '+a.name);let card=b;
-  if(covers){card=el('div');card.className='cover';card.append(b);if(!a.demo)card.append(link(a));b.append(art(a),el('b',a.name),el('br'),el('span',a.artist));b.onclick=()=>open_(a)}
+  if(covers){card=el('div');card.className='cover';card.append(b);if(!a.demo)card.append(link(a));b.append(art(a),el('b',a.name),el('span',a.artist));b.onclick=()=>open_(a)}
   else{b.className='cd';b.dataset.id=a.id;b.style.background=color(a.artist+a.name);if(tints[a.id])paint(b,tints[a.id]);if(a.img&&!tints[a.id])tint(a,b);b.onclick=()=>{b.classList.add('out');setTimeout(()=>{b.classList.remove('out');open_(a)},320)}}
   return card;
 }
@@ -218,8 +223,14 @@ $('rand').onclick=()=>{
   if(b){b.scrollIntoView({block:'center'});b.click()}else open_(a);
 };
 $('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({fach,last})],{type:'application/json'}));l.download='cd-regal-sicherung.json';l.click()};
-$('cloud').onclick=()=>{$('gh').hidden=!$('gh').hidden};
-$('gh').onchange=async()=>{store.set('gh',$('gh').value.trim());store.set('gist',null);$('gh').value='';$('gh').hidden=true;await sync();if(store.get('gist'))say('Online-Abgleich ist aktiv.')};
+$('cloud').onclick=()=>{$('gh').hidden=$('ghok').hidden=!$('gh').hidden;$('ghmsg').textContent=store.get('gist')?'Online-Abgleich ist aktiv.':''};
+$('ghok').onclick=async()=>{
+  const t=$('gh').value.trim(),msg=x=>$('ghmsg').textContent=x;
+  if(!t)return msg('Bitte erst den Token einfügen.');
+  store.set('gh',t);store.set('gist',null);msg('Verbinde …');
+  try{await(queue=queue.then(syncNow,syncNow));$('gh').value='';$('gh').hidden=$('ghok').hidden=true;msg('Online-Abgleich ist aktiv.')}catch(e){msg(e.message)}
+};
+$('gh').onkeydown=e=>{if(e.key==='Enter')$('ghok').click()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 $('restore').onclick=()=>$('file').click();
 $('file').onchange=async()=>{try{const d=JSON.parse(await $('file').files[0].text());for(const [k,v] of Object.entries(d.fach||d))if(typeof v==='string')fach[k]=v;for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);store.set('fach',fach);store.set('last',last);store.set('stamp',Date.now());sync();render();say('Sicherung geladen.')}catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}$('file').value=''};
