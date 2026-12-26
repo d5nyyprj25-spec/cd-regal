@@ -58,6 +58,9 @@ body{overscroll-behavior-y:contain}
 .chips{display:flex;flex-wrap:wrap;gap:8px;width:100%}dialog .bar .chip{flex:0 0 auto;min-height:34px;padding:4px 14px;border-radius:99px;font-size:.85rem;color:var(--soft)}dialog .bar .chip.on{background:var(--acc);color:var(--on);font-weight:800}
 .addrow{display:flex;gap:8px;width:100%}dialog .addrow input{flex:1;min-width:0}.addrow button{min-width:48px}
 #tools select{flex:1 0 40%}dialog select{width:100%;background:var(--bg)}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:20px}.head h2{margin:0;min-width:0}.head button{min-width:44px;font-size:1.3rem}
+.menu{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;border:1px solid #8884;margin-bottom:8px}.menu .off{margin:0}
+.track{display:flex;align-items:center;gap:8px}.track span{flex:1;min-width:0}.track a{flex:0 0 40px;height:40px;line-height:40px;text-align:center;border-radius:99px;background:var(--bg);color:#1ed760;text-decoration:none}
 </style></head><body>
 <h1>CD-Regal</h1>
 <div id="setup">
@@ -77,7 +80,7 @@ body{overscroll-behavior-y:contain}
 <p id="status" role="status"></p>
 <div id="shelf"></div>
 <footer id="foot" hidden><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><button id="hidden">Ausgeblendete</button><button id="cloud">Online-Abgleich</button><input type="file" id="file" accept=".json" hidden><input id="gh" type="password" placeholder="GitHub-Schlüssel (nur Gists)" autocomplete="off" hidden><button id="ghok" hidden>Verbinden</button><p id="ghmsg" role="status"></p></footer>
-<button id="ver">Version 2.0 · App aktualisieren</button>
+<button id="ver">Version 2.1 · App aktualisieren</button>
 <dialog id="case" tabindex="-1"></dialog>
 <script>
 const $=id=>document.getElementById(id), redirect=location.origin+location.pathname;
@@ -112,13 +115,13 @@ async function all(path,label){
   while(url){const d=await api(url);out.push(...d.items);url=d.next;say(label+': '+out.length+' geladen …')}
   return out;
 }
-const slim=a=>({id:a.id,name:a.name,artist:a.artists[0].name,img:a.images[0]?.url,tracks:[]});
+const slim=a=>({id:a.id,name:a.name,artist:a.artists[0].name,img:a.images[0]?.url,tracks:[],ids:[]});
 async function load(){
   const map=new Map();
-  for(const {album:a} of await all('albums','Alben')){const x=slim(a);x.saved=true;x.tracks=a.tracks.items.map(t=>t.name);map.set(a.id,x)}
+  for(const {album:a} of await all('albums','Alben')){const x=slim(a);x.saved=true;x.tracks=a.tracks.items.map(t=>t.name);x.ids=a.tracks.items.map(t=>t.id);map.set(a.id,x)}
   for(const {track:t} of await all('tracks','Gelikte Songs')){
     let x=map.get(t.album.id); if(!x)map.set(t.album.id,x=slim(t.album));
-    if(!x.saved)x.tracks.push(t.name);
+    if(!x.saved){x.tracks.push(t.name);x.ids.push(t.id)}
   }
   albums=[...map.values()].filter(x=>x.saved||x.tracks.length>=3).sort((a,b)=>a.artist.localeCompare(b.artist));
   store.set('albums',albums); render(); say(albums.length+' CDs, Stand '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr');
@@ -251,7 +254,9 @@ async function loadGenres(){
 }
 function open_(a){
   const stage=el('div'),disc=el('div');stage.className='stage';disc.className='disc';stage.append(disc,art(a));
-  const ol=el('ol');ol.append(...a.tracks.map(t=>el('li',t)));
+  const ol=el('ol');ol.append(...a.tracks.map((t,i)=>{const li=el('li'),row=el('div');row.className='track';row.append(el('span',t));
+    if(a.ids?.[i]){const p=el('a','▶');p.href='https://open.spotify.com/track/'+a.ids[i];p.target='_blank';p.rel='noopener';p.setAttribute('aria-label',t+' in Spotify abspielen');row.append(p)}
+    li.append(row);return li}));
   const bar=el('div');bar.className='bar';
   const chips=el('div'),inp=el('input'),ok=el('button','✓'),row=el('div'),names=el('datalist');
   chips.className='chips';row.className='addrow';inp.placeholder='Fach hinzufügen, z. B. Sommer';inp.setAttribute('list','names');names.id='names';ok.setAttribute('aria-label','Fach speichern');
@@ -264,19 +269,23 @@ function open_(a){
   }
   ok.onclick=add;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
   $('case').onclose=()=>{add();render()};
-  draw();row.append(inp,ok,names);bar.append(chips,row);
+  draw();row.append(inp,ok,names);
   const sel=el('select');sel.setAttribute('aria-label','Sprache des Künstlers');
-  sel.append(new Option('Sprache: automatisch',''),new Option('Sprache: Deutsch','de'),new Option('Sprache: Englisch','en'),new Option('Sprache: andere','?'));
-  sel.value=langs[a.artist]||'';
-  sel.onchange=()=>{sel.value?langs[a.artist]=sel.value:delete langs[a.artist];store.set('langs',langs);store.set('stamp',Date.now());sync()};
-  bar.append(sel);
+  sel.append(new Option('Sprache: Deutsch','de'),new Option('Sprache: Englisch','en'),new Option('Sprache: andere / unklar','?'));
+  guessLangs();sel.value=langOf(a);
+  sel.onchange=()=>{langs[a.artist]=sel.value;store.set('langs',langs);store.set('stamp',Date.now());sync()};
   if(!a.demo)bar.append(link(a));
   const grip=el('div');grip.className='grip';
   const off=el('div');off.className='bar off';
   const act=(t,k,v)=>{const b=el('button',t);b.onclick=()=>setHidden(k,v);off.append(b)};
   if(isHidden(a))act('Wieder ins Regal stellen',a.id,false);
   else{act('Album ausblenden',a.id,true);act('Alles von diesem Künstler ausblenden','artist:'+a.artist,true)}
-  $('case').replaceChildren(grip,stage,el('h2',a.name),el('p',a.artist),el('p',a.demo?'Beispiel':a.saved?'Im Regal, weil das Album in deiner Bibliothek gespeichert ist.':'Im Regal, weil du '+a.tracks.length+' Songs daraus geliked hast.'),bar,ol,off);$('case').showModal();$('case').focus();
+  const menu=el('div'),more=el('button','⋯'),head=el('div');menu.className='menu';menu.hidden=true;head.className='head';
+  more.setAttribute('aria-label','Weitere Optionen');more.setAttribute('aria-expanded','false');
+  more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden)};
+  head.append(el('h2',a.name),more);menu.append(chips,row,sel,off);
+
+  $('case').replaceChildren(grip,stage,head,el('p',a.artist),el('p',a.demo?'Beispiel':a.saved?'Im Regal, weil das Album in deiner Bibliothek gespeichert ist.':'Im Regal, weil du '+a.tracks.length+' Songs daraus geliked hast.'),menu,bar,ol);$('case').showModal();$('case').focus();
 }
 function show(){$('setup').hidden=true;$('foot').hidden=false;$('tools').hidden=false}
 $('q').oninput=render;
