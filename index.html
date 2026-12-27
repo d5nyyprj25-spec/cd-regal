@@ -512,12 +512,12 @@ async function refresh(now){
 }
 
 /* ===== Abgleich zwischen Geräten (eigener Cloudflare-Worker) ===== */
-const waiting=t=>'Auf diesem Gerät gespeichert. Der Online-Abgleich wartet auf Spotify, nächster Versuch ab '+clock(t)+'.';
+const onHold=t=>'Auf diesem Gerät gespeichert. Der Online-Abgleich wartet auf Spotify, nächster Versuch ab '+clock(t)+'.';
 async function cloud(method='GET',body){
-  if(pause.cloud>Date.now())throw Error(waiting(pause.cloud));
+  if(pause.cloud>Date.now())throw Error(onHold(pause.cloud));
   const r=await request(CLOUD,{method,cache:'no-store',headers:{Authorization:'Bearer '+await access()},body},'Der Online-Speicher');
   // 503: Der Worker kann bei Spotify nicht nachfragen, wer angemeldet ist
-  if(r.status===503){pause.cloud=Date.now()+6e5;store.set('pause',pause);throw Error(waiting(pause.cloud))}
+  if(r.status===503){pause.cloud=Date.now()+6e5;store.set('pause',pause);throw Error(onHold(pause.cloud))}
   if(!r.ok)throw Error('Online-Speicher: Fehler '+r.status);
   return r.text();
 }
