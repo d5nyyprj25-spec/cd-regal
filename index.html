@@ -302,7 +302,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 4.2, App aktualisieren</button>
+  <button id="ver">Version 4.3, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -377,43 +377,85 @@ async function access(force){
   }
   return store.get('tok').a;
 }
-async function api(url,retry=true){
-  const r=await request(url,{cache:'no-store',headers:{Authorization:'Bearer '+await access()}},'Spotify');
-  if(r.status===401&&retry){await access(true);return api(url,false)}
-  if(r.status===429){
-    const s=+r.headers.get('Retry-After')||5;
-    if(s>60)throw Error('Spotify-Limit erreicht. Versuch es später noch mal.');
-    await sleep(s*1000);return api(url,retry);
+// Spotify begrenzt, wie oft kleine Apps anfragen dürfen. Nach einer Absage ruht dieser Bereich,
+// denn weitere Versuche kosten nur neues Kontingent. pause: {Bereich: Zeitpunkt}
+class LimitError extends Error{}
+const pause=store.get('pause')||{};
+const area=(url,method)=>method+' '+new URL(url).pathname.replace(/(albums)\/.+/,'$1');
+const clock=t=>new Date(t).toLocaleString('de-DE',{...(new Date(t).toDateString()===new Date().toDateString()?{}:{weekday:'long'}),hour:'2-digit',minute:'2-digit'})+' Uhr';
+const limited=t=>new LimitError('Spotify lässt gerade keine weiteren Anfragen zu. Wieder möglich ab etwa '+clock(t)+'.');
+async function spotify(url,method='GET'){
+  const key=area(url,method);
+  let renewed=false;
+  for(let tries=0;;){
+    if(pause[key]>Date.now())throw limited(pause[key]);
+    const r=await request(url,{method,cache:'no-store',headers:{Authorization:'Bearer '+await access()}},'Spotify');
+    if(r.status===401&&!renewed){renewed=true;await access(true);continue}
+    if(r.status!==429)return r;
+    const quota=/QUOTA/.test(await r.text().catch(()=>'')),wait=+r.headers.get('Retry-After')||0;
+    if(!quota&&wait<=20&&tries++<2){await sleep((wait||5)*1000);continue}
+    pause[key]=Date.now()+(wait||(quota?3600:600))*1000;store.set('pause',pause);
+    throw limited(pause[key]);
   }
+}
+async function api(url){
+  const r=await spotify(url);
   if(!r.ok)throw Object.assign(Error('Spotify-Fehler '+r.status+'. Ist dein Konto in der App freigeschaltet?'),{status:r.status});
   return r.json();
 }
-// Album in der Spotify-Bibliothek speichern (PUT) oder daraus entfernen (DELETE)
-async function inLibrary(method,id,retry=true){
-  const r=await request('https://api.spotify.com/v1/me/library?'+new URLSearchParams({uris:'spotify:album:'+id}),{method,headers:{Authorization:'Bearer '+await access()}},'Spotify');
-  if(r.status===401&&retry){await access(true);return inLibrary(method,id,false)}
-  if(!r.ok)throw Error(r.status===403?'Spotify erlaubt das Speichern nicht':r.status===429?'Spotify-Limit erreicht':'Fehler '+r.status);
+// Alben in der Spotify-Bibliothek speichern (PUT) oder daraus entfernen (DELETE), höchstens 40 auf einmal
+async function inLibrary(method,...ids){
+  const r=await spotify('https://api.spotify.com/v1/me/library?'+new URLSearchParams({uris:ids.map(id=>'spotify:album:'+id).join()}),method);
+  if(!r.ok)throw Error(r.status===403?'Spotify erlaubt das Speichern nicht':'Fehler '+r.status);
+}
+// Alben, die wegen des Limits noch nicht bei Spotify gespeichert sind
+const later=store.get('later')||[];
+async function saveLater(){
+  while(later.length&&canSave()){
+    const some=later.slice(0,40);
+    try{await inLibrary('PUT',...some)}catch{return}
+    later.splice(0,some.length);store.set('later',later);
+  }
 }
 async function all(path,label){
   let url='https://api.spotify.com/v1/me/'+path+'?limit=50',out=[];
-  while(url){const d=await api(url);out.push(...d.items);url=d.next;say(label+': '+out.length+' geladen …')}
+  while(url){const d=await api(url);out.push(...d.items);out.total=d.total??out.length;url=d.next;say(label+': '+out.length+' geladen …')}
   return out;
 }
 const slim=a=>({id:a.id,name:a.name,artist:a.artists[0]?.name||'Unbekannt',img:a.images[0]?.url,mid:a.images[1]?.url,thumb:a.images.at(-1)?.url,tracks:[],ids:[]});
+// Spotify liefert das Neueste zuerst. Anzahl und oberster Eintrag verraten also, ob sich etwas geändert hat.
+const entry=x=>x.added_at+(x.album||x.track)?.id;
+const mark=list=>({n:list.total,top:list.top??(list[0]&&entry(list[0]))});
+// Liefert nur die neuen Einträge, oder null, wenn alles neu geladen werden muss
+async function news(path,old){
+  const d=await api('https://api.spotify.com/v1/me/'+path+'?limit=50');
+  const at=old.n?d.items.findIndex(x=>entry(x)===old.top):d.items.length;
+  if(at<0||d.total!==old.n+at)return null;
+  return Object.assign(d.items.slice(0,at),{total:d.total,top:d.items[0]&&entry(d.items[0])});
+}
 async function load(){
-  const map=new Map();
-  for(const {album:a,added_at} of await all('albums','Alben')){
+  const seen=store.get('seen');
+  let newAlbums=seen&&library.length?await news('albums',seen.albums):null;
+  let newTracks=newAlbums&&await news('tracks',seen.tracks);
+  const part=!!newTracks;
+  if(part&&!newAlbums.length&&!newTracks.length){store.set('checked',Date.now());return}
+  if(!part){newAlbums=await all('albums','Alben');newTracks=await all('tracks','Gelikte Songs')}
+  const map=new Map(part?library.map(a=>[a.id,a]):[]);
+  for(const {album:a,added_at} of newAlbums){
     if(!a)continue;
     map.set(a.id,{...slim(a),saved:true,added:Date.parse(added_at),tracks:a.tracks.items.map(t=>t.name),ids:a.tracks.items.map(t=>t.id)});
   }
-  for(const {track:t,added_at} of await all('tracks','Gelikte Songs')){
+  for(const {track:t,added_at} of newTracks){
     if(!t?.album?.id)continue; // lokale oder nicht mehr verfügbare Titel
     let x=map.get(t.album.id);if(!x)map.set(t.album.id,x=slim(t.album));
     if(!x.saved){x.tracks.push(t.name);x.ids.push(t.id);x.added=Math.min(x.added||Infinity,Date.parse(added_at))}
   }
   library=[...map.values()];
   // Passt nicht alles in den Browserspeicher, reicht für den schnellen Start das Regal selbst
-  const kept=store.set('albums',library)||store.set('albums',library.filter(onShelf));
+  store.set('seen',null);
+  const whole=store.set('albums',library),kept=whole||store.set('albums',library.filter(onShelf));
+  if(whole)store.set('seen',{albums:mark(newAlbums),tracks:mark(newTracks)});
+  store.set('checked',Date.now());
   render();say(kept?'':'Der Speicher des Browsers ist voll. Das Regal wird bei jedem Start neu geladen.');
 }
 // Angaben zu echten CDs, die nicht ohnehin in der Bibliothek stehen
@@ -445,10 +487,11 @@ async function loadHistory(){
     for(const {track:t,played_at} of (await api('https://api.spotify.com/v1/me/player/recently-played?limit=50')).items)
       if(t?.album?.id)last[t.album.id]=Math.max(last[t.album.id]||0,Date.parse(played_at));
     store.set('last',last);
+    if(Date.now()-(store.get('topAt')||0)<864e5){redraw();sync();return} // ändert sich nur langsam
     const sum={};let url='https://api.spotify.com/v1/me/top/tracks?time_range=long_term&limit=50',rank=0;
     while(url&&rank<200){const d=await api(url);for(const t of d.items)sum[t.album.id]=(sum[t.album.id]||0)+200-rank++;url=d.next}
     for(const k in score)delete score[k];
-    Object.assign(score,sum);store.set('score',score);redraw();sync();
+    Object.assign(score,sum);store.set('score',score);store.set('topAt',Date.now());redraw();sync();
   }catch(e){
     if(e.status===403){$('setup').hidden=false;say('Bitte einmal neu auf „Mit Spotify verbinden“ tippen, damit die App deinen Hörverlauf lesen darf.')}
     else throw e;
@@ -459,10 +502,12 @@ function failed(e){
   say(e.message+(library.length&&!(e instanceof LoginError)?' Du siehst den zuletzt geladenen Stand.':''));
 }
 let loading=false;
-async function refresh(){
+// Von allein fragt die App höchstens alle zehn Minuten nach, beim Herunterziehen sofort
+async function refresh(now){
   if(loading||demo)return;
   loading=true;
-  try{await load();await loadCds();await loadHistory();publish();if($('sort').value==='genre'||feeling)loadGenres()}catch(e){failed(e)}
+  const due=now===true||!library.length||Date.now()-(store.get('checked')||0)>6e5;
+  try{if(due)await load();await loadCds();if(due)await loadHistory();await saveLater();publish();if($('sort').value==='genre'||feeling)loadGenres()}catch(e){failed(e)}
   loading=false;
 }
 
@@ -1032,7 +1077,7 @@ function drag(node,canStart,move,end){
 }
 drag(document,e=>!document.querySelector('dialog[open]')&&!guest&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
   d=>{$('pull').style.height=Math.min(d/2,60)+'px';$('pull').textContent=d>110?'↻':'↓'},
-  d=>{$('pull').style.height='0';if(d>110)refresh()});
+  d=>{$('pull').style.height='0';if(d>110)refresh(true)});
 for(const dlg of [$('case'),$('moods'),$('family'),$('scan')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
   d=>dlg.style.transform='translateY('+d+'px)',
   d=>{dlg.style.transform='';if(d>110)dlg.close()});
@@ -1203,13 +1248,17 @@ function openScan(message=''){
     let extra='',stored=false;
     if(canSave()&&!saved&&!sent.has(id)){
       try{await inLibrary('PUT',id);sent.add(id);stored=true;extra=' Auch bei Spotify gespeichert.'}
-      catch(e){extra=' Bei Spotify hat es nicht geklappt ('+e.message.replace(/\.$/,'')+').'}
+      catch(e){
+        if(e instanceof LimitError){if(!later.includes(id))later.push(id);store.set('later',later);sent.add(id);extra=' Bei Spotify wird sie später gespeichert, dort ist gerade das Limit erreicht.'}
+        else extra=' Bei Spotify hat es nicht geklappt ('+e.message.replace(/\.$/,'')+').';
+      }
     }
     note.textContent=(again?'Steht schon im Regal: ':'Eingetragen: ')+what+'.'+extra;
     if(again)return;
     const undo=el('button','undo','Rückgängig');
     undo.onclick=()=>guard(async()=>{
       hits.replaceChildren();delete cds[id];changed('cds');recent='';note.textContent='Wieder entfernt: '+what+'.';
+      if(later.includes(id)){later.splice(later.indexOf(id),1);store.set('later',later);sent.delete(id)}
       if(stored)try{await inLibrary('DELETE',id);sent.delete(id)}catch(e){note.textContent+=' Bei Spotify ist es noch gespeichert ('+e.message.replace(/\.$/,'')+').'}
     });
     hits.replaceChildren(undo);
@@ -1323,7 +1372,8 @@ $('demo').onclick=()=>{demo=true;library=demoAlbums();say('');show();render()};
       history.replaceState(null,'',redirect);localStorage.removeItem('state');
       if(code&&valid){
         await token({grant_type:'authorization_code',code,redirect_uri:redirect,code_verifier:store.get('verifier')});
-        localStorage.removeItem('verifier');localStorage.removeItem('base');localStorage.removeItem('baseStamp');
+        for(const k of ['verifier','checked','topAt'])localStorage.removeItem(k);
+        localStorage.removeItem('base');localStorage.removeItem('baseStamp');
       }else if(!store.get('tok'))throw Error('Die Verbindung mit Spotify wurde abgebrochen.');
     }
     const link=back.get('regal');
