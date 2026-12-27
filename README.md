@@ -8,7 +8,7 @@ Private Web-App, die deine Spotify-Alben als CDs in einem Holzregal zeigt: https
 - `worker/cd-regal.js`: Code des Cloudflare-Workers
 - `assets/qr.mjs`: erzeugt den QR-Code zum Verbinden ([uqr](https://github.com/unjs/uqr), Lizenz daneben)
 - `sw.js`: lässt die App ohne Internet starten und merkt sich gesehene Cover
-- `icon.png`, `manifest.json`: für den Home-Bildschirm
+- `platte.png`, `manifest.json`: für den Home-Bildschirm
 
 ## Was im Regal steht
 
