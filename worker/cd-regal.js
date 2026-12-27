@@ -5,7 +5,8 @@
 //   PUT  /               eigene Angaben speichern
 //   GET  /library?sum=…  Albumliste lesen, damit Geräte ohne Spotify-Anmeldung das Regal zeigen ({"same":true}, wenn unverändert)
 //   PUT  /library?sum=…  Albumliste speichern
-//   POST /code           Code erstellen (nur mit Spotify-Zugang)
+//   POST /code           Code erstellen. Antwortet Spotify nicht, gehört der Code vorerst zu keinem Konto ({"open":true})
+//   POST /code/link      so einen Code später mit dem Spotify-Zugang {token} verknüpfen, {data} sind die zusammengeführten Angaben
 //   POST /code/check     gehört der Spotify-Zugang {token} zum selben Konto wie der Code?
 //   DELETE /code         diesen Code ungültig machen
 //   PUT  /share?neu=1    Teilen einschalten, liefert den Schlüssel für den Link
@@ -16,6 +17,8 @@ const ORIGIN = 'https://d5nyyprj25-spec.github.io';
 const MAX_OWN = 200_000;
 const MAX_SHELF = 2_000_000;
 const MAX_LIBRARY = 10_000_000;
+const MAX_OPEN = 20; // Codes ohne Spotify-Konto pro Tag, damit Fremde den Speicher nicht füllen
+const isOpen = id => id.startsWith('c:'); // Konto, das es nur über einen Code gibt
 const cors = {
   'Access-Control-Allow-Origin': ORIGIN,
   'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE, OPTIONS',
@@ -49,13 +52,33 @@ async function codes(request, env, id, code, pathname) {
     const { error, data } = await jsonBody(request, 10_000);
     if (error) return error;
     const other = await whoIs('Bearer ' + String(data?.token || ''), env);
-    return other.error || reply(JSON.stringify({ same: other.id === id }));
+    return other.error || reply(JSON.stringify({ same: other.id === id, open: isOpen(id) }));
+  }
+  if (pathname === '/code/link') {
+    if (!code) return fail(403, 'nur mit Code');
+    const { error, data } = await jsonBody(request, MAX_OWN * 2);
+    if (error) return error;
+    if (typeof data?.data !== 'string' || data.data.length > MAX_OWN) return fail(400, 'ungueltig');
+    const other = await whoIs('Bearer ' + String(data.token || ''), env);
+    if (other.error) return other.error;
+    if (!isOpen(id)) return reply(JSON.stringify({ same: other.id === id }));
+    await env.REGAL.put('u:' + other.id, data.data);
+    await env.REGAL.put('k:' + await hash(code), other.id);
+    return reply('{"same":true}');
   }
   // Ein Code soll keine weiteren Codes erzeugen können, sonst ließe er sich nicht wirksam sperren
   if (code) return fail(403, 'nur mit Spotify');
   const fresh = [...crypto.getRandomValues(new Uint8Array(24))].map(n => ABC[n % 32]).join('');
   await env.REGAL.put('k:' + await hash(fresh), id);
-  return reply(JSON.stringify({ code: fresh }));
+  return reply(JSON.stringify({ code: fresh, open: isOpen(id) }));
+}
+
+// Neues Konto ohne Spotify. Nur für den Fall, dass Spotify wegen des Limits nicht sagt, wer fragt.
+async function openAccount(env) {
+  const key = 'n:' + new Date().toISOString().slice(0, 10), n = +(await env.REGAL.get(key)) || 0;
+  if (n >= MAX_OPEN) return { error: fail(429, 'heute schon zu viele neue Codes') };
+  await env.REGAL.put(key, String(n + 1), { expirationTtl: 172800 });
+  return { id: 'c:' + crypto.randomUUID() };
 }
 
 async function library(request, env, id, sum) {
@@ -93,6 +116,7 @@ async function whoIs(auth, env) {
 }
 
 async function share(request, env, id, url) {
+  if (isOpen(id)) return fail(409, 'noch nicht mit Spotify verknuepft');
   const key = 'share:' + id;
   let token = await env.REGAL.get(key);
   if (request.method === 'DELETE') {
@@ -132,7 +156,8 @@ async function handle(request, env) {
     id = await env.REGAL.get('k:' + await hash(code));
     if (!id) return fail(403, 'Code unbekannt');
   } else {
-    const who = await whoIs(auth, env);
+    let who = await whoIs(auth, env);
+    if (who.error?.status === 503 && url.pathname === '/code' && request.method === 'POST') who = await openAccount(env);
     if (who.error) return who.error;
     id = who.id;
   }
@@ -140,7 +165,7 @@ async function handle(request, env) {
   // Optional: Variable ALLOWED = Spotify-Benutzernamen, mit Komma getrennt
   if (env.ALLOWED && !env.ALLOWED.split(',').map(x => x.trim()).includes(id)) return fail(403, 'nicht freigeschaltet');
 
-  if (url.pathname === '/code' || url.pathname === '/code/check') return codes(request, env, id, code, url.pathname);
+  if (url.pathname === '/code' || url.pathname.startsWith('/code/')) return codes(request, env, id, code, url.pathname);
   if (url.pathname === '/library') return library(request, env, id, url.searchParams.get('sum'));
   if (url.pathname === '/share') return share(request, env, id, url);
 

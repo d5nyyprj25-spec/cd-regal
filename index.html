@@ -398,7 +398,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="syncbtn">Geräte verbinden</button><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 6.2, App aktualisieren</button>
+  <button id="ver">Version 6.3, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -520,10 +520,23 @@ async function saveLater(){
   }
 }
 async function all(path,label){
-  let url='https://api.spotify.com/v1/me/'+path+'?limit=50',out=[];
-  while(url){const d=await api(url);out.push(...d.items);out.total=d.total??out.length;url=d.next;say(label+': '+out.length+' geladen …')}
-  return out;
+  // Bricht das Limit das Laden ab, geht es beim nächsten Mal an derselben Stelle weiter
+  const key='part-'+path,old=store.get(key),fresh=old&&Date.now()-old.t<7*864e5&&old;
+  const out=fresh?fresh.items:[];let {url,total,top}=fresh||{url:'https://api.spotify.com/v1/me/'+path+'?limit=50'};
+  while(url){
+    const d=await api(url);
+    if(!out.length)top=d.items[0]&&entry(d.items[0]);
+    total??=d.total;out.push(...d.items.map(slight));url=d.next;
+    say(label+': '+out.length+' geladen …');
+    if(!store.set(key,{t:Date.now(),items:out,url,total,top}))localStorage.removeItem(key);
+  }
+  return Object.assign(out,{total:total??out.length,top});
 }
+// Nur, was load() braucht
+const slight=({added_at,album:a,track:t})=>{
+  const small=x=>x&&{id:x.id,name:x.name,artists:[{name:x.artists[0]?.name}],images:x.images.map(i=>({url:i.url})).filter((_,i,l)=>i<2||i===l.length-1),release_date:x.release_date,tracks:x.tracks?.items?{items:x.tracks.items.map(y=>({id:y.id,name:y.name}))}:undefined};
+  return t===undefined?{added_at,album:small(a)}:{added_at,track:t&&{id:t.id,name:t.name,album:small(t.album)}};
+};
 const slim=a=>({id:a.id,name:a.name,artist:a.artists[0]?.name||'Unbekannt',img:a.images[0]?.url,mid:a.images[1]?.url,thumb:a.images.at(-1)?.url,y:+(a.release_date||'').slice(0,4)||0,tracks:[],ids:[]});
 // Vor Version 5 wurde das Erscheinungsjahr nicht gespeichert. Dann einmal alles neu laden, aber erst, wenn es gebraucht wird.
 const needYears=()=>!guest&&$('sort').value==='decade'&&library.some(a=>!('y' in a));
@@ -537,13 +550,19 @@ async function news(path,old){
   if(at<0||d.total!==old.n+at)return null;
   return Object.assign(d.items.slice(0,at),{total:d.total,top:d.items[0]&&entry(d.items[0])});
 }
-async function load(){
+async function load(now){
   const seen=!needYears()&&store.get('seen');
   let newAlbums=seen&&library.length?await news('albums',seen.albums):null;
   let newTracks=newAlbums&&await news('tracks',seen.tracks);
   const part=!!newTracks;
   if(part&&!newAlbums.length&&!newTracks.length){store.set('checked',Date.now());return}
-  if(!part){newAlbums=await all('albums','Alben');newTracks=await all('tracks','Gelikte Songs')}
+  if(!part){
+    // Alles neu laden kostet viele Anfragen, darum von selbst höchstens einmal am Tag
+    if(!now&&library.length&&!needYears()&&Date.now()-(store.get('fullAt')||0)<864e5){store.set('checked',Date.now());return}
+    newAlbums=await all('albums','Alben');newTracks=await all('tracks','Gelikte Songs');
+    for(const k of ['part-albums','part-tracks'])localStorage.removeItem(k);
+    store.set('fullAt',Date.now());
+  }
   const map=new Map(part?library.map(a=>[a.id,a]):[]);
   for(const {album:a,added_at} of newAlbums){
     if(!a)continue;
@@ -552,7 +571,7 @@ async function load(){
   for(const {track:t,added_at} of newTracks){
     if(!t?.album?.id)continue; // lokale oder nicht mehr verfügbare Titel
     let x=map.get(t.album.id);if(!x)map.set(t.album.id,x=slim(t.album));
-    if(!x.saved){x.tracks.push(t.name);x.ids.push(t.id);x.added=Math.min(x.added||Infinity,Date.parse(added_at))}
+    if(!x.saved&&!x.ids.includes(t.id)){x.tracks.push(t.name);x.ids.push(t.id);x.added=Math.min(x.added||Infinity,Date.parse(added_at))}
   }
   library=[...map.values()];
   keepLibrary({albums:mark(newAlbums),tracks:mark(newTracks)});
@@ -614,12 +633,13 @@ let loading=false;
 async function refresh(now){
   if(loading||demo)return;
   loading=true;let fine=false;
-  let due=now===true||!library.length||Date.now()-(store.get('checked')||0)>6e5;
+  let due=now===true||!library.length||Date.now()-(store.get('checked')||0)>36e5;
   try{
     if(code&&(!store.get('tok')||!library.length)&&await pullLibrary()&&now!==true)due=false;
     if(store.get('tok')){
       if(code)await checkOwner();
-      if(due)await load();
+      await linkCode();
+      if(due)await load(now===true);
       await loadCds();if(due)await loadHistory();await saveLater();await pushLibrary();
     }
     publish();if($('sort').value==='genre'||feeling)loadGenres();fine=true}catch(e){failed(e)}
@@ -682,19 +702,27 @@ async function codeCall(path,method,auth,body){
   const r=await request(CLOUD+path,{method,cache:'no-store',headers:{Authorization:auth},body},'Der Online-Speicher');
   if(r.status===403)throw Error('Diesen Code gibt es nicht oder nicht mehr.');
   if(r.status===503)throw Error('Spotify antwortet gerade nicht. Versuch es später noch mal.');
+  if(r.status===429)throw Error('Heute wurden schon zu viele Codes erstellt. Versuch es morgen noch mal.');
   if(!r.ok)throw Error('Der Online-Speicher meldet Fehler '+r.status+'.');
   return r.json();
 }
 function setCode(c){code=c;store.set('code',c);store.set('libSum',null)}
 function dropCode(used){
-  if(code===used){setCode('');store.set('owner',null)}
+  if(code===used){setCode('');store.set('owner',null);store.set('open',null)}
   return Error('Der Code gilt nicht mehr. Deine Angaben bleiben auf diesem Gerät.');
 }
 // Ist hier zusätzlich ein Spotify-Konto angemeldet, muss es das zum Code gehörende sein.
 // Sonst würden sich zwei Bibliotheken gegenseitig überschreiben.
 async function checkOwner(c=code){
   if(store.get('owner')===c)return;
-  const {same}=await codeCall('/code/check','POST','Bearer '+c,JSON.stringify({token:await access()}));
+  // Dieselben Alben zur selben Sekunde gespeichert: Das ist dasselbe Konto. Es spart die Nachfrage bei Spotify.
+  if(library.length){
+    const theirs=(await codeCall('/library','GET','Bearer '+c)).albums||[],when=new Map(library.map(a=>[a.id,a.added]));
+    const both=theirs.filter(a=>when.has(a.id)),same=both.filter(a=>a.added&&a.added===when.get(a.id));
+    if(same.length>=5&&same.length>both.length*.8){store.set('owner',c);return}
+  }
+  const {same,open}=await codeCall('/code/check','POST','Bearer '+c,JSON.stringify({token:await access()}));
+  if(open)throw Error('Dieser Code ist noch nicht mit Spotify verknüpft. Öffne die App zuerst auf dem Gerät, das ihn erstellt hat.');
   if(!same){
     if(c===code){store.set('tok',null);store.set('spot',null)}
     throw new LoginError('Dieser Code gehört zu einem anderen Spotify-Konto.');
@@ -712,6 +740,26 @@ async function joinCode(c){
     for(const k in last)delete last[k];
   }
   setCode(c);
+}
+// Konnte Spotify beim Erstellen nicht sagen, wer fragt, gehört der Code noch zu keinem Konto.
+// Sobald Spotify wieder antwortet, werden beide Stände zusammengeführt. Dabei geht nichts verloren.
+async function linkCode(){
+  if(!code||store.get('open')!==code||pause.link>Date.now())return;
+  const used=code;
+  try{
+    const token=await access(),r=await request(CLOUD,{cache:'no-store',headers:{Authorization:'Bearer '+token}},'Der Online-Speicher');
+    if(!r.ok)throw Error(r.status);
+    const theirs=JSON.parse(await r.text()||'{}');
+    await sync();
+    for(const name in own){for(const k in theirs[name]||{})if(!(k in own[name]))own[name][k]=theirs[name][k];store.set(name,own[name])}
+    for(const k in theirs.last||{})last[k]=Math.max(last[k]||0,theirs.last[k]);
+    const stamp=Math.max(Date.now(),(theirs.stamp||0)+1,(store.get('stamp')||0)+1),data=JSON.stringify({...own,last,stamp});
+    const d=await codeCall('/code/link','POST','Bearer '+used,JSON.stringify({token,data}));
+    if(!d.same)throw Error('anderes Konto');
+    store.set('last',last);store.set('stamp',stamp);store.set('baseStamp',stamp);
+    const {last:_,stamp:__,...base}=JSON.parse(data);store.set('base',base);
+    store.set('open',null);store.set('libSum',null);redraw();
+  }catch{pause.link=Date.now()+36e5;store.set('pause',pause)} // in einer Stunde wieder
 }
 // Alles, was ein Gerät ohne Spotify zum Anzeigen braucht
 const shelfData=()=>JSON.stringify({albums:library,seen:store.get('seen'),cdinfo,score,genres,tempo});
@@ -756,7 +804,7 @@ function openSync(message='',typed=''){
       const make=el('button','main','Code erstellen');
       make.onclick=()=>run(make,async()=>{
         const d=await codeCall('/code','POST','Bearer '+await access());
-        store.set('owner',d.code);setCode(d.code);sync();await pushLibrary();openSync('Dein Code ist fertig.');
+        store.set('owner',d.code);store.set('open',d.open?d.code:null);setCode(d.code);sync();await pushLibrary();openSync('Dein Code ist fertig.');
       });
       parts.push(el('p','','Mit einem Code siehst du dein Regal auch auf anderen Geräten. Dort brauchst du keine Spotify-Anmeldung. Deine Albumliste liegt dafür im Online-Speicher.'),el('div','form',make),el('h3','','Ich habe schon einen Code'));
     }else parts.push(el('p','','Den Code findest du auf deinem anderen Gerät ganz unten unter „Geräte verbinden“.'));
@@ -1447,6 +1495,7 @@ $('lookbtn').onclick=openLooks;
 /* ===== Familie: eigenes Regal teilen, andere ansehen ===== */
 async function shareCall(method,query,body){
   const r=await request(CLOUD+'/share'+query,{method,cache:'no-store',headers:{Authorization:await pass()},body},'Der Online-Speicher');
+  if(r.status===409)throw Error('Teilen geht erst, wenn Spotify wieder antwortet und dein Code verknüpft ist.');
   if(!r.ok)throw Object.assign(Error('Teilen hat nicht geklappt (Fehler '+r.status+').'),{status:r.status});
   return r.json();
 }
@@ -1583,21 +1632,30 @@ const catalogs=[
     return x&&{name:x.collectionName,artist:x.artistName||''};
   },
 ];
-async function findBarcode(code){
+// Fragt Spotify zuletzt und so selten wie möglich, denn dort sind die Anfragen knapp.
+// known: Künstler und Titel aus einem früheren Versuch. limit: Name bekannt, aber Spotify antwortet gerade nicht.
+async function findBarcode(code,known){
   const short=code.replace(/^0+/,''),forms=[...new Set([short.padStart(12,'0'),short.padStart(13,'0'),code])];
-  for(const f of forms){const hit=await search('upc:'+f);if(hit.length)return {album:hit[0]}}
-  // Viele Pressungen kennt Spotify nicht unter ihrem Strichcode
-  const told=await Promise.allSettled(catalogs.map(ask=>ask(forms))),all=told.map(t=>t.value).filter(Boolean),failed=told.some(t=>t.status==='rejected');
-  if(!all.length)return {failed};
-  const hits=[];
-  for(const {name,artist} of all.filter((x,i)=>all.findIndex(y=>norm(bare(y.name))===norm(bare(x.name)))===i)){
-    const who=/^various|^verschiedene|^diverse/i.test(artist)?'':artist,title=bare(name).trim()||name;
-    const found=await search((title+' '+who).trim()),n=norm(who);
-    const album=found.find(h=>norm(bare(h.name))===norm(title)&&n&&h.artists.some(a=>norm(a.name)===n||n.includes(norm(a.name))&&norm(a.name).length>3));
-    if(album)return {album};
-    for(const h of found)if(!hits.some(x=>x.id===h.id))hits.push(h);
+  let all=known?.name?[known]:[],failed=false;
+  if(!all.length){
+    const told=await Promise.allSettled(catalogs.map(ask=>ask(forms)));
+    all=told.map(t=>t.value).filter(Boolean);failed=told.some(t=>t.status==='rejected');
   }
-  return {hits,...all[0]};
+  all=all.filter((x,i)=>all.findIndex(y=>norm(bare(y.name))===norm(bare(x.name)))===i);
+  const plain=n=>bare(n).trim()||n,who=x=>/^various|^verschiedene|^diverse/i.test(x.artist)?'':x.artist;
+  const fits=(x,name,artists)=>{const n=norm(who(x));return n&&norm(name)&&norm(bare(name))===norm(plain(x.name))&&artists.some(a=>norm(a)===n||norm(a).length>3&&n.includes(norm(a)))};
+  // Steht das Album schon im Regal, braucht es Spotify gar nicht
+  for(const x of all){const a=library.find(a=>onShelf(a)&&fits(x,a.name,[a.artist]));if(a)return {album:{id:a.id,name:a.name,artists:[{name:a.artist}],images:[]}}}
+  const hits=[];
+  try{
+    for(const x of all){
+      const found=await search((plain(x.name)+' '+who(x)).trim()),album=found.find(h=>fits(x,h.name,h.artists.map(a=>a.name)));
+      if(album)return {album};
+      for(const h of found)if(!hits.some(y=>y.id===h.id))hits.push(h);
+    }
+    if(!hits.length)for(const f of forms){const hit=await search('upc:'+f);if(hit.length)return {album:hit[0]}}
+  }catch(e){if(e instanceof LimitError)return {limit:e,...all[0]};throw e}
+  return {hits,failed:failed&&!all.length,...all[0]};
 }
 // Gleiches Album in anderer Ausgabe schon da? Dann dieses als echte CD markieren.
 const twin=d=>library.find(a=>a.id===d.id)||library.find(a=>onShelf(a)&&norm(a.artist)&&norm(a.artist)===norm(d.artists[0]?.name||'')&&norm(bare(a.name))&&norm(bare(a.name))===norm(bare(d.name)));
@@ -1605,7 +1663,7 @@ async function addCd(d){
   const have=twin(d),id=have?.id||d.id;
   const saved=!!have?.saved;
   if(id in cds)return {id,saved,again:true};
-  if(!have&&!cdinfo[id])keepCd(d.tracks?.items?d:await api('https://api.spotify.com/v1/albums/'+encodeURIComponent(id)));
+  if(!have&&!cdinfo[id])keepCd(d); // die Titel lädt die App erst, wenn man die CD öffnet
   cds[id]=Date.now();changed('cds');return {id,saved};
 }
 // Nah am Objekt stellt die Kamera oft nicht scharf. Das hier rechnet waagerechte Unschärfe zurück (Van Cittert).
@@ -1771,6 +1829,10 @@ function openScan(message=''){
     note.textContent='Barcode '+code+' wird gesucht …';clear();
     const f=await findBarcode(code);
     if(f.album)return done(f.album);
+    if(f.limit){
+      if(!list.some(x=>x.code===code))list.unshift({code,state:'wait',artist:f.artist,name:f.name,tried:true});
+      keep();drawRows();note.textContent='Gemerkt'+(f.name?': '+f.artist+': '+f.name:'')+'. '+f.limit.message;return;
+    }
     note.textContent=verdict(f)+(f.name?'':' (Barcode '+code+')');
     offer(f.hits||[],f.artist,f.name);
   });
@@ -1785,18 +1847,19 @@ function openScan(message=''){
       const away=el('button','square',icon('close'));
       away.setAttribute('aria-label',(x.state==='ok'?'Rückgängig: ':'Aus der Liste nehmen: ')+(x.what||x.code));
       away.onclick=async()=>{list.splice(list.indexOf(x),1);keep();drawRows();if(x.undo)note.textContent='Wieder entfernt: '+x.what+'.'+await x.undo()};
-      const text=el('span','',el('b','',x.what||(x.name?x.artist+': '+x.name:'Barcode '+x.code)),x.state==='ok'?(x.again?'Stand schon im Regal':'Eingetragen'):x.state==='wait'?'Wird gesucht …':x.state==='pick'?'Mehrere Treffer, bitte auswählen':'Nicht gefunden, bitte Namen eingeben');
+      const text=el('span','',el('b','',x.what||(x.name?x.artist+': '+x.name:'Barcode '+x.code)),x.state==='ok'?(x.again?'Stand schon im Regal':'Eingetragen'):x.tried?'Gemerkt, wartet auf Spotify':x.state==='wait'?'Wird gesucht …':x.state==='pick'?'Mehrere Treffer, bitte auswählen':'Nicht gefunden, bitte Namen eingeben');
       const need=x.state==='pick'||x.state==='none',row=el(need?'button':'div',need?'row-in need':'row-in',text);
       if(need)row.onclick=()=>choose(x);
       return el('div','',row,away);
     }));
   };
-  const settle=(x,what,again,undo)=>{Object.assign(x,{state:'ok',what,again,undo});keep();drawRows()};
+  const settle=(x,what,again,undo)=>{Object.assign(x,{state:'ok',tried:false,what,again,undo});keep();drawRows()};
   const choose=x=>guard(async()=>{
     clear();note.textContent='Einen Moment …';
     // Ohne Namen noch einmal nachsehen, vielleicht hat vorhin nur ein Verzeichnis nicht geantwortet
     if(!x.name){
       const f=await findBarcode(x.code);
+      if(f.limit)throw f.limit;
       if(f.album){const y=await register(f.album,true);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo);return}
       Object.assign(x,{state:f.hits?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name});keep();drawRows();
     }
@@ -1807,11 +1870,12 @@ function openScan(message=''){
   });
   const work=async()=>{
     if(running)return;running=true;
-    for(let x;live&&(x=list.findLast(y=>y.state==='wait'));){
+    for(let x;live&&(x=list.findLast(y=>y.state==='wait'&&!y.tried));){
       try{
-        const f=await findBarcode(x.code);
+        const f=await findBarcode(x.code,x);
         if(f.album){const y=await register(f.album,true);settle(x,y.what,y.again,y.undo)}
-        else{Object.assign(x,{state:f.hits?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name});keep();drawRows()}
+        else if(f.limit){Object.assign(x,{tried:true,artist:f.artist,name:f.name});keep();drawRows();note.textContent=f.limit.message+' Du kannst trotzdem weiterscannen.'}
+        else{Object.assign(x,{tried:false,state:f.hits?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name});keep();drawRows()}
       }catch(e){note.textContent=short(e)+'. Die gescannten Barcodes sind gemerkt, die Suche geht beim nächsten Öffnen weiter.';break}
     }
     running=false;
@@ -1915,7 +1979,7 @@ $('demo').onclick=()=>{demo=true;library=demoAlbums();say('');show();render()};
       history.replaceState(null,'',redirect);localStorage.removeItem('state');
       if(code&&valid){
         await token({grant_type:'authorization_code',code,redirect_uri:redirect,code_verifier:store.get('verifier')});
-        for(const k of ['verifier','checked','topAt'])localStorage.removeItem(k);
+        for(const k of ['verifier','checked','topAt','part-albums','part-tracks'])localStorage.removeItem(k);
         if(!code){localStorage.removeItem('base');localStorage.removeItem('baseStamp')}
         store.set('owner',null);store.set('spot',true);
       }else if(!store.get('tok'))throw Error('Die Verbindung mit Spotify wurde abgebrochen.');

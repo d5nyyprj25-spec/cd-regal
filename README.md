@@ -24,7 +24,7 @@ Echte CDs lassen sich einzeln oder viele hintereinander scannen. Bei einer Serie
 
 ## Geräte verbinden
 
-Geräte mit demselben Spotify-Konto gleichen sich von selbst ab. Mit einem Code geht es auch ohne Spotify-Anmeldung und unabhängig vom Spotify-Limit. Der Code gehört zum Spotify-Konto des Geräts, das ihn erstellt hat. Auf dem Server liegt nur sein Hash. Albumliste, Genres und Hörhäufigkeit werden dann zusätzlich online gespeichert, damit andere Geräte das Regal zeigen können.
+Geräte mit demselben Spotify-Konto gleichen sich von selbst ab. Mit einem Code geht es auch ohne Spotify-Anmeldung und unabhängig vom Spotify-Limit. Der Code gehört zum Spotify-Konto des Geräts, das ihn erstellt hat. Auf dem Server liegt nur sein Hash. Antwortet Spotify beim Erstellen wegen des Limits nicht, bekommt der Code vorerst ein eigenes Konto und wird später automatisch verknüpft. Albumliste, Genres und Hörhäufigkeit werden dann zusätzlich online gespeichert, damit andere Geräte das Regal zeigen können.
 
 ## Dienste
 
