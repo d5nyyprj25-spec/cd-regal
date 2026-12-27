@@ -231,6 +231,68 @@ footer button{font-size:15px}
 #ghmsg{margin:12px 0 0;color:var(--soft);font-size:14px}
 #ver{background:none;color:var(--soft);font-size:14px;padding-inline:0;margin-top:8px}
 
+/* ---------- Aussehen: alles außer „Holzregal“ kommt ohne Möbel aus ---------- */
+:root:not([data-look=holz]){--sign:var(--ink);--carve:var(--soft);--lit:#0000}
+:root:not([data-look=holz]) .unit::before,:root:not([data-look=holz]) .unit::after,:root:not([data-look=holz]) .bay::before,:root:not([data-look=holz]) .board::before{display:none}
+:root:not([data-look=holz]) :is(.unit,.bay){background:none;box-shadow:none}
+:root:not([data-look=holz]) .unit{padding-top:0;padding-bottom:0}
+:root:not([data-look=holz]) .sign{background:var(--wall);box-shadow:none;margin-bottom:6px}
+:root:not([data-look=holz]) .cover{color:var(--ink)}
+:root:not([data-look=holz]) .cover span{color:var(--soft)}
+:root:not([data-look=holz]) .sep{background:none;box-shadow:none}
+:root:not([data-look=holz]) .sep::before{background:none;box-shadow:none;color:var(--ink);text-align:left;font-size:16px}
+:root:not([data-look=holz]) .mix{background:var(--fill);color:var(--ink);box-shadow:none}
+:root:not([data-look=holz]) #pile{margin-bottom:22px}
+/* Wandbord: schmale Bretter direkt an der Wand */
+[data-look=wand]{--shelf:linear-gradient(#fff,#e3e8ea)}
+@media(prefers-color-scheme:dark){[data-look=wand]{--shelf:linear-gradient(#5b6468,#414a4e)}}
+[data-look=wand] .board{height:8px;margin-inline:-6px;padding:0;border-radius:1px;background:var(--shelf)!important;box-shadow:0 1px 0 #0003,0 9px 12px -3px #0005}
+[data-look=wand] .rack .bay{padding-bottom:22px}
+[data-look=wand] .front .bay{padding-bottom:8px}
+[data-look=wand] .front .bay .board{bottom:58px}
+[data-look=wand] .cover b{margin-top:14px}
+/* Stapel: CDs liegen, die Titel sind ohne Kopfdrehen lesbar */
+[data-look=stapel] .rack{row-gap:26px;align-items:end}
+[data-look=stapel] .rack .bay{padding:0 5px}
+[data-look=stapel] .board{display:none}
+.tower p{margin:0 0 6px 2px;font-size:16px;font-weight:800}
+.tower .stack{gap:1px;grid-template-columns:minmax(0,1fr)}
+.tower .stack button{min-height:44px;gap:12px;text-align:left;font-size:15px}
+.tower .stack button:nth-child(4n+1){margin-left:5px;margin-right:-5px}
+.tower .stack button:nth-child(4n+3){margin-left:-4px;margin-right:4px}
+.tower .stack :is(b,span){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.tower .stack b{flex:0 0 auto;max-width:52%}.tower .stack span{flex:0 1 auto;min-width:0}
+.tower .stack button.real{padding-right:42px}
+.tower .stack button.real::before{content:"";position:absolute;right:18px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#0000 52%,#1a2022 54% 62%,#0000 64%),#ffd23c;box-shadow:0 1px 2px #0008}
+[data-look=stapel] .front{row-gap:4px}
+[data-look=stapel] .front .cover b{margin-top:8px}
+/* Farbwand: nur Farbstreifen oder Cover, ohne Lücken und ohne Glanz */
+[data-look=farbe] .board{display:none}
+[data-look=farbe] .rack .bay{padding-bottom:14px}
+[data-look=farbe] .row{padding:0}
+[data-look=farbe] .cd{flex:1 1 23px;min-width:0;max-width:27px;margin:0;border-radius:0;box-shadow:none;background:var(--c)}
+[data-look=farbe] .cd.fat{flex-basis:41px;max-width:45px}
+[data-look=farbe] .cd.lean{transform:none}
+[data-look=farbe] .cd::after,[data-look=farbe] .cd i{display:none}
+[data-look=farbe] .sep{margin-right:0;width:5px}
+[data-look=farbe] .sep:first-child{width:0}
+[data-look=farbe] .fronts{gap:3px;padding:0 0 3px}
+[data-look=farbe] .cover :is(b,.jewel~span){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+[data-look=farbe] #shelf .cover,[data-look=farbe] #picks .cover{position:relative;border-radius:0}
+[data-look=farbe] .fronts .jewel{aspect-ratio:1;border-radius:0;box-shadow:none;background:var(--c)}
+[data-look=farbe] .fronts .jewel .art{inset:0;width:100%}
+[data-look=farbe] .fronts .jewel::before,[data-look=farbe] .fronts .jewel::after{display:none}
+[data-look=farbe] .mix{aspect-ratio:1;border-radius:0}
+/* Auswahl */
+#looks{--c:var(--card)}
+#looks h2{padding-right:52px;margin-bottom:18px}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.looks button{display:block;padding:8px 8px 10px;text-align:left;border-radius:12px}
+.looks button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
+.looks svg{display:block;width:100%;border-radius:7px;margin-bottom:8px}
+.looks b,.looks span{display:block}.looks span{font-size:14px;line-height:1.3;color:var(--soft)}
+#lookbtn{grid-column:1/-1}
+
 /* ---------- Geöffnete CD ---------- */
 dialog{width:100%;max-width:520px;max-height:92dvh;margin:auto auto 0;padding:0 20px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;color:var(--ink);overflow:hidden auto;overflow-wrap:anywhere;overscroll-behavior:contain;
   background:linear-gradient(color-mix(in srgb,var(--c) 55%,var(--card)),var(--card) 330px)}
@@ -305,6 +367,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
     <select id="box" aria-label="Fach"></select>
     <select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select>
     <select id="likes" aria-label="Welche Alben ins Regal kommen"><option value="0">Nur gespeicherte Alben</option><option value="1">Dazu Alben ab 1 gelikten Song</option><option value="3">Dazu Alben ab 3 gelikten Songs</option><option value="5">Dazu Alben ab 5 gelikten Songs</option><option value="8">Dazu Alben ab 8 gelikten Songs</option></select>
+    <button id="lookbtn"></button>
   </div>
 </div></div>
 <div id="pull" aria-hidden="true">↓</div>
@@ -321,11 +384,12 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 5.0, App aktualisieren</button>
+  <button id="ver">Version 5.1, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
 <dialog id="family" tabindex="-1" aria-labelledby="family-title"></dialog>
+<dialog id="looks" tabindex="-1" aria-labelledby="looks-title"></dialog>
 <dialog id="scan" tabindex="-1" aria-labelledby="scan-title"></dialog>
 
 <script>
@@ -893,6 +957,21 @@ function rackBays(items,width,letters){
   if(end&&free>60&&end.previousSibling?.matches('.cd')&&!end.matches('.fat'))end.classList.add('lean');
   return bays;
 }
+// Türme aus je zehn liegenden CDs. Zehn passen auf einen Blick und lassen sich nebeneinander stellen.
+function towers(items,letters){
+  const bays=[];
+  for(let i=0;i<items.length;i+=10){
+    const part=items.slice(i,i+10),from=letter(part[0]),to=letter(part.at(-1));
+    const b=el('div','bay tower',letters?el('p','',from===to?from:from+' bis '+to):null,el('div','stack',...part.map(a=>{
+      const c=el('button',isReal(a)?'real':'',el('b','',a.artist),el('span','',a.name));
+      c.dataset.id=a.id;if(isReal(a))c.setAttribute('aria-label',a.artist+': '+a.name+' (echte CD)');
+      paint(c,a);wantTint(a);c.onclick=()=>open_(a);return c;
+    })));
+    if(letters)b.dataset.l=[...new Set(part.map(letter))].join('');
+    bays.push(b);
+  }
+  return bays;
+}
 function frontBays(items,per,letters){
   const bays=[];let current='';
   for(let i=0;i<items.length;i+=per){
@@ -998,6 +1077,7 @@ function toast(text,undo){
 }
 let drawnWidth=0;
 function render(){
+  const look=drawLook();
   arrange();drawCompare();fillBoxes();$('likes').value=String(opts.likes??3);guessLangs();
   const sort=$('sort').value,covers=view==='covers',groupOf={genre,decade}[sort]||(()=>''),letters=sort==='az';
   const filtered=!!($('q').value||$('box').value||$('lang').value||feeling&&feeling!=='*'||versus);
@@ -1016,7 +1096,7 @@ function render(){
   const groups=new Map();
   for(const a of list){const g=groupOf(a);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(a)}
   const units=[...groups].map(([g,items])=>{
-    const unit=el('div','unit '+(covers?'front':'rack')),bays=covers?frontBays(items,per,letters):rackBays(items,width,letters);
+    const unit=el('div','unit '+(covers?'front':'rack')),bays=covers?frontBays(items,per,letters):look==='stapel'?towers(items,letters):rackBays(items,width,letters);
     unit.style.setProperty('--cols',cols);unit.style.setProperty('--per',per);
     while(bays.length%cols)bays.push(bay(el('div',covers?'fronts':'row')));
     if(g){unit.classList.add('named');unit.append(el('div','sign',el('h2','',g),el('span','',items.length+(items.length===1?' CD':' CDs'))))}
@@ -1155,7 +1235,7 @@ $('ver').onclick=async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}loc
 const viewButtons=document.querySelectorAll('nav [data-v]');
 function setView(v){view=v;viewButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 viewButtons.forEach(b=>b.onclick=()=>{setView(b.dataset.v);remember();render();scrollTo(0,0)});
-for(const dlg of [$('case'),$('moods'),$('family'),$('scan')]){
+for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('looks')]){
   dlg.onclick=e=>{
     if(e.target!==dlg)return;
     const r=dlg.getBoundingClientRect();
@@ -1178,10 +1258,44 @@ function drag(node,canStart,move,end){
 drag(document,e=>!document.querySelector('dialog[open]')&&!guest&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
   d=>{$('pull').style.height=Math.min(d/2,60)+'px';$('pull').textContent=d>110?'↻':'↓'},
   d=>{$('pull').style.height='0';if(d>110)refresh(true)});
-for(const dlg of [$('case'),$('moods'),$('family'),$('scan')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
+for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('looks')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
   d=>dlg.style.transform='translateY('+d+'px)',
   d=>{dlg.style.transform='';if(d>110)dlg.close()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+
+/* ===== Aussehen ===== */
+const LOOKS={
+  holz:['Holzregal','Eiche oder Nussbaum'],
+  wand:['Wandbord','Schmale Bretter, viel Luft'],
+  stapel:['Stapel','Liegende CDs, gut lesbar'],
+  farbe:['Farbwand','Nur Farben und Cover'],
+};
+function drawLook(){
+  const look=opts.look in LOOKS?opts.look:'holz';
+  document.documentElement.dataset.look=look;$('lookbtn').textContent='Aussehen: '+LOOKS[look][0];
+  return look;
+}
+function sample(look){
+  const c=['#b8402f','#e0a93b','#22586b','#e9e2d0','#5d3f7a','#2f7a58','#d9778f','#1f2b38'],rect=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  const up=(y,h,w,gap,x0,n,k=0)=>Array.from({length:n},(_,i)=>rect(x0+i*(w+gap),y,w,h,c[(i*3+k)%8])).join('');
+  const inside={
+    holz:()=>rect(0,0,140,90,'#8a5a35')+rect(7,6,126,34,'#3a2313')+rect(7,46,126,38,'#3a2313')+up(11,29,8,1,10,11)+up(52,32,8,1,10,8,2),
+    wand:()=>rect(0,0,140,90,'#e4e9eb')+up(9,28,8,1,16,10)+rect(10,37,120,3,'#fff')+rect(10,40,120,2,'#b4bec2')+up(52,28,8,1,16,7,2)+rect(10,80,120,3,'#fff')+rect(10,83,120,2,'#b4bec2'),
+    stapel:()=>rect(0,0,140,90,'#e4e9eb')+Array.from({length:8},(_,i)=>rect(18+[2,0,-2,0][i%4],9+i*9.4,104,8.4,c[(i*3+1)%8])).join(''),
+    farbe:()=>Array.from({length:14},(_,i)=>rect(i*10,0,10.2,44,c[(i*3+i%2)%8])).join('')+Array.from({length:3},(_,i)=>rect(i*47,47,46,43,c[(i*3+2)%8])+`<circle cx="${i*47+23}" cy="68" r="11" fill="${c[(i*3+5)%8]}"/>`).join(''),
+  }[look]();
+  const t=document.createElement('template');
+  t.innerHTML=`<svg viewBox="0 0 140 90" aria-hidden="true">${inside}</svg>`;
+  return t.content.firstChild;
+}
+function openLooks(){
+  const now=drawLook();
+  sheet('looks','Aussehen',el('div','looks',...Object.entries(LOOKS).map(([k,[name,text]])=>{
+    const b=el('button','',sample(k),el('b','',name),el('span','',text));b.setAttribute('aria-pressed',k===now);
+    b.onclick=()=>{opts.look=k;changed('opts');$('looks').close();render();scrollTo(0,0)};return b;
+  })));
+}
+$('lookbtn').onclick=openLooks;
 
 /* ===== Familie: eigenes Regal teilen, andere ansehen ===== */
 async function shareCall(method,query,body){

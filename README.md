@@ -14,6 +14,7 @@ Gespeicherte Alben, Alben mit genug gelikten Songs (einstellbar, normal ab 3) un
 
 ## Zum Stöbern
 
+- **Aussehen**: Holzregal, Wandbord, Stapel oder Farbwand, jeweils mit Rücken- und Cover-Ansicht
 - **CD des Tages**: steht vorne auf dem Regal, am liebsten eine, die zwei Monate nicht lief
 - **Regale vergleichen**: im Familienregal nach „Nur bei …“ und „Beide“ filtern, Alben von dort auf den eigenen Merkstapel legen
 - **Nach Jahrzehnt**: Jahre kommen von Spotify und lassen sich in den Album-Einstellungen berichtigen
