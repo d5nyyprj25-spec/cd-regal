@@ -398,7 +398,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="syncbtn">Geräte verbinden</button><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 6.3, App aktualisieren</button>
+  <button id="ver">Version 6.4, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -603,7 +603,10 @@ function ownShelf(){
   const mine=library.filter(a=>{const real=a.id in rest;delete rest[a.id];return real||onShelf(a)});
   for(const id in rest){
     const v=rest[id];
-    if(typeof v==='object'&&v)mine.push({id,name:String(v.name),artist:String(v.artist),tracks:[],ids:[],added:v.t,manual:true});
+    if(typeof v==='object'&&v){
+      const pic=/^https:\/\//.test(v.img)?v.img:undefined;
+      mine.push({id,name:String(v.name),artist:String(v.artist),img:pic,mid:pic,thumb:pic,tracks:Array.isArray(v.tracks)?v.tracks.map(String):[],ids:[],added:v.t,manual:true});
+    }
     else if(cdinfo[id])mine.push({...cdinfo[id],added:v});
   }
   return mine;
@@ -1631,14 +1634,37 @@ const catalogs=[
     const d=await jsonp('https://itunes.apple.com/lookup',{upc:forms[0],country:'DE',entity:'album'}),x=d.results?.find(y=>y.collectionName);
     return x&&{name:x.collectionName,artist:x.artistName||''};
   },
+  // Deutsche Nationalbibliothek: kennt viele in Deutschland erschienene CDs, auch Sampler und Hörspiele
+  async(forms,short)=>{
+    const query=[...new Set([short,...forms])].map(f=>'WOE='+f).join(' or ');
+    const r=await fetch('https://services.dnb.de/sru/dnb.dma?'+new URLSearchParams({version:'1.1',operation:'searchRetrieve',maximumRecords:3,recordSchema:'MARC21-xml',query}),{signal:AbortSignal.timeout(9000)});
+    if(!r.ok)throw Error(r.status);
+    return fromDnb(new DOMParser().parseFromString(await r.text(),'text/xml'));
+  },
 ];
+function fromDnb(xml){
+  const rec=xml.getElementsByTagNameNS('*','record');
+  for(const x of rec){
+    const all=(tag,code)=>[...x.getElementsByTagNameNS('*','datafield')].filter(f=>f.getAttribute('tag')===tag).flatMap(f=>[...f.children].filter(c=>c.getAttribute('code')===code).slice(0,1).map(c=>c.textContent.normalize('NFC').replace(/[\u0098\u009c]/g,'').trim()));
+    const name=(all('245','a')[0]||'').replace(/\s*\/.*$|\s*\[[^\]]*\]/g,'').trim(),part=all('245','p')[0];
+    if(!name)continue;
+    // Personen stehen als „Nachname, Vorname“
+    const person=n=>n&&n.replace(/^([^,]+), ([^,]+)$/,'$2 $1');
+    const cast=(all('245','c')[0]||'')+' '+(all('245','a')[0]||''),many=/Interpr/.test(cast)&&/ ; |\.\.\./.test(cast);
+    let by=(all('245','c')[0]||'').replace(/\[?Interpr\.?:?\]?:?/g,'').split(/ ; | \. /)[0].replace(/[[\]]/g,'').trim();
+    if(/\.\.\.|^(musik|text|komp|dir|arr|prod|gelesen|von)\b/i.test(by)||by.length>60)by='';
+    const artist=all('110','a')[0]||person(all('100','a')[0])||(many?'Verschiedene':by)||person(all('700','a')[0])||'';
+    return {name:part&&!/^CD\b/.test(part)?name+': '+part:name,artist};
+  }
+  return null;
+}
 // Fragt Spotify zuletzt und so selten wie möglich, denn dort sind die Anfragen knapp.
 // known: Künstler und Titel aus einem früheren Versuch. limit: Name bekannt, aber Spotify antwortet gerade nicht.
 async function findBarcode(code,known){
   const short=code.replace(/^0+/,''),forms=[...new Set([short.padStart(12,'0'),short.padStart(13,'0'),code])];
   let all=known?.name?[known]:[],failed=false;
   if(!all.length){
-    const told=await Promise.allSettled(catalogs.map(ask=>ask(forms)));
+    const told=await Promise.allSettled(catalogs.map(ask=>ask(forms,short)));
     all=told.map(t=>t.value).filter(Boolean);failed=told.some(t=>t.status==='rejected');
   }
   all=all.filter((x,i)=>all.findIndex(y=>norm(bare(y.name))===norm(bare(x.name)))===i);
@@ -1809,22 +1835,49 @@ function openScan(message=''){
     hits.replaceChildren(b);
   };
   // Treffer zur Auswahl, darunter das Eintragen von Hand
-  const offer=(list,artist='',name='',take=done,byHand=()=>{})=>{
-    hits.replaceChildren(...list.map(d=>{
+  const offer=(found,artist='',name='',take=done,byHand=()=>{})=>{
+    hits.replaceChildren(...found.map(d=>{
       const pic=el('img');pic.src=d.images.at(-1)?.url||'';pic.alt='';
       const b=el('button','',pic,el('span','',el('b','',d.name),d.artists[0]?.name||''));b.onclick=()=>guard(()=>take(d));return b;
     }));
-    const a=el('input'),n=el('input'),ok=el('button','','Ohne Spotify eintragen');
+    const a=el('input'),n=el('input'),ok=el('button','','Nur mit Namen eintragen');
     a.value=artist;n.value=name;a.placeholder='Künstler';n.placeholder='Album';a.setAttribute('aria-label','Künstler');n.setAttribute('aria-label','Album');
+    const own=(artist,name,more={})=>{
+      const id='cd-'+random(9),what=artist+': '+name;
+      cds[id]={t:Date.now(),artist,name,...more};changed('cds');clear();
+      const undo=async()=>{delete cds[id];changed('cds');return ''};
+      note.textContent='Eingetragen: '+what+'.';byHand(what,undo);
+      if(byHand.series)return;
+      const b=el('button','undo','Rückgängig');b.onclick=()=>guard(async()=>{clear();await undo();note.textContent='Wieder entfernt: '+what+'.'});hits.replaceChildren(b);
+    };
     ok.onclick=()=>{
       if(!a.value.trim()||!n.value.trim()){note.textContent='Bitte Künstler und Album ausfüllen.';return}
-      cds['cd-'+random(9)]={t:Date.now(),artist:a.value.trim(),name:n.value.trim()};changed('cds');
-      const what=a.value.trim()+': '+n.value.trim();
-      note.textContent='Eingetragen: '+what;clear();byHand(what);
+      own(a.value.trim(),n.value.trim());
     };
-    manual.replaceChildren(el('h3','','Nicht dabei?'),a,n,ok);manual.hidden=false;
+    // Bei Deezer gibt es Alben, die bei Spotify fehlen. Von dort kommen Cover und Titel, abspielen kann man sie nicht.
+    const other=el('button','','Mit Cover von Deezer suchen');
+    const lookAround=async text=>{
+      const found=(await deezer('search/album',{q:text,limit:6})).data||[];
+      if(!found.length)return false;
+      hits.replaceChildren(...found.map(d=>{
+        const pic=el('img');pic.src=d.cover_small||'';pic.alt='';
+        const b=el('button','',pic,el('span','',el('b','',d.title),(d.artist?.name||'')+' (nicht zum Abspielen)'));
+        b.onclick=()=>guard(async()=>{
+          const full=await deezer('album/'+d.id).catch(()=>null);
+          own(d.artist?.name||'Unbekannt',d.title,{img:d.cover_big||d.cover_medium,tracks:(full?.tracks?.data||[]).slice(0,40).map(t=>t.title)});
+        });
+        return b;
+      }));
+      return true;
+    };
+    const typed=()=>(a.value+' '+n.value).trim()||q.value.replace(/^[\d\s-]+$/,'').trim();
+    other.onclick=()=>guard(async()=>{
+      const t=typed();if(!t)throw Error('Bitte erst Künstler oder Album eintippen.');
+      note.textContent='Suche bei Deezer …';note.textContent=await lookAround(t)?'Welche ist es?':'Auch dort nicht gefunden. Trag sie ohne Cover ein.';
+    });
+    manual.replaceChildren(el('h3','','Nicht dabei?'),a,n,other,ok);manual.hidden=false;
   };
-  const verdict=f=>f.hits?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':f.failed?'Nicht gefunden, aber nicht alle Verzeichnisse haben geantwortet. Versuch es gleich noch mal oder such die CD über den Namen.':'Diesen Barcode kennt kein Verzeichnis. Such die CD über den Namen.';
+  const verdict=f=>f.hits?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':f.failed?'Nicht gefunden, aber nicht alle Verzeichnisse haben geantwortet. Versuch es gleich noch mal oder such die CD über den Namen.':'Diesen Barcode kennt kein Verzeichnis. Tipp Künstler oder Album ein.';
   const lookup=code=>guard(async()=>{
     note.textContent='Barcode '+code+' wird gesucht …';clear();
     const f=await findBarcode(code);
@@ -1865,7 +1918,7 @@ function openScan(message=''){
     }
     const found=x.hits||(x.name?await search(x.name+' '+x.artist):[]);
     note.textContent=found.length?'Welche ist es?':'Trag Künstler und Album ein oder such die CD unten.';
-    offer(found,x.artist,x.name,async d=>{clear();const y=await register(d,true);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo)},what=>settle(x,what));
+    offer(found,x.artist,x.name,async d=>{clear();const y=await register(d,true);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo)},Object.assign((what,undo)=>settle(x,what,false,undo),{series:true}));
     note.scrollIntoView({block:'nearest'});
   });
   const work=async()=>{
@@ -1915,7 +1968,11 @@ function openScan(message=''){
   go.onclick=()=>{
     const t=q.value.trim(),digits=t.replace(/[\s-]/g,'');
     if(/^\d{12,13}$/.test(digits))return lookup(digits);
-    if(t)guard(async()=>{note.textContent='';const l=await search(t);note.textContent=l.length?'Welche ist es?':'Nichts gefunden.';offer(l)});
+    if(t)guard(async()=>{
+      note.textContent='Suche …';let l=[],why='';
+      try{l=await search(t)}catch(e){if(!(e instanceof LimitError))throw e;why='Spotify antwortet gerade nicht. '}
+      note.textContent=why+(l.length?'Welche ist es?':why?'Du kannst die CD ohne Spotify eintragen.':'Bei Spotify nicht gefunden.');offer(l);
+    });
   };
   q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur();go.click()}};
   const dlg=sheet('scan','Echte CD eintragen',el('p','','Der Barcode ist meist auf der Rückseite.'),cam,note,hits,manual,el('div','form',one,many,stop,photo,el('div','addrow',q,go)),rows,also,ask);
