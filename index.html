@@ -206,9 +206,10 @@ dialog h3{margin:0 0 6px;font-size:18px}
 .opt{display:flex;align-items:center;gap:12px;min-height:48px}
 .opt input{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--ink)}
 #family h2{margin-bottom:16px}
-#family .note,#scan .note{margin:0 0 14px;color:var(--ink);font-weight:600}
+#family .note,#scan .note,#sync .note{margin:0 0 14px;color:var(--ink);font-weight:600}
 .cam{position:relative;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:4/3;margin-bottom:14px}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
+.square-cam::after{inset:10% 22%!important}
 .cam::after{content:"";position:absolute;inset:30% 9%;border-radius:8px;box-shadow:0 0 0 2px #fff,0 0 0 400px #0007}
 .hits{display:grid;gap:8px;margin-bottom:14px}
 .hits button{display:flex;align-items:center;gap:12px;padding:8px;text-align:left}
@@ -284,7 +285,10 @@ footer button{font-size:15px}
 [data-look=farbe] .fronts .jewel::before,[data-look=farbe] .fronts .jewel::after{display:none}
 [data-look=farbe] .mix{aspect-ratio:1;border-radius:0}
 /* Auswahl */
-#looks{--c:var(--card)}
+#looks,#sync{--c:var(--card)}
+#sync h2{padding-right:52px}#sync p{margin:6px 0 18px;color:var(--soft)}
+#sync .qr{display:block;width:min(70%,240px);margin:4px auto 0;border-radius:12px;background:#fff}
+#sync .code{font:600 19px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);text-align:center;max-width:16ch;margin:12px auto 16px;user-select:all;-webkit-user-select:all}
 #looks h2{padding-right:52px;margin-bottom:18px}
 .looks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .looks button{display:block;padding:8px 8px 10px;text-align:left;border-radius:12px}
@@ -355,7 +359,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 </header>
 <section id="setup" class="wrap">
   <p>Deine Spotify-Alben als CDs im Regal. Einmal verbinden, dann kannst du stöbern.</p>
-  <div><button id="login" class="main">Mit Spotify verbinden</button><button id="demo">Demo ansehen</button></div>
+  <div><button id="login" class="main">Mit Spotify verbinden</button><button id="hascode">Ich habe einen Code</button><button id="demo">Demo ansehen</button></div>
 </section>
 <div id="tools" hidden><div class="wrap">
   <div class="top">
@@ -382,14 +386,15 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
   <button id="moodbtn" aria-haspopup="dialog" aria-pressed="false">Stimmung</button>
 </nav>
 <footer class="wrap">
-  <div id="foot" hidden><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
+  <div id="foot" hidden><button id="syncbtn">Geräte verbinden</button><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 5.1, App aktualisieren</button>
+  <button id="ver">Version 6.0, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
 <dialog id="family" tabindex="-1" aria-labelledby="family-title"></dialog>
 <dialog id="looks" tabindex="-1" aria-labelledby="looks-title"></dialog>
+<dialog id="sync" tabindex="-1" aria-labelledby="sync-title"></dialog>
 <dialog id="scan" tabindex="-1" aria-labelledby="scan-title"></dialog>
 
 <script>
@@ -437,6 +442,10 @@ async function login(){
 }
 $('login').onclick=login;
 // Schreiben darf die App nur, wenn der Schalter an ist und Spotify es erlaubt hat
+// Mit einem Code gleicht das Gerät ohne Spotify ab. Beides zusammen geht auch.
+let code=store.get('code')||'';
+const linked=()=>!!(code||store.get('tok'));
+const pass=async()=>'Bearer '+(code||await access());
 const canSave=()=>!!prefs.save&&(store.get('tok')?.scope||'').split(' ').includes(WRITE);
 async function request(url,options,what){
   try{return await fetch(url,options)}catch{throw Error(what+' ist gerade nicht erreichbar.')}
@@ -536,10 +545,13 @@ async function load(){
     if(!x.saved){x.tracks.push(t.name);x.ids.push(t.id);x.added=Math.min(x.added||Infinity,Date.parse(added_at))}
   }
   library=[...map.values()];
+  keepLibrary({albums:mark(newAlbums),tracks:mark(newTracks)});
+}
+function keepLibrary(seen){
   // Passt nicht alles in den Browserspeicher, reicht für den schnellen Start das Regal selbst
   store.set('seen',null);
   const whole=store.set('albums',library),kept=whole||store.set('albums',library.filter(onShelf));
-  if(whole)store.set('seen',{albums:mark(newAlbums),tracks:mark(newTracks)});
+  if(whole)store.set('seen',seen);
   store.set('checked',Date.now());
   render();say(kept?'':'Der Speicher des Browsers ist voll. Das Regal wird bei jedem Start neu geladen.');
 }
@@ -592,17 +604,25 @@ let loading=false;
 async function refresh(now){
   if(loading||demo)return;
   loading=true;let fine=false;
-  const due=now===true||!library.length||Date.now()-(store.get('checked')||0)>6e5;
-  try{if(due)await load();await loadCds();if(due)await loadHistory();await saveLater();publish();if($('sort').value==='genre'||feeling)loadGenres();fine=true}catch(e){failed(e)}
+  let due=now===true||!library.length||Date.now()-(store.get('checked')||0)>6e5;
+  try{
+    if(code&&(!store.get('tok')||!library.length)&&await pullLibrary()&&now!==true)due=false;
+    if(store.get('tok')){
+      if(code)await checkOwner();
+      if(due)await load();
+      await loadCds();if(due)await loadHistory();await saveLater();await pushLibrary();
+    }
+    publish();if($('sort').value==='genre'||feeling)loadGenres();fine=true}catch(e){failed(e)}
   loading=false;
-  if(fine&&needYears())refresh(true);
+  if(fine&&needYears()&&store.get('tok'))refresh(true);
 }
 
 /* ===== Abgleich zwischen Geräten (eigener Cloudflare-Worker) ===== */
 const onHold=t=>'Auf diesem Gerät gespeichert. Der Online-Abgleich wartet auf Spotify, nächster Versuch ab '+clock(t)+'.';
 async function cloud(method='GET',body){
-  if(pause.cloud>Date.now())throw Error(onHold(pause.cloud));
-  const r=await request(CLOUD,{method,cache:'no-store',headers:{Authorization:'Bearer '+await access()},body},'Der Online-Speicher');
+  if(!code&&pause.cloud>Date.now())throw Error(onHold(pause.cloud));
+  const used=code,r=await request(CLOUD,{method,cache:'no-store',headers:{Authorization:await pass()},body},'Der Online-Speicher');
+  if(r.status===403&&used)throw dropCode(used);
   // 503: Der Worker kann bei Spotify nicht nachfragen, wer angemeldet ist
   if(r.status===503){pause.cloud=Date.now()+6e5;store.set('pause',pause);throw Error(onHold(pause.cloud))}
   if(!r.ok)throw Error('Online-Speicher: Fehler '+r.status);
@@ -627,7 +647,7 @@ function merge(remote){
   store.set('stamp',Math.max(remote.stamp||0,store.get('stamp')||0));
 }
 async function syncNow(){
-  if(demo||!store.get('tok'))return;
+  if(demo||!linked())return;
   const text=await cloud(),remote=JSON.parse(text||'{}');
   if(remote.fach)merge(remote);
   for(const k in remote.last||{})last[k]=Math.max(last[k]||0,remote.last[k]);
@@ -641,6 +661,122 @@ async function syncNow(){
 let queue=Promise.resolve();
 const sync=()=>queue=queue.then(syncNow).catch(e=>{$('ghmsg').textContent=e.message;if(e instanceof LoginError)failed(e)});
 function changed(name){if(demo)return;store.set(name,own[name]);store.set('stamp',Math.max(Date.now(),(store.get('stamp')||0)+1));sync()}
+
+/* ===== Geräte mit einem Code verbinden ===== */
+const pretty=c=>c.match(/.{4}/g).join('-');
+function readCode(t){
+  const c=(t.match(/#code=([\w-]+)/)?.[1]||t).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+  return /^[0-9A-HJKMNP-TV-Z]{24}$/.test(c)?c:'';
+}
+async function codeCall(path,method,auth,body){
+  const r=await request(CLOUD+path,{method,cache:'no-store',headers:{Authorization:auth},body},'Der Online-Speicher');
+  if(r.status===403)throw Error('Diesen Code gibt es nicht oder nicht mehr.');
+  if(r.status===503)throw Error('Spotify antwortet gerade nicht. Versuch es später noch mal.');
+  if(!r.ok)throw Error('Der Online-Speicher meldet Fehler '+r.status+'.');
+  return r.json();
+}
+function setCode(c){code=c;store.set('code',c);store.set('libSum',null)}
+function dropCode(used){
+  if(code===used){setCode('');store.set('owner',null)}
+  return Error('Der Code gilt nicht mehr. Deine Angaben bleiben auf diesem Gerät.');
+}
+// Ist hier zusätzlich ein Spotify-Konto angemeldet, muss es das zum Code gehörende sein.
+// Sonst würden sich zwei Bibliotheken gegenseitig überschreiben.
+async function checkOwner(c=code){
+  if(store.get('owner')===c)return;
+  const {same}=await codeCall('/code/check','POST','Bearer '+c,JSON.stringify({token:await access()}));
+  if(!same){
+    if(c===code){store.set('tok',null);store.set('spot',null)}
+    throw new LoginError('Dieser Code gehört zu einem anderen Spotify-Konto.');
+  }
+  store.set('owner',c);
+}
+async function joinCode(c){
+  if(store.get('tok'))await checkOwner(c);
+  await codeCall('/','GET','Bearer '+c);
+  if(!store.get('tok')){
+    // Neues Gerät: Was online steht, gilt. Reste einer früheren Anmeldung zählen nicht.
+    library=[];
+    for(const k of ['base','baseStamp','stamp','seen','checked','albums','topAt'])localStorage.removeItem(k);
+    for(const n in own)for(const k in own[n])delete own[n][k];
+    for(const k in last)delete last[k];
+  }
+  setCode(c);
+}
+// Alles, was ein Gerät ohne Spotify zum Anzeigen braucht
+const shelfData=()=>JSON.stringify({albums:library,seen:store.get('seen'),cdinfo,score,genres,tempo});
+async function pushLibrary(){
+  if(!code||!library.length||store.get('owner')!==code)return;
+  const text=shelfData(),sum=text.length+'-'+hash(text);
+  if(store.get('libSum')===sum)return;
+  try{await codeCall('/library?sum='+sum,'PUT','Bearer '+code,text);store.set('libSum',sum)}catch{} // beim nächsten Öffnen wieder
+}
+async function pullLibrary(){
+  const sum=library.length&&store.get('libSum')||'',d=await codeCall('/library?sum='+sum,'GET','Bearer '+code);
+  if(!Array.isArray(d.albums))return !!d.same;
+  library=d.albums;
+  for(const [mine,theirs] of [[cdinfo,d.cdinfo],[score,d.score],[genres,d.genres],[tempo,d.tempo]])Object.assign(mine,theirs);
+  store.set('cdinfo',cdinfo);store.set('score',score);store.set('genres3',genres);store.set('tempo',tempo);
+  const text=JSON.stringify(d);store.set('libSum',text.length+'-'+hash(text));
+  keepLibrary(d.seen);
+  return true;
+}
+let stopSync=()=>{};
+function openSync(message='',typed=''){
+  stopSync();
+  const note=el('p','note',message),tok=store.get('tok'),parts=[];note.setAttribute('role','status');
+  let live=true,stream=null;
+  stopSync=()=>{live=false;stream?.getTracks().forEach(t=>t.stop())};
+  const run=async(b,job)=>{b.disabled=true;note.textContent='Einen Moment …';try{await job()}catch(e){note.textContent=e.message}b.disabled=false};
+  if(code){
+    const pic=el('img','qr'),copy=el('button','main','Code kopieren'),leave=el('button','','Dieses Gerät trennen'),kill=el('button','','Code für alle ungültig machen'),used=code;
+    pic.alt='QR-Code mit deinem Code';
+    import('./assets/qr.mjs').then(m=>pic.src='data:image/svg+xml,'+encodeURIComponent(m.renderSVG(redirect+'#code='+used,{border:2}))).catch(()=>pic.hidden=true);
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(pretty(used));note.textContent='Code kopiert.'}catch{note.textContent='Halte den Code gedrückt, um ihn zu kopieren.'}};
+    leave.onclick=()=>{dropCode(used);openSync(tok?'Getrennt. Dieses Gerät gleicht weiter über dein Spotify-Konto ab.':'Getrennt. Dein Regal bleibt auf diesem Gerät, wird aber nicht mehr abgeglichen.')};
+    let sure=false;
+    kill.onclick=()=>{
+      if(!sure){sure=true;kill.textContent='Wirklich ungültig machen?';return}
+      run(kill,async()=>{await codeCall('/code','DELETE','Bearer '+used);dropCode(used);openSync('Der Code ist ungültig. Es kann eine Minute dauern, bis das überall gilt.')});
+    };
+    parts.push(el('p','','Öffne die App auf dem anderen Gerät, tippe dort auf „Ich habe einen Code“ und scanne diesen QR-Code oder gib den Code ein. Ist dort schon ein Regal zu sehen, geht es ganz unten über „Geräte verbinden“.'),pic,el('p','code',pretty(used)),
+      el('div','form',copy),el('p','','Bewahre den Code gut auf: Wer ihn kennt, kann dein Regal sehen und ändern. An dein Spotify-Konto kommt man damit nicht.'),el('div','form',leave,kill));
+  }else{
+    if(tok){
+      const make=el('button','main','Code erstellen');
+      make.onclick=()=>run(make,async()=>{
+        const d=await codeCall('/code','POST','Bearer '+await access());
+        store.set('owner',d.code);setCode(d.code);sync();await pushLibrary();openSync('Dein Code ist fertig.');
+      });
+      parts.push(el('p','','Mit einem Code siehst du dein Regal auch auf anderen Geräten. Dort brauchst du keine Spotify-Anmeldung. Deine Albumliste liegt dafür im Online-Speicher.'),el('div','form',make),el('h3','','Ich habe schon einen Code'));
+    }else parts.push(el('p','','Den Code findest du auf deinem anderen Gerät ganz unten unter „Geräte verbinden“.'));
+    const input=el('input'),go=el('button',tok?'':'main','Verbinden'),scan=el('button','','QR-Code scannen'),cam=el('div','cam square-cam');
+    input.value=typed;input.placeholder='Code eingeben';input.setAttribute('aria-label','Code');input.autocomplete='off';input.spellcheck=false;input.autocapitalize='characters';cam.hidden=true;
+    const join=text=>run(go,async()=>{
+      const c=readCode(text);if(!c)throw Error('Der Code hat 24 Zeichen. Prüf ihn bitte noch mal.');
+      await joinCode(c);
+      show();render();openSync('Verbunden. Dein Regal wird geladen.');
+      await sync();await refresh();
+      if(library.length)$('sync').close();
+      else $('sync').querySelector('.note').textContent='Verbunden. Öffne die App einmal auf dem Gerät mit Spotify, dann kommen die Alben hier an.';
+    });
+    go.onclick=()=>join(input.value);input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.blur();go.click()}};
+    scan.onclick=()=>run(scan,async()=>{
+      stream=await startCamera(cam,['QRCode'],()=>live,()=>false,text=>{
+        if(!readCode(text)){note.textContent='Das ist kein Code vom CD-Regal.';return}
+        stopSync();cam.hidden=true;join(text);
+      },e=>note.textContent=e);
+      scan.hidden=true;note.textContent='Halte den QR-Code in den Rahmen.';
+    });
+    parts.push(cam,el('div','form',el('div','addrow',input,go),scan));
+  }
+  if(code&&!tok){
+    const b=el('button','','Mit Spotify verbinden');b.onclick=login;
+    parts.push(el('h3','','Spotify auf diesem Gerät'),el('p','','Nur nötig, wenn du auch hier CDs scannen oder neue Alben laden willst.'),el('div','form',b));
+  }
+  sheet('sync','Geräte verbinden',note,...parts).onclose=()=>{stopSync();$('sync').replaceChildren();redraw()};
+}
+$('syncbtn').onclick=$('hascode').onclick=()=>openSync();
 
 /* ===== Einordnen: Fächer, Sprache, Genre, Hörspiele ===== */
 const AUDIO=/h(ö|oe)rspiel|h(ö|oe)rbuch|\bfolge \d|bibi (&|und) tina|bibi blocksberg|benjamin blümchen|die drei (\?\?\?|!!!)|tkkg|sherlock holmes(?!.*(soundtrack|score|motion picture))/i;
@@ -1194,7 +1330,7 @@ function open_(a){
   fill();
   // Aus einem Familienregal auf den eigenen Merkstapel. Hat man das Album selbst, kommt das eigene drauf.
   let keep=null;
-  if(guest&&library.length&&store.get('tok')){
+  if(guest&&library.length&&linked()){
     const id=ownCopy(a)?.id||a.id,draw=()=>keep.textContent=id in stack?'Vom Merkstapel nehmen':'Auf meinen Merkstapel legen';
     keep=el('button','btn keep');draw();
     keep.onclick=()=>{
@@ -1221,13 +1357,13 @@ function open_(a){
 /* ===== Bedienung ===== */
 function show(){
   $('setup').hidden=true;$('tools').hidden=$('nav').hidden=false;
-  $('foot').hidden=$('familybtn').hidden=$('addbtn').hidden=demo||!!guest;$('home').hidden=!guest;
+  $('foot').hidden=$('familybtn').hidden=demo||!!guest;$('addbtn').hidden=demo||!!guest||!store.get('tok');$('home').hidden=!guest;
 }
 $('likes').onchange=()=>{opts.likes=+$('likes').value;changed('opts');render()};
 function remember(){prefs.view=view;if(!guest)prefs.sort=$('sort').value;store.set('prefs',prefs)}
 $('q').oninput=render;
 $('box').onchange=$('lang').onchange=render;
-$('sort').onchange=()=>{remember();render();if($('sort').value==='genre')loadGenres();if(needYears())refresh(true)};
+$('sort').onchange=()=>{remember();render();if($('sort').value==='genre')loadGenres();if(needYears()&&store.get('tok'))refresh(true)};
 $('filter').onclick=()=>{const f=$('filters');f.hidden=!f.hidden;$('filter').setAttribute('aria-expanded',!f.hidden)};
 $('reset').onclick=()=>{versus='';$('q').value=$('box').value=$('lang').value='';setMood('')};
 $('hidden').onclick=()=>{feeling='';showHidden=!showHidden;render();scrollTo(0,0)};
@@ -1235,7 +1371,7 @@ $('ver').onclick=async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}loc
 const viewButtons=document.querySelectorAll('nav [data-v]');
 function setView(v){view=v;viewButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 viewButtons.forEach(b=>b.onclick=()=>{setView(b.dataset.v);remember();render();scrollTo(0,0)});
-for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('looks')]){
+for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('looks'),$('sync')]){
   dlg.onclick=e=>{
     if(e.target!==dlg)return;
     const r=dlg.getBoundingClientRect();
@@ -1258,7 +1394,7 @@ function drag(node,canStart,move,end){
 drag(document,e=>!document.querySelector('dialog[open]')&&!guest&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
   d=>{$('pull').style.height=Math.min(d/2,60)+'px';$('pull').textContent=d>110?'↻':'↓'},
   d=>{$('pull').style.height='0';if(d>110)refresh(true)});
-for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('looks')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
+for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('looks'),$('sync')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
   d=>dlg.style.transform='translateY('+d+'px)',
   d=>{dlg.style.transform='';if(d>110)dlg.close()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
@@ -1299,14 +1435,14 @@ $('lookbtn').onclick=openLooks;
 
 /* ===== Familie: eigenes Regal teilen, andere ansehen ===== */
 async function shareCall(method,query,body){
-  const r=await request(CLOUD+'/share'+query,{method,cache:'no-store',headers:{Authorization:'Bearer '+await access()},body},'Der Online-Speicher');
+  const r=await request(CLOUD+'/share'+query,{method,cache:'no-store',headers:{Authorization:await pass()},body},'Der Online-Speicher');
   if(!r.ok)throw Object.assign(Error('Teilen hat nicht geklappt (Fehler '+r.status+').'),{status:r.status});
   return r.json();
 }
 // Nur Alben mit Genre und Stimmung. Hörverlauf, Fächer und Ausgeblendetes bleiben hier.
 const snapshot=()=>JSON.stringify({name:opts.name||'',albums:albums.filter(a=>!isHidden(a)).sort(byName).map(a=>({id:a.id,name:a.name,artist:a.artist,img:a.img,mid:a.mid,thumb:a.thumb,genre:genre(a),moods:moodsOf(a),y:yearOf(a)||undefined,tracks:a.tracks,manual:a.manual}))});
 async function publish(){
-  if(demo||guest||!library.length||!opts.shared||!store.get('tok'))return;
+  if(demo||guest||!library.length||!opts.shared||!linked())return;
   arrange();
   const text=snapshot(),sum=String(hash(text));
   if(store.get('shareSum')===sum)return;
@@ -1347,12 +1483,12 @@ function goHome(){
   for(const o of $('sort').options)o.hidden=o.disabled=false;
   $('sort').value=prefs.sort||'az';if($('sort').selectedIndex<0)$('sort').value='az';
   $('box').hidden=$('likes').hidden=false;
-  if(!store.get('tok')&&!library.length){
+  if(!linked()&&!library.length){
     $('shelf').replaceChildren();$('picks').replaceChildren();$('count').textContent='';
     for(const id of ['tools','nav','foot','home','familybtn','addbtn'])$(id).hidden=true;
     $('setup').hidden=false;return;
   }
-  show();render();if(store.get('tok')&&!loading)refresh();
+  show();render();if(linked()&&!loading)refresh();
 }
 $('home').onclick=goHome;
 
@@ -1438,10 +1574,35 @@ async function addCd(d){
   if(!have&&!cdinfo[id])keepCd(d.tracks?.items?d:await api('https://api.spotify.com/v1/albums/'+encodeURIComponent(id)));
   cds[id]=Date.now();changed('cds');return {id,saved};
 }
+// Startet die Kamera in cam und meldet jeden gelesenen Code, solange alive() gilt und nicht busy()
+async function startCamera(cam,formats,alive,busy,found,broken){
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Dieser Browser erlaubt keinen Zugriff auf die Kamera.');
+  const zx=await loadReader(),video=el('video');let stream;
+  video.muted=true;video.setAttribute('playsinline','');
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}
+  catch(e){throw Error(e.name==='NotAllowedError'?'Die Kamera ist nicht erlaubt. Du kannst das in den Einstellungen des Browsers ändern oder Code und CD von Hand eingeben.':'Die Kamera lässt sich nicht öffnen.')}
+  if(!alive()){stream.getTracks().forEach(t=>t.stop());return null}
+  cam.replaceChildren(video);cam.hidden=false;video.srcObject=stream;await video.play();
+  const canvas=el('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),share=formats[0]==='QRCode'?1:.6;
+  (async()=>{
+    while(alive()){
+      await sleep(180);
+      if(busy()||!video.videoWidth||document.hidden)continue;
+      // Beim Barcode reicht der mittlere Streifen. Höchstens 1280 Pixel breit.
+      const w=video.videoWidth,h=video.videoHeight,cut=h*share,k=Math.min(1,1280/w);
+      canvas.width=w*k;canvas.height=cut*k;ctx.drawImage(video,0,(h-cut)/2,w,cut,0,0,canvas.width,canvas.height);
+      try{
+        const [hit]=await zx.readBarcodes(ctx.getImageData(0,0,canvas.width,canvas.height),{formats,tryHarder:true,maxNumberOfSymbols:1});
+        if(alive()&&hit?.text)found(hit.text);
+      }catch{broken('Der Code-Leser funktioniert hier nicht.');break}
+    }
+  })();
+  return stream;
+}
 function openScan(message=''){
-  const note=el('p','note'),hits=el('div','hits'),cam=el('div','cam'),video=el('video'),start=el('button','main','Barcode scannen');
+  const note=el('p','note'),hits=el('div','hits'),cam=el('div','cam'),start=el('button','main','Barcode scannen');
   const q=el('input'),go=el('button','','Suchen'),manual=el('div','form');
-  note.setAttribute('role','status');cam.hidden=manual.hidden=true;video.muted=true;video.setAttribute('playsinline','');cam.append(video);
+  note.setAttribute('role','status');cam.hidden=manual.hidden=true;
   q.type='search';q.placeholder='Künstler und Album';q.setAttribute('aria-label','Album bei Spotify suchen');q.enterKeyHint='search';
   let stream=null,live=true,working=false,recent='';
   const sent=new Set(),box=el('input'),also=el('label','opt',box,'Auch in meiner Spotify-Bibliothek speichern'),ask=el('div','form');
@@ -1503,28 +1664,12 @@ function openScan(message=''){
   q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur();go.click()}};
   start.onclick=()=>guard(async()=>{
     note.textContent='Kamera wird gestartet …';
-    if(!navigator.mediaDevices?.getUserMedia)throw Error('Dieser Browser erlaubt keinen Zugriff auf die Kamera.');
-    const zx=await loadReader();
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}
-    catch(e){throw Error(e.name==='NotAllowedError'?'Die Kamera ist nicht erlaubt. Du kannst das in den Einstellungen des Browsers ändern oder die CD unten suchen.':'Die Kamera lässt sich nicht öffnen.')}
-    if(!live){stream.getTracks().forEach(t=>t.stop());return}
-    cam.hidden=false;start.hidden=true;video.srcObject=stream;await video.play();
-    note.textContent='Halte den Barcode auf der Rückseite in den Rahmen.';
-    const canvas=el('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
-    (async()=>{
-      while(live){
-        await sleep(180);
-        if(working||!video.videoWidth||document.hidden)continue;
-        // mittlerer Streifen in höchstens 1280 Pixeln Breite
-        const w=video.videoWidth,h=video.videoHeight,cut=h*.6,k=Math.min(1,1280/w);
-        canvas.width=w*k;canvas.height=cut*k;ctx.drawImage(video,0,(h-cut)/2,w,cut,0,0,canvas.width,canvas.height);
-        try{
-          const [hit]=await zx.readBarcodes(ctx.getImageData(0,0,canvas.width,canvas.height),{formats:['EAN13','UPCA'],tryHarder:true,maxNumberOfSymbols:1});
-          const code=hit?.text.replace(/\D/g,'');
-          if(live&&code&&code!==recent){recent=code;navigator.vibrate?.(60);lookup(code)}
-        }catch(e){note.textContent='Der Barcode-Leser funktioniert hier nicht. Such die CD über den Namen.';break}
-      }
-    })();
+    const cs=await startCamera(cam,['EAN13','UPCA'],()=>live,()=>working,text=>{
+      const code=text.replace(/\D/g,'');
+      if(code&&code!==recent){recent=code;navigator.vibrate?.(60);lookup(code)}
+    },e=>note.textContent=e+' Such die CD über den Namen.');
+    if(!cs)return;
+    stream=cs;start.hidden=true;note.textContent='Halte den Barcode auf der Rückseite in den Rahmen.';
   });
   const dlg=sheet('scan','Echte CD eintragen',el('p','','Scanne den Barcode auf der Rückseite. Du kannst mehrere CDs nacheinander scannen.'),cam,note,hits,manual,el('div','form',start,el('div','addrow',q,go)),also,ask);
   if(message)note.textContent=message;
@@ -1587,12 +1732,15 @@ $('demo').onclick=()=>{demo=true;library=demoAlbums();say('');show();render()};
       if(code&&valid){
         await token({grant_type:'authorization_code',code,redirect_uri:redirect,code_verifier:store.get('verifier')});
         for(const k of ['verifier','checked','topAt'])localStorage.removeItem(k);
-        localStorage.removeItem('base');localStorage.removeItem('baseStamp');
+        if(!code){localStorage.removeItem('base');localStorage.removeItem('baseStamp')}
+        store.set('owner',null);store.set('spot',true);
       }else if(!store.get('tok'))throw Error('Die Verbindung mit Spotify wurde abgebrochen.');
     }
     const link=back.get('regal');
-    if(link){history.replaceState(null,'',redirect);library=store.get('albums')||[];if(store.get('tok'))sync();await visit(link);return}
-    if(!store.get('tok')){
+    if(link){history.replaceState(null,'',redirect);library=store.get('albums')||[];if(linked())sync();await visit(link);return}
+    const offered=readCode(location.hash.startsWith('#code=')?location.hash:'');
+    if(offered){history.replaceState(null,'',redirect);if(offered!==code)setTimeout(()=>code?openSync('Dieses Gerät ist schon mit einem anderen Code verbunden.'):openSync('Tippe auf „Verbinden“, um dieses Gerät anzuschließen.',offered))}
+    if(!linked()){
       // Abgemeldet, aber schon einmal geladen: Regal trotzdem zeigen
       library=store.get('albums')||[];
       if(library.length){show();$('setup').hidden=false;render();say('Zum Aktualisieren bitte neu mit Spotify verbinden.')}
@@ -1601,6 +1749,8 @@ $('demo').onclick=()=>{demo=true;library=demoAlbums();say('');show();render()};
     library=store.get('albums')||[];show();
     if(library.length)render();
     sync();refresh();
+    // War hier einmal Spotify angemeldet, fehlt sonst der Weg zurück
+    if(!store.get('tok')&&store.get('spot'))$('setup').hidden=false;
     if(store.get('reopen')){
       localStorage.removeItem('reopen');
       const allowed=canSave();

@@ -6,6 +6,7 @@ Private Web-App, die deine Spotify-Alben als CDs in einem Holzregal zeigt: https
 - `assets/`: Schriften (Lizenz in `schriften-LICENSE.txt`) und Holzmaserung (hell: Eiche, dunkel: Nussbaum)
 - `assets/barcode.*`: Barcode-Leser (zxing-wasm, Lizenz daneben), wird erst beim Scannen geladen
 - `worker/cd-regal.js`: Code des Cloudflare-Workers
+- `assets/qr.mjs`: erzeugt den QR-Code zum Verbinden ([uqr](https://github.com/unjs/uqr), Lizenz daneben)
 - `icon.png`, `manifest.json`: für den Home-Bildschirm
 
 ## Was im Regal steht
@@ -18,6 +19,10 @@ Gespeicherte Alben, Alben mit genug gelikten Songs (einstellbar, normal ab 3) un
 - **CD des Tages**: steht vorne auf dem Regal, am liebsten eine, die zwei Monate nicht lief
 - **Regale vergleichen**: im Familienregal nach „Nur bei …“ und „Beide“ filtern, Alben von dort auf den eigenen Merkstapel legen
 - **Nach Jahrzehnt**: Jahre kommen von Spotify und lassen sich in den Album-Einstellungen berichtigen
+
+## Geräte verbinden
+
+Geräte mit demselben Spotify-Konto gleichen sich von selbst ab. Mit einem Code geht es auch ohne Spotify-Anmeldung und unabhängig vom Spotify-Limit. Der Code gehört zum Spotify-Konto des Geräts, das ihn erstellt hat. Auf dem Server liegt nur sein Hash. Albumliste, Genres und Hörhäufigkeit werden dann zusätzlich online gespeichert, damit andere Geräte das Regal zeigen können.
 
 ## Dienste
 

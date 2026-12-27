@@ -1,7 +1,13 @@
 // CD-Regal: Online-Abgleich pro Spotify-Konto und geteilte Regale.
+// Anmeldung: Spotify-Zugang oder ein Code, der zu einem Spotify-Konto gehört.
 // Braucht eine KV-Bindung mit dem Variablennamen REGAL.
 //   GET  /               eigene Angaben lesen
 //   PUT  /               eigene Angaben speichern
+//   GET  /library?sum=…  Albumliste lesen, damit Geräte ohne Spotify-Anmeldung das Regal zeigen ({"same":true}, wenn unverändert)
+//   PUT  /library?sum=…  Albumliste speichern
+//   POST /code           Code erstellen (nur mit Spotify-Zugang)
+//   POST /code/check     gehört der Spotify-Zugang {token} zum selben Konto wie der Code?
+//   DELETE /code         diesen Code ungültig machen
 //   PUT  /share?neu=1    Teilen einschalten, liefert den Schlüssel für den Link
 //   PUT  /share          geteilte Albumliste erneuern (404, wenn Teilen aus ist)
 //   DELETE /share        Teilen abschalten, der Link ist danach ungültig
@@ -9,9 +15,10 @@
 const ORIGIN = 'https://d5nyyprj25-spec.github.io';
 const MAX_OWN = 200_000;
 const MAX_SHELF = 2_000_000;
+const MAX_LIBRARY = 10_000_000;
 const cors = {
   'Access-Control-Allow-Origin': ORIGIN,
-  'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
   'Access-Control-Max-Age': '86400',
 };
@@ -25,12 +32,51 @@ async function jsonBody(request, max) {
   try { return { text, data: JSON.parse(text) }; } catch { return { error: fail(400, 'kein JSON') }; }
 }
 
+const hash = async text =>
+  [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+// Codes sind zufällig (120 Bit). Gespeichert wird nur ihr Hash und zu welchem Konto er gehört.
+const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const codeIn = auth => auth.match(/^Bearer ([0-9A-HJKMNP-TV-Z]{24})$/)?.[1];
+
+async function codes(request, env, id, code, pathname) {
+  if (request.method === 'DELETE' && code) {
+    await env.REGAL.delete('k:' + await hash(code));
+    return reply('{"ok":true}');
+  }
+  if (request.method !== 'POST') return fail(405, 'nicht erlaubt');
+  if (pathname === '/code/check') {
+    const { error, data } = await jsonBody(request, 10_000);
+    if (error) return error;
+    const other = await whoIs('Bearer ' + String(data?.token || ''), env);
+    return other.error || reply(JSON.stringify({ same: other.id === id }));
+  }
+  // Ein Code soll keine weiteren Codes erzeugen können, sonst ließe er sich nicht wirksam sperren
+  if (code) return fail(403, 'nur mit Spotify');
+  const fresh = [...crypto.getRandomValues(new Uint8Array(24))].map(n => ABC[n % 32]).join('');
+  await env.REGAL.put('k:' + await hash(fresh), id);
+  return reply(JSON.stringify({ code: fresh }));
+}
+
+async function library(request, env, id, sum) {
+  const key = 'l:' + id;
+  if (request.method === 'GET') {
+    const { value, metadata } = await env.REGAL.getWithMetadata(key);
+    return reply(!value ? '{}' : sum && metadata?.sum === sum ? '{"same":true}' : value);
+  }
+  if (request.method !== 'PUT') return fail(405, 'nicht erlaubt');
+  // Nur das eigene Gerät liest das wieder. Prüfen würde bei großen Listen zu viel Rechenzeit kosten.
+  const text = await request.text();
+  if (text.length > MAX_LIBRARY) return fail(413, 'zu gross');
+  await env.REGAL.put(key, text, { metadata: { sum: String(sum).slice(0, 40) } });
+  return reply('{"ok":true}');
+}
+
 // Fragt Spotify, wem die Anmeldung gehört, und merkt sich die Antwort höchstens eine Stunde.
 // So lange gilt eine Anmeldung. Gespeichert wird nur ihr Hash, nie die Anmeldung selbst.
 const known = new Map();
 async function whoIs(auth, env) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(auth));
-  const key = 't:' + [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const key = 't:' + await hash(auth);
   const hit = known.get(key);
   if (hit && hit.until > Date.now()) return { id: hit.id };
   const stored = await env.REGAL.get(key);
@@ -80,12 +126,22 @@ async function handle(request, env) {
 
   const auth = request.headers.get('Authorization');
   if (!auth) return fail(401, 'nicht angemeldet');
-  const { id, error } = await whoIs(auth, env);
-  if (error) return error;
+  const code = codeIn(auth);
+  let id;
+  if (code) {
+    id = await env.REGAL.get('k:' + await hash(code));
+    if (!id) return fail(403, 'Code unbekannt');
+  } else {
+    const who = await whoIs(auth, env);
+    if (who.error) return who.error;
+    id = who.id;
+  }
 
   // Optional: Variable ALLOWED = Spotify-Benutzernamen, mit Komma getrennt
   if (env.ALLOWED && !env.ALLOWED.split(',').map(x => x.trim()).includes(id)) return fail(403, 'nicht freigeschaltet');
 
+  if (url.pathname === '/code' || url.pathname === '/code/check') return codes(request, env, id, code, url.pathname);
+  if (url.pathname === '/library') return library(request, env, id, url.searchParams.get('sum'));
   if (url.pathname === '/share') return share(request, env, id, url);
 
   const key = 'u:' + id;
