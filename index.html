@@ -1568,7 +1568,7 @@ const catalogs=[
     const url='https://musicbrainz.org/ws/2/release/?'+new URLSearchParams({query:forms.map(f=>'barcode:'+f).join(' OR '),fmt:'json',limit:5});
     let r;
     // Der Dienst ist oft kurz überlastet
-    for(let i=0;i<3;i++){if(i)await sleep(1500);r=await fetch(url,{signal:AbortSignal.timeout(9000)});if(r.status!==503)break}
+    for(let i=0;i<3;i++){if(i)await sleep(1500);r=await fetch(url,{signal:AbortSignal.timeout(5000)});if(r.status!==503)break}
     if(!r.ok)throw Error(r.status);
     const rel=(await r.json()).releases?.[0];
     return rel&&{name:rel.title,artist:(rel['artist-credit']||[]).map(c=>c.name+(c.joinphrase||'')).join('')};
