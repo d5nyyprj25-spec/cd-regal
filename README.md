@@ -13,7 +13,7 @@ Private Web-App, die deine Spotify-Alben als CDs in einem Holzregal zeigt: https
 
 Gespeicherte Alben, Alben mit genug gelikten Songs (einstellbar, normal ab 3) und eingetragene echte CDs. Hörspiele werden automatisch ausgeblendet.
 
-Echte CDs lassen sich einzeln oder viele hintereinander scannen. Bei einer Serie läuft die Kamera weiter, die Suche passiert nebenher. Noch nicht zugeordnete Barcodes merkt sich das Gerät, auch wenn das Spotify-Limit erreicht ist. Ersatzwege: Foto vom Barcode oder die Nummer eintippen. Kennt Spotify einen Barcode nicht, fragt die App MusicBrainz, Deezer, Apple Music, die Deutsche Nationalbibliothek und zuletzt Discogs (über den Worker, braucht das Secret `DISCOGS`) nach Künstler und Titel.
+Echte CDs lassen sich einzeln oder viele hintereinander scannen. Bei einer Serie läuft die Kamera weiter, die Suche passiert nebenher. Noch nicht zugeordnete Barcodes merkt sich das Gerät, auch wenn das Spotify-Limit erreicht ist. Ersatzwege: Foto vom Barcode oder die Nummer eintippen. Kennt Spotify einen Barcode nicht, fragt die App MusicBrainz, Deezer, Apple Music, die Deutsche Nationalbibliothek und zuletzt Discogs (der Zugangsschlüssel liegt als Secret `DISCOGS` im Worker) nach Künstler und Titel.
 
 ## Zum Stöbern
 

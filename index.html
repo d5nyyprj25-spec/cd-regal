@@ -398,7 +398,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="syncbtn">Geräte verbinden</button><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 6.5, App aktualisieren</button>
+  <button id="ver">Version 6.6, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -1643,11 +1643,35 @@ const catalogs=[
   },
 ];
 // Discogs kennt auch seltene Pressungen, erlaubt aber nur wenige Anfragen. Darum erst, wenn sonst niemand etwas weiß.
-async function discogs(code){
-  const r=await request(CLOUD+'/barcode/'+code,{cache:'no-store',headers:{Authorization:await pass()},signal:AbortSignal.timeout(15000)},'Discogs');
-  if(r.status===501)return null; // nicht eingerichtet
-  if(!r.ok)throw Error(r.status);
-  return r.json();
+// Den Zugangsschlüssel gibt der Online-Speicher nur an angemeldete Geräte.
+let discogsKey=store.get('discogs');
+async function discogs(forms){
+  if(!discogsKey){
+    const r=await request(CLOUD+'/discogs',{cache:'no-store',headers:{Authorization:await pass()},signal:AbortSignal.timeout(9000)},'Der Online-Speicher');
+    if(!r.ok)throw Error(r.status);
+    discogsKey=(await r.json()).token;
+    if(!discogsKey)return null; // nicht eingerichtet
+    store.set('discogs',discogsKey);
+  }
+  const ask=async path=>{
+    const r=await request('https://api.discogs.com/'+path,{headers:{Authorization:'Discogs token='+discogsKey},signal:AbortSignal.timeout(9000)},'Discogs');
+    if(r.status===401){discogsKey=null;store.set('discogs',null)} // Schlüssel wurde ersetzt
+    if(!r.ok)throw Error(r.status);
+    return r.json();
+  };
+  for(const f of forms){
+    const list=(await ask('database/search?type=release&per_page=5&barcode='+f)).results||[],hit=list.find(x=>x.format?.includes('CD'))||list[0];
+    if(!hit)continue;
+    const more=await ask('releases/'+hit.id).catch(()=>({})),[artist,...rest]=String(hit.title).split(' - ');
+    return {
+      name:more.title||rest.join(' - ')||artist,
+      // Discogs hängt bei gleichen Namen eine Nummer an: „Nirvana (2)“
+      artist:(more.artists?.[0]?.name||(rest.length?artist:'')).replace(/ \(\d+\)$/,'').replace(/^Various$/,'Verschiedene'),
+      img:more.images?.[0]?.uri||hit.cover_image,
+      tracks:(more.tracklist||[]).flatMap(t=>t.type_==='index'?t.sub_tracks||[]:t.type_==='track'?[t]:[]).slice(0,60).map(t=>t.title),
+    };
+  }
+  return null;
 }
 function fromDnb(xml){
   const rec=xml.getElementsByTagNameNS('*','record');
@@ -1673,7 +1697,7 @@ async function findBarcode(code,known){
   if(!all.length){
     const told=await Promise.allSettled(catalogs.map(ask=>ask(forms,short)));
     all=told.map(t=>t.value).filter(Boolean);failed=told.some(t=>t.status==='rejected');
-    if(!all.length)try{const d=await discogs(code);if(d?.name)all=[d]}catch{failed=true}
+    if(!all.length)try{const d=await discogs(forms.slice(0,2));if(d?.name)all=[d]}catch{failed=true}
   }
   all=all.filter((x,i)=>all.findIndex(y=>norm(bare(y.name))===norm(bare(x.name)))===i);
   const plain=n=>bare(n).trim()||n,who=x=>/^various|^verschiedene|^diverse/i.test(x.artist)?'':x.artist;
