@@ -168,6 +168,7 @@ h1{overflow-wrap:anywhere}
 #pile .stack button:nth-child(3n){margin-left:-4px;margin-right:4px}
 #pile .stack b,#pile .stack span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 #pile .stack b{flex:0 0 auto;max-width:55%}#pile .stack span{flex:0 1 auto;min-width:0}
+#pile .stack button{touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .18s ease-out,opacity .18s}
 #pile p{flex:none;margin:0 0 8px;font-size:14px;line-height:1.3;color:var(--soft)}
 #pile p button{min-height:44px;padding:6px 12px;font-size:14px;margin-top:4px}
 
@@ -197,6 +198,9 @@ nav button{border-radius:11px;min-width:92px;background:none;font-weight:600}
 nav [aria-pressed=true]{background:var(--ink);color:var(--on)}
 nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 @media(max-width:350px){nav button{min-width:0;padding-inline:12px}}
+#toast{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(420px,100% - 32px);display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:12px;background:var(--ink);color:var(--on);box-shadow:0 8px 26px #0007;font-size:15px}
+#toast span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast button{background:none;color:inherit;font-weight:700;min-height:44px}
 footer{padding-top:40px}
 footer>div{display:flex;flex-wrap:wrap;gap:8px}
 footer button{font-size:15px}
@@ -283,6 +287,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <section id="picks" aria-label="Vorschläge" hidden></section>
 <section id="pile" aria-label="Merkstapel" hidden></section>
 <main id="shelf"></main>
+<div id="toast" role="status" hidden></div>
 <nav id="nav" aria-label="Ansicht" hidden>
   <button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button>
   <button id="moodbtn" aria-haspopup="dialog" aria-pressed="false">Stimmung</button>
@@ -290,7 +295,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 4.0, App aktualisieren</button>
+  <button id="ver">Version 4.1, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -815,14 +820,50 @@ function drawPile(){
   const list=Object.keys(stack).sort((a,b)=>stack[b]-stack[a]).map(id=>byId.get(id)).filter(Boolean);
   box.hidden=!list.length||!!guest||showHidden||!!feeling||!!$('q').value||!!$('box').value||!!$('lang').value;
   if(box.hidden)return box.replaceChildren();
-  const shown=pileOpen?list:list.slice(0,4),note=el('p','','Merkstapel');
-  if(list.length>4){
+  const shown=pileOpen?list:list.slice(0,3),note=el('p','','Merkstapel');
+  if(list.length>3){
     const b=el('button','',pileOpen?'Weniger':'Alle '+list.length);b.onclick=()=>{pileOpen=!pileOpen;drawPile()};
     note.append(el('br'),b);
   }
   box.replaceChildren(el('div','stack',...shown.map(a=>{
-    const b=el('button','',el('b','',a.artist),el('span','',a.name));b.dataset.id=a.id;paint(b,a);wantTint(a);b.onclick=()=>open_(a);return b;
+    const b=el('button','',el('b','',a.artist),el('span','',a.name));b.dataset.id=a.id;paint(b,a);wantTint(a);b.onclick=()=>open_(a);swipe(b,()=>takeOff(a));return b;
   })),note);
+}
+function takeOff(a){
+  const when=stack[a.id];
+  delete stack[a.id];changed('stack');drawPile();
+  toast('Vom Merkstapel genommen: '+a.name,()=>{stack[a.id]=when;changed('stack');redraw()});
+}
+// Zur Seite wischen. Senkrechtes Wischen scrollt weiter die Seite.
+function swipe(node,remove){
+  let x0=0,dx=0,t0=0,on=false,moved=false;
+  const place=()=>{node.style.transform=dx?`translateX(${dx}px) rotate(${dx/60}deg)`:'';node.style.opacity=dx?1-Math.min(.7,Math.abs(dx)/320):''};
+  node.addEventListener('pointerdown',e=>{if(e.button)return;on=true;moved=false;dx=0;x0=e.clientX;t0=e.timeStamp;node.style.transition='none'});
+  node.addEventListener('pointermove',e=>{
+    if(!on)return;
+    dx=e.clientX-x0;
+    if(!moved&&Math.abs(dx)<8){dx=0;return}
+    if(!moved){moved=true;node.setPointerCapture(e.pointerId)}
+    place();
+  });
+  const end=e=>{
+    if(!on)return;
+    on=false;node.style.transition='';
+    const quick=Math.abs(dx)>30&&Math.abs(dx)/Math.max(1,e.timeStamp-t0)>.5;
+    if(e.type==='pointerup'&&moved&&(Math.abs(dx)>90||quick)){
+      dx=Math.sign(dx)*innerWidth;place();setTimeout(remove,180);
+    }else{dx=0;place()}
+  };
+  node.addEventListener('pointerup',end);node.addEventListener('pointercancel',end);
+  // Nach dem Wischen soll sich die CD nicht zusätzlich öffnen
+  node.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();e.preventDefault();moved=false}},true);
+}
+let toastTimer;
+function toast(text,undo){
+  const b=el('button','','Rückgängig');
+  b.onclick=()=>{$('toast').hidden=true;undo()};
+  $('toast').replaceChildren(el('span','',text),b);$('toast').hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,6000);
 }
 let drawnWidth=0;
 function render(){
