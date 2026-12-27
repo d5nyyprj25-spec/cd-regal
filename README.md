@@ -12,6 +12,12 @@ Private Web-App, die deine Spotify-Alben als CDs in einem Holzregal zeigt: https
 
 Gespeicherte Alben, Alben mit genug gelikten Songs (einstellbar, normal ab 3) und eingetragene echte CDs. Hörspiele werden automatisch ausgeblendet.
 
+## Zum Stöbern
+
+- **CD des Tages**: steht vorne auf dem Regal, am liebsten eine, die zwei Monate nicht lief
+- **Regale vergleichen**: im Familienregal nach „Nur bei …“ und „Beide“ filtern, Alben von dort auf den eigenen Merkstapel legen
+- **Nach Jahrzehnt**: Jahre kommen von Spotify und lassen sich in den Album-Einstellungen berichtigen
+
 ## Dienste
 
 - **Spotify**: Alben, Likes, Hörverlauf und Albumsuche. Gelesen wird immer, geschrieben nur, wenn beim Scannen „Auch in meiner Spotify-Bibliothek speichern“ eingeschaltet ist.
