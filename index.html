@@ -398,7 +398,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="syncbtn">Geräte verbinden</button><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 6.4, App aktualisieren</button>
+  <button id="ver">Version 6.5, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -1642,6 +1642,13 @@ const catalogs=[
     return fromDnb(new DOMParser().parseFromString(await r.text(),'text/xml'));
   },
 ];
+// Discogs kennt auch seltene Pressungen, erlaubt aber nur wenige Anfragen. Darum erst, wenn sonst niemand etwas weiß.
+async function discogs(code){
+  const r=await request(CLOUD+'/barcode/'+code,{cache:'no-store',headers:{Authorization:await pass()},signal:AbortSignal.timeout(15000)},'Discogs');
+  if(r.status===501)return null; // nicht eingerichtet
+  if(!r.ok)throw Error(r.status);
+  return r.json();
+}
 function fromDnb(xml){
   const rec=xml.getElementsByTagNameNS('*','record');
   for(const x of rec){
@@ -1666,6 +1673,7 @@ async function findBarcode(code,known){
   if(!all.length){
     const told=await Promise.allSettled(catalogs.map(ask=>ask(forms,short)));
     all=told.map(t=>t.value).filter(Boolean);failed=told.some(t=>t.status==='rejected');
+    if(!all.length)try{const d=await discogs(code);if(d?.name)all=[d]}catch{failed=true}
   }
   all=all.filter((x,i)=>all.findIndex(y=>norm(bare(y.name))===norm(bare(x.name)))===i);
   const plain=n=>bare(n).trim()||n,who=x=>/^various|^verschiedene|^diverse/i.test(x.artist)?'':x.artist;
@@ -1835,7 +1843,7 @@ function openScan(message=''){
     hits.replaceChildren(b);
   };
   // Treffer zur Auswahl, darunter das Eintragen von Hand
-  const offer=(found,artist='',name='',take=done,byHand=()=>{})=>{
+  const offer=(found,{artist='',name='',img,tracks}={},take=done,byHand=()=>{})=>{
     hits.replaceChildren(...found.map(d=>{
       const pic=el('img');pic.src=d.images.at(-1)?.url||'';pic.alt='';
       const b=el('button','',pic,el('span','',el('b','',d.name),d.artists[0]?.name||''));b.onclick=()=>guard(()=>take(d));return b;
@@ -1875,24 +1883,30 @@ function openScan(message=''){
       const t=typed();if(!t)throw Error('Bitte erst Künstler oder Album eintippen.');
       note.textContent='Suche bei Deezer …';note.textContent=await lookAround(t)?'Welche ist es?':'Auch dort nicht gefunden. Trag sie ohne Cover ein.';
     });
+    if(tracks?.length||img){
+      // Das Verzeichnis hat Cover und Titel gleich mitgeliefert
+      const pic=el('img');pic.src=img||'';pic.alt='';
+      const b=el('button','',pic,el('span','',el('b','',name),(artist||'Verschiedene')+' (von Discogs, nicht zum Abspielen)'));
+      b.onclick=()=>guard(async()=>own(artist||'Verschiedene',name,{img,tracks:(tracks||[]).slice(0,60)}));hits.append(b);
+    }
     manual.replaceChildren(el('h3','','Nicht dabei?'),a,n,other,ok);manual.hidden=false;
   };
-  const verdict=f=>f.hits?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':f.failed?'Nicht gefunden, aber nicht alle Verzeichnisse haben geantwortet. Versuch es gleich noch mal oder such die CD über den Namen.':'Diesen Barcode kennt kein Verzeichnis. Tipp Künstler oder Album ein.';
+  const verdict=f=>f.hits?.length||f.tracks?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':f.failed?'Nicht gefunden, aber nicht alle Verzeichnisse haben geantwortet. Versuch es gleich noch mal oder such die CD über den Namen.':'Diesen Barcode kennt kein Verzeichnis. Tipp Künstler oder Album ein.';
   const lookup=code=>guard(async()=>{
     note.textContent='Barcode '+code+' wird gesucht …';clear();
     const f=await findBarcode(code);
     if(f.album)return done(f.album);
     if(f.limit){
-      if(!list.some(x=>x.code===code))list.unshift({code,state:'wait',artist:f.artist,name:f.name,tried:true});
+      if(!list.some(x=>x.code===code))list.unshift({code,state:'wait',artist:f.artist,name:f.name,img:f.img,tracks:f.tracks,tried:true});
       keep();drawRows();note.textContent='Gemerkt'+(f.name?': '+f.artist+': '+f.name:'')+'. '+f.limit.message;return;
     }
     note.textContent=verdict(f)+(f.name?'':' (Barcode '+code+')');
-    offer(f.hits||[],f.artist,f.name);
+    offer(f.hits||[],f);
   });
 
   // Viele hintereinander: Die Kamera läuft weiter, gesucht wird nebenher
   const list=scans.map(x=>({...x}));
-  const keep=()=>{scans.splice(0,scans.length,...list.filter(x=>x.state!=='ok').map(({code,state,artist,name})=>({code,state:state==='pick'||state==='none'?state:'wait',artist,name})));store.set('scans',scans)};
+  const keep=()=>{scans.splice(0,scans.length,...list.filter(x=>x.state!=='ok').map(({code,state,artist,name,img,tracks})=>({code,state:state==='pick'||state==='none'?state:'wait',artist,name,img,tracks})));store.set('scans',scans)};
   const drawRows=()=>{
     const n=list.filter(x=>x.state==='ok').length;
     rows.hidden=!list.length;
@@ -1914,11 +1928,11 @@ function openScan(message=''){
       const f=await findBarcode(x.code);
       if(f.limit)throw f.limit;
       if(f.album){const y=await register(f.album,true);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo);return}
-      Object.assign(x,{state:f.hits?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name});keep();drawRows();
+      Object.assign(x,{state:f.hits?.length||f.tracks?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name,img:f.img,tracks:f.tracks});keep();drawRows();
     }
     const found=x.hits||(x.name?await search(x.name+' '+x.artist):[]);
-    note.textContent=found.length?'Welche ist es?':'Trag Künstler und Album ein oder such die CD unten.';
-    offer(found,x.artist,x.name,async d=>{clear();const y=await register(d,true);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo)},Object.assign((what,undo)=>settle(x,what,false,undo),{series:true}));
+    note.textContent=found.length||x.tracks?.length?'Welche ist es?':'Trag Künstler und Album ein oder such die CD unten.';
+    offer(found,x,async d=>{clear();const y=await register(d,true);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo)},Object.assign((what,undo)=>settle(x,what,false,undo),{series:true}));
     note.scrollIntoView({block:'nearest'});
   });
   const work=async()=>{
@@ -1927,8 +1941,8 @@ function openScan(message=''){
       try{
         const f=await findBarcode(x.code,x);
         if(f.album){const y=await register(f.album,true);settle(x,y.what,y.again,y.undo)}
-        else if(f.limit){Object.assign(x,{tried:true,artist:f.artist,name:f.name});keep();drawRows();note.textContent=f.limit.message+' Du kannst trotzdem weiterscannen.'}
-        else{Object.assign(x,{tried:false,state:f.hits?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name});keep();drawRows()}
+        else if(f.limit){Object.assign(x,{tried:true,artist:f.artist,name:f.name,img:f.img,tracks:f.tracks});keep();drawRows();note.textContent=f.limit.message+' Du kannst trotzdem weiterscannen.'}
+        else{Object.assign(x,{tried:false,state:f.hits?.length||f.tracks?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name,img:f.img,tracks:f.tracks});keep();drawRows()}
       }catch(e){note.textContent=short(e)+'. Die gescannten Barcodes sind gemerkt, die Suche geht beim nächsten Öffnen weiter.';break}
     }
     running=false;

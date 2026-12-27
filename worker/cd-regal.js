@@ -9,6 +9,7 @@
 //   POST /code/link      so einen Code später mit dem Spotify-Zugang {token} verknüpfen, {data} sind die zusammengeführten Angaben
 //   POST /code/check     gehört der Spotify-Zugang {token} zum selben Konto wie der Code?
 //   DELETE /code         diesen Code ungültig machen
+//   GET  /barcode/<Zahl>  Künstler, Titel, Cover und Songs von Discogs. Braucht das Secret DISCOGS (persönlicher Zugangsschlüssel)
 //   PUT  /share?neu=1    Teilen einschalten, liefert den Schlüssel für den Link
 //   PUT  /share          geteilte Albumliste erneuern (404, wenn Teilen aus ist)
 //   DELETE /share        Teilen abschalten, der Link ist danach ungültig
@@ -137,6 +138,32 @@ async function share(request, env, id, url) {
   return reply(JSON.stringify({ token }));
 }
 
+// Discogs verlangt einen Zugangsschlüssel. Er bleibt hier, die App bekommt ihn nie zu sehen.
+async function barcode(number, env) {
+  if (!env.DISCOGS) return fail(501, 'Discogs ist nicht eingerichtet');
+  const ask = path => fetch('https://api.discogs.com/' + path, {
+    headers: { Authorization: 'Discogs token=' + env.DISCOGS, 'User-Agent': 'CDRegal/1.0' },
+    signal: AbortSignal.timeout(8000),
+  });
+  const forms = [...new Set([number.replace(/^0+/, '').padStart(12, '0'), number])];
+  for (const form of forms) {
+    const found = await ask('database/search?type=release&per_page=5&barcode=' + form);
+    if (!found.ok) { console.error('Discogs', found.status); return fail(502, 'Discogs antwortet nicht'); }
+    const list = (await found.json()).results || [], hit = list.find(x => x.format?.includes('CD')) || list[0];
+    if (!hit) continue;
+    const full = await ask('releases/' + hit.id), more = full.ok ? await full.json() : {};
+    const [artist, ...rest] = String(hit.title).split(' - ');
+    return reply(JSON.stringify({
+      name: more.title || rest.join(' - ') || artist,
+      // Discogs hängt bei gleichen Namen eine Nummer an: „Nirvana (2)“
+      artist: (more.artists?.[0]?.name || (rest.length ? artist : '')).replace(/ \(\d+\)$/, '').replace(/^Various$/, 'Verschiedene'),
+      img: more.images?.[0]?.uri || hit.cover_image,
+      tracks: (more.tracklist || []).filter(t => t.type_ === 'track').slice(0, 60).map(t => t.title),
+    }));
+  }
+  return reply('null');
+}
+
 async function handle(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   const url = new URL(request.url);
@@ -166,6 +193,8 @@ async function handle(request, env) {
   if (env.ALLOWED && !env.ALLOWED.split(',').map(x => x.trim()).includes(id)) return fail(403, 'nicht freigeschaltet');
 
   if (url.pathname === '/code' || url.pathname.startsWith('/code/')) return codes(request, env, id, code, url.pathname);
+  const number = url.pathname.match(/^\/barcode\/(\d{8,14})$/)?.[1];
+  if (number && request.method === 'GET') return barcode(number, env);
   if (url.pathname === '/library') return library(request, env, id, url.searchParams.get('sum'));
   if (url.pathname === '/share') return share(request, env, id, url);
 
