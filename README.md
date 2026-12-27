@@ -22,7 +22,7 @@ CDs ohne Spotify lassen sich in ihren Einstellungen später mit einem Album bei 
 
 ## Zum Stöbern
 
-- **Rückblick**: meistgehörte Alben, Künstler, Genres und Jahrzehnte
+- **Rückblick** (Knopf oben): meistgehörte Alben, Künstler, Genres und Jahrzehnte. Jeder Streifen in den Diagrammen ist ein Album in seiner Coverfarbe, Antippen filtert das Regal
 - **Aussehen**: Holzregal, Wandbord, Stapel oder Farbwand, jeweils mit Rücken- und Cover-Ansicht
 - **CD des Tages**: steht vorne auf dem Regal, am liebsten eine, die zwei Monate nicht lief
 - **Regale vergleichen**: im Familienregal nach „Nur bei …“ und „Beide“ filtern, Alben von dort auf den eigenen Merkstapel legen
