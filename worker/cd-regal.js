@@ -25,6 +25,27 @@ async function jsonBody(request, max) {
   try { return { text, data: JSON.parse(text) }; } catch { return { error: fail(400, 'kein JSON') }; }
 }
 
+// Fragt Spotify, wem die Anmeldung gehört, und merkt sich die Antwort höchstens eine Stunde.
+// So lange gilt eine Anmeldung. Gespeichert wird nur ihr Hash, nie die Anmeldung selbst.
+const known = new Map();
+async function whoIs(auth, env) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(auth));
+  const key = 't:' + [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const hit = known.get(key);
+  if (hit && hit.until > Date.now()) return { id: hit.id };
+  const stored = await env.REGAL.get(key);
+  if (stored) return { id: stored };
+  const me = await fetch('https://api.spotify.com/v1/me', { headers: { Authorization: auth } });
+  if (me.status === 429 || me.status >= 500) return { error: fail(503, 'Spotify antwortet gerade nicht') };
+  if (!me.ok) return { error: fail(401, 'Spotify-Anmeldung ungueltig') };
+  const { id } = await me.json();
+  if (known.size > 100) known.clear();
+  known.set(key, { id, until: Date.now() + 3600_000 });
+  // Ist das Schreibkontingent erschöpft, geht es ohne Merken weiter
+  try { await env.REGAL.put(key, id, { expirationTtl: 3600 }); } catch (e) { console.error(e); }
+  return { id };
+}
+
 async function share(request, env, id, url) {
   const key = 'share:' + id;
   let token = await env.REGAL.get(key);
@@ -59,10 +80,8 @@ async function handle(request, env) {
 
   const auth = request.headers.get('Authorization');
   if (!auth) return fail(401, 'nicht angemeldet');
-  const me = await fetch('https://api.spotify.com/v1/me', { headers: { Authorization: auth } });
-  if (me.status === 429 || me.status >= 500) return fail(503, 'Spotify antwortet gerade nicht');
-  if (!me.ok) return fail(401, 'Spotify-Anmeldung ungueltig');
-  const { id } = await me.json();
+  const { id, error } = await whoIs(auth, env);
+  if (error) return error;
 
   // Optional: Variable ALLOWED = Spotify-Benutzernamen, mit Komma getrennt
   if (env.ALLOWED && !env.ALLOWED.split(',').map(x => x.trim()).includes(id)) return fail(403, 'nicht freigeschaltet');

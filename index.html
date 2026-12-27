@@ -302,7 +302,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 4.3, App aktualisieren</button>
+  <button id="ver">Version 4.4, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -512,8 +512,12 @@ async function refresh(now){
 }
 
 /* ===== Abgleich zwischen Geräten (eigener Cloudflare-Worker) ===== */
+const waiting=t=>'Auf diesem Gerät gespeichert. Der Online-Abgleich wartet auf Spotify, nächster Versuch ab '+clock(t)+'.';
 async function cloud(method='GET',body){
+  if(pause.cloud>Date.now())throw Error(waiting(pause.cloud));
   const r=await request(CLOUD,{method,cache:'no-store',headers:{Authorization:'Bearer '+await access()},body},'Der Online-Speicher');
+  // 503: Der Worker kann bei Spotify nicht nachfragen, wer angemeldet ist
+  if(r.status===503){pause.cloud=Date.now()+6e5;store.set('pause',pause);throw Error(waiting(pause.cloud))}
   if(!r.ok)throw Error('Online-Speicher: Fehler '+r.status);
   return r.text();
 }
