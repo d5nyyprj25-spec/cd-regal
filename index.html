@@ -210,7 +210,17 @@ dialog h3{margin:0 0 6px;font-size:18px}
 .cam{position:relative;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:4/3;margin-bottom:14px}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
 .square-cam::after{inset:10% 22%!important}
-.cam::after{content:"";position:absolute;inset:30% 9%;border-radius:8px;box-shadow:0 0 0 2px #fff,0 0 0 400px #0007}
+.cam:not(.square-cam){aspect-ratio:auto}.cam:not(.square-cam) video{height:auto;max-height:56vh;object-fit:contain}
+.square-cam::after{content:"";position:absolute;inset:30% 9%;border-radius:8px;box-shadow:0 0 0 2px #fff,0 0 0 400px #0007}
+.cam.hit:not(.square-cam)::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 6px #3ddc84}
+.torch{position:absolute;z-index:1;right:10px;bottom:10px;background:#0009;color:#fff}.torch[aria-pressed=true]{background:#fff;color:#111}
+.away{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;pointer-events:none}
+label.btn{position:relative;font-size:16px;color:var(--ink)}label.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.scans h3{margin:18px 0 8px;font-size:16px}
+.scans>div{display:flex;gap:8px;margin-bottom:8px}
+.row-in{flex:1;min-width:0;min-height:48px;padding:7px 12px;border-radius:10px;background:var(--fill);text-align:left}
+.row-in span,.row-in b{display:block}.row-in span{font-size:14px;line-height:1.35}.row-in b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-in.need{box-shadow:inset 4px 0 0 #ffd23c}
 .hits{display:grid;gap:8px;margin-bottom:14px}
 .hits button{display:flex;align-items:center;gap:12px;padding:8px;text-align:left}
 .hits .undo{justify-content:center}
@@ -388,7 +398,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="syncbtn">Geräte verbinden</button><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 6.0, App aktualisieren</button>
+  <button id="ver">Version 6.1, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -1574,37 +1584,101 @@ async function addCd(d){
   if(!have&&!cdinfo[id])keepCd(d.tracks?.items?d:await api('https://api.spotify.com/v1/albums/'+encodeURIComponent(id)));
   cds[id]=Date.now();changed('cds');return {id,saved};
 }
+// Nah am Objekt stellt die Kamera oft nicht scharf. Das hier rechnet waagerechte Unschärfe zurück (Van Cittert).
+function sharpen(d,blur){
+  const w=d.width,h=d.height,n=w*h,rad=Math.ceil(blur*2.5),k=[],px=d.data;let sum=0;
+  for(let i=-rad;i<=rad;i++){const v=Math.exp(-i*i/2/blur/blur);k.push(v);sum+=v}
+  const g=new Float32Array(n),e=new Float32Array(n),row=new Float32Array(w);
+  for(let i=0;i<n;i++)e[i]=g[i]=(px[i*4]*3+px[i*4+1]*6+px[i*4+2])/10;
+  for(let y=0;y<h;y++)for(let turn=0;turn<7;turn++){
+    const at=y*w;
+    for(let x=0;x<w;x++){let v=0;for(let i=-rad;i<=rad;i++)v+=k[i+rad]*e[at+Math.min(w-1,Math.max(0,x+i))];row[x]=v/sum}
+    for(let x=0;x<w;x++)e[at+x]=Math.min(255,Math.max(0,e[at+x]+g[at+x]-row[x]));
+  }
+  for(let i=0;i<n;i++)px[i*4]=px[i*4+1]=px[i*4+2]=e[i];
+  return d;
+}
+// Liest einen Ausschnitt. step 0 nimmt das Bild, wie es ist, 3 verkleinert es etwas, 1 und 2 schärfen verschieden stark nach.
+// Noch stärker liest zwar mehr, aber auch falsche Nummern.
+const pane=el('canvas'),wide=el('canvas');
+async function readFrame(zx,src,[x,y,w,h],formats,step=0,mid=.5){
+  const cut=(c,sw,sh,from,...area)=>{c.width=sw;c.height=sh;const t=c.getContext('2d',{willReadFrequently:true});t.imageSmoothingQuality='high';t.drawImage(from,...area,0,0,sw,sh);return t};
+  let img;
+  if(!step||step===3){const k=Math.min(1,2000/w)*(step?.7:1);img=cut(pane,w*k|0,h*k|0,src,x,y,w,h).getImageData(0,0,w*k|0,h*k|0)}
+  else{
+    // Zum Schärfen reicht ein schmaler Streifen, bei der Kamera aus der Mitte
+    const k=Math.min(1,1400/w),sw=w*k|0,sh=Math.min(120,h*k|0),part=sh/k,t=cut(pane,sw,sh,src,x,y+(h-part)*mid,w,part);
+    t.putImageData(sharpen(t.getImageData(0,0,sw,sh),[1.5,2.2][step-1]),0,0);
+    const big=Math.min(2,2400/sw);
+    img=cut(wide,sw*big|0,sh*big|0,pane,0,0,sw,sh).getImageData(0,0,sw*big|0,sh*big|0);
+  }
+  return (await zx.readBarcodes(img,{formats,tryHarder:true}))[0]?.text||'';
+}
 // Startet die Kamera in cam und meldet jeden gelesenen Code, solange alive() gilt und nicht busy()
 async function startCamera(cam,formats,alive,busy,found,broken){
   if(!navigator.mediaDevices?.getUserMedia)throw Error('Dieser Browser erlaubt keinen Zugriff auf die Kamera.');
-  const zx=await loadReader(),video=el('video');let stream;
+  const zx=await loadReader(),video=el('video'),qr=formats[0]==='QRCode';let stream;
   video.muted=true;video.setAttribute('playsinline','');
   try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}
   catch(e){throw Error(e.name==='NotAllowedError'?'Die Kamera ist nicht erlaubt. Du kannst das in den Einstellungen des Browsers ändern oder Code und CD von Hand eingeben.':'Die Kamera lässt sich nicht öffnen.')}
   if(!alive()){stream.getTracks().forEach(t=>t.stop());return null}
   cam.replaceChildren(video);cam.hidden=false;video.srcObject=stream;await video.play();
-  const canvas=el('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),share=formats[0]==='QRCode'?1:.6;
+  const track=stream.getVideoTracks()[0],can=track.getCapabilities?.()||{},set=c=>track.applyConstraints({advanced:[c]}).catch(()=>{});
+  if(can.focusMode?.includes?.('continuous'))await set({focusMode:'continuous'});
+  if(!qr&&can.torch){
+    let on=false;const b=el('button','torch','Licht');b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{on=!on;set({torch:on});b.setAttribute('aria-pressed',on)};cam.append(b);
+  }
   (async()=>{
+    let turn=0,maybe='';
     while(alive()){
-      await sleep(180);
+      await sleep(80);
       if(busy()||!video.videoWidth||document.hidden)continue;
-      // Beim Barcode reicht der mittlere Streifen. Höchstens 1280 Pixel breit.
-      const w=video.videoWidth,h=video.videoHeight,cut=h*share,k=Math.min(1,1280/w);
-      canvas.width=w*k;canvas.height=cut*k;ctx.drawImage(video,0,(h-cut)/2,w,cut,0,0,canvas.width,canvas.height);
+      const w=video.videoWidth,h=video.videoHeight;
+      // Das ganze Bild in voller Auflösung, wie in der Bücher-App. Dazwischen verkleinert oder in der Mitte nachgeschärft.
+      const step=qr?0:[0,1,3,0,2,3][turn++%6],area=[0,0,w,h];
       try{
-        const [hit]=await zx.readBarcodes(ctx.getImageData(0,0,canvas.width,canvas.height),{formats,tryHarder:true,maxNumberOfSymbols:1});
-        if(alive()&&hit?.text)found(hit.text);
+        const text=await readFrame(zx,video,area,formats,step);
+        if(!text||!alive()||busy())continue;
+        // Nachgeschärft zählt erst, wenn zweimal dasselbe herauskommt
+        if(step%3&&maybe!==text){maybe=text;continue}
+        cam.classList.add('hit');setTimeout(()=>cam.classList.remove('hit'),350);
+        found(text);
       }catch{broken('Der Code-Leser funktioniert hier nicht.');break}
     }
   })();
   return stream;
 }
+const BARS=['EAN13','UPCA'];
+async function readPhoto(file){
+  const zx=await loadReader(),img=await createImageBitmap(file),W=img.width,H=img.height,votes={};
+  // Dasselbe Bild um 90 Grad gedreht, falls hochkant fotografiert wurde
+  const c=el('canvas'),t=c.getContext('2d'),k=Math.min(1,2000/Math.max(W,H));c.width=H*k;c.height=W*k;
+  t.translate(c.width,0);t.rotate(Math.PI/2);t.drawImage(img,0,0,W*k,H*k);
+  const views=[[img,[0,0,W,H]],[c,[0,0,c.width,c.height]]],digits=s=>s.replace(/\D/g,'');
+  for(const step of [0,3])for(const [src,area] of views){const text=await readFrame(zx,src,area,BARS,step);if(text)return digits(text)}
+  // Unscharfes Foto: Streifen für Streifen nachschärfen. Es zählt, was zweimal herauskommt.
+  for(const step of [2,1])for(const [src,area] of views)for(let i=0;i<=12;i++){
+    const text=await readFrame(zx,src,area,BARS,step,i/12);
+    if(text&&(votes[text]=(votes[text]||0)+1)===2)return digits(text);
+  }
+  return '';
+}
+let audio;
+function beep(){
+  navigator.vibrate?.(60);
+  try{audio||=new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=1250;g.gain.value=.08;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.09)}catch{}
+}
+// Gescannte Barcodes, die noch nicht zugeordnet sind. Sie überstehen das Schließen und das Spotify-Limit.
+const scans=store.get('scans')||[];
 function openScan(message=''){
-  const note=el('p','note'),hits=el('div','hits'),cam=el('div','cam'),start=el('button','main','Barcode scannen');
-  const q=el('input'),go=el('button','','Suchen'),manual=el('div','form');
-  note.setAttribute('role','status');cam.hidden=manual.hidden=true;
-  q.type='search';q.placeholder='Künstler und Album';q.setAttribute('aria-label','Album bei Spotify suchen');q.enterKeyHint='search';
-  let stream=null,live=true,working=false,recent='';
+  const note=el('p','note'),hits=el('div','hits'),cam=el('div','cam'),manual=el('div','form'),rows=el('div','scans');
+  const one=el('button','main','Eine CD scannen'),many=el('button','','Viele hintereinander scannen'),stop=el('button','','Scannen beenden');
+  const photo=el('label','btn','Foto vom Barcode machen'),file=el('input'),q=el('input'),go=el('button','','Suchen');
+  note.setAttribute('role','status');cam.hidden=manual.hidden=stop.hidden=true;
+  file.type='file';file.accept='image/*';file.setAttribute('capture','environment');file.className='away';photo.append(file);
+  q.type='search';q.placeholder='Name oder Barcode-Nr.';q.setAttribute('aria-label','Album oder Barcode-Nummer suchen');q.enterKeyHint='search';
+  let stream=null,live=true,session=0,series=false,working=false,running=false,hint=0;
   const sent=new Set(),box=el('input'),also=el('label','opt',box,'Auch in meiner Spotify-Bibliothek speichern'),ask=el('div','form');
   box.type='checkbox';box.checked=canSave();ask.hidden=true;
   box.onchange=()=>{
@@ -1617,63 +1691,143 @@ function openScan(message=''){
     go.onclick=()=>{prefs.save=true;store.set('prefs',prefs);store.set('reopen','scan');login()};
     ask.replaceChildren(el('p','','Dafür brauchst du einmal die Erlaubnis von Spotify. Danach geht es hier weiter.'),go);ask.hidden=false;
   };
-  const done=async d=>{
-    hits.replaceChildren();manual.hidden=true;
+  const short=e=>e.message.replace(/\.$/,'');
+  const guard=async job=>{if(working)return;working=true;try{await job()}catch(e){note.textContent=e.message}working=false};
+  const clear=()=>{hits.replaceChildren();manual.hidden=true};
+
+  // Trägt ein Album ein. batch: das Speichern bei Spotify wird gesammelt, das spart Anfragen.
+  const register=async(d,batch)=>{
     const {id,again,saved}=await addCd(d),what=d.artists[0]?.name+': '+d.name;
     let extra='',stored=false;
     if(canSave()&&!saved&&!sent.has(id)){
-      try{await inLibrary('PUT',id);sent.add(id);stored=true;extra=' Auch bei Spotify gespeichert.'}
+      const wait=()=>{if(!later.includes(id))later.push(id);store.set('later',later);sent.add(id)};
+      if(batch)wait();
+      else try{await inLibrary('PUT',id);sent.add(id);stored=true;extra=' Auch bei Spotify gespeichert.'}
       catch(e){
-        if(e instanceof LimitError){if(!later.includes(id))later.push(id);store.set('later',later);sent.add(id);extra=' Bei Spotify wird sie später gespeichert, dort ist gerade das Limit erreicht.'}
-        else extra=' Bei Spotify hat es nicht geklappt ('+e.message.replace(/\.$/,'')+').';
+        if(e instanceof LimitError){wait();extra=' Bei Spotify wird sie später gespeichert, dort ist gerade das Limit erreicht.'}
+        else extra=' Bei Spotify hat es nicht geklappt ('+short(e)+').';
       }
     }
-    note.textContent=(again?'Steht schon im Regal: ':'Eingetragen: ')+what+'.'+extra;
-    if(again)return;
-    const undo=el('button','undo','Rückgängig');
-    undo.onclick=()=>guard(async()=>{
-      hits.replaceChildren();delete cds[id];changed('cds');recent='';note.textContent='Wieder entfernt: '+what+'.';
-      if(later.includes(id)){later.splice(later.indexOf(id),1);store.set('later',later);sent.delete(id)}
-      if(stored)try{await inLibrary('DELETE',id);sent.delete(id)}catch(e){note.textContent+=' Bei Spotify ist es noch gespeichert ('+e.message.replace(/\.$/,'')+').'}
-    });
-    hits.replaceChildren(undo);
+    const undo=again?null:async()=>{
+      delete cds[id];changed('cds');
+      const i=later.indexOf(id);
+      if(i>=0){later.splice(i,1);store.set('later',later);sent.delete(id)}
+      else if(stored||batch&&sent.has(id))try{await inLibrary('DELETE',id);sent.delete(id)}catch(e){return ' Bei Spotify ist es noch gespeichert ('+short(e)+').'}
+      return '';
+    };
+    return {what,again,extra,undo};
   };
-  const guard=async job=>{if(working)return;working=true;try{await job()}catch(e){note.textContent=e.message}working=false};
-  const offer=(list,artist='',name='')=>{
+  const done=async d=>{
+    clear();
+    const x=await register(d);
+    note.textContent=(x.again?'Steht schon im Regal: ':'Eingetragen: ')+x.what+'.'+x.extra;
+    if(!x.undo)return;
+    const b=el('button','undo','Rückgängig');
+    b.onclick=()=>guard(async()=>{clear();note.textContent='Wieder entfernt: '+x.what+'.';note.textContent+=await x.undo()});
+    hits.replaceChildren(b);
+  };
+  // Treffer zur Auswahl, darunter das Eintragen von Hand
+  const offer=(list,artist='',name='',take=done,byHand=()=>{})=>{
     hits.replaceChildren(...list.map(d=>{
       const pic=el('img');pic.src=d.images.at(-1)?.url||'';pic.alt='';
-      const b=el('button','',pic,el('span','',el('b','',d.name),d.artists[0]?.name||''));b.onclick=()=>guard(()=>done(d));return b;
+      const b=el('button','',pic,el('span','',el('b','',d.name),d.artists[0]?.name||''));b.onclick=()=>guard(()=>take(d));return b;
     }));
     const a=el('input'),n=el('input'),ok=el('button','','Ohne Spotify eintragen');
     a.value=artist;n.value=name;a.placeholder='Künstler';n.placeholder='Album';a.setAttribute('aria-label','Künstler');n.setAttribute('aria-label','Album');
     ok.onclick=()=>{
       if(!a.value.trim()||!n.value.trim()){note.textContent='Bitte Künstler und Album ausfüllen.';return}
       cds['cd-'+random(9)]={t:Date.now(),artist:a.value.trim(),name:n.value.trim()};changed('cds');
-      note.textContent='Eingetragen: '+a.value.trim()+': '+n.value.trim();hits.replaceChildren();manual.hidden=true;
+      const what=a.value.trim()+': '+n.value.trim();
+      note.textContent='Eingetragen: '+what;clear();byHand(what);
     };
     manual.replaceChildren(el('h3','','Nicht dabei?'),a,n,ok);manual.hidden=false;
   };
+  const verdict=f=>f.hits?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':'Diesen Barcode kennt niemand. Such die CD über den Namen.';
   const lookup=code=>guard(async()=>{
-    note.textContent='Barcode '+code+' wird gesucht …';hits.replaceChildren();manual.hidden=true;
+    note.textContent='Barcode '+code+' wird gesucht …';clear();
     const f=await findBarcode(code);
     if(f.album)return done(f.album);
-    note.textContent=f.hits?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':'Diesen Barcode kennt niemand. Such die CD über den Namen.';
+    note.textContent=verdict(f);
     offer(f.hits||[],f.artist,f.name);
   });
-  go.onclick=()=>{const t=q.value.trim();if(t)guard(async()=>{note.textContent='';const l=await search(t);note.textContent=l.length?'Welche ist es?':'Nichts gefunden.';offer(l)})};
-  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur();go.click()}};
-  start.onclick=()=>guard(async()=>{
-    note.textContent='Kamera wird gestartet …';
-    const cs=await startCamera(cam,['EAN13','UPCA'],()=>live,()=>working,text=>{
-      const code=text.replace(/\D/g,'');
-      if(code&&code!==recent){recent=code;navigator.vibrate?.(60);lookup(code)}
-    },e=>note.textContent=e+' Such die CD über den Namen.');
-    if(!cs)return;
-    stream=cs;start.hidden=true;note.textContent='Halte den Barcode auf der Rückseite in den Rahmen.';
+
+  // Viele hintereinander: Die Kamera läuft weiter, gesucht wird nebenher
+  const list=scans.map(x=>({...x}));
+  const keep=()=>{scans.splice(0,scans.length,...list.filter(x=>x.state!=='ok').map(({code,state,artist,name})=>({code,state:state==='pick'||state==='none'?state:'wait',artist,name})));store.set('scans',scans)};
+  const drawRows=()=>{
+    const n=list.filter(x=>x.state==='ok').length;
+    rows.hidden=!list.length;
+    rows.replaceChildren(el('h3','',list.length+' gescannt, '+n+' eingetragen'),...list.map(x=>{
+      const away=el('button','square',icon('close'));
+      away.setAttribute('aria-label',(x.state==='ok'?'Rückgängig: ':'Aus der Liste nehmen: ')+(x.what||x.code));
+      away.onclick=async()=>{list.splice(list.indexOf(x),1);keep();drawRows();if(x.undo)note.textContent='Wieder entfernt: '+x.what+'.'+await x.undo()};
+      const text=el('span','',el('b','',x.what||(x.name?x.artist+': '+x.name:'Barcode '+x.code)),x.state==='ok'?(x.again?'Stand schon im Regal':'Eingetragen'):x.state==='wait'?'Wird gesucht …':x.state==='pick'?'Mehrere Treffer, bitte auswählen':'Nicht gefunden, bitte Namen eingeben');
+      const need=x.state==='pick'||x.state==='none',row=el(need?'button':'div',need?'row-in need':'row-in',text);
+      if(need)row.onclick=()=>choose(x);
+      return el('div','',row,away);
+    }));
+  };
+  const settle=(x,what,again,undo)=>{Object.assign(x,{state:'ok',what,again,undo});keep();drawRows()};
+  const choose=x=>guard(async()=>{
+    clear();note.textContent='Einen Moment …';
+    const found=x.hits||(x.name?await search(x.name+' '+x.artist):[]);
+    note.textContent=found.length?'Welche ist es?':'Trag Künstler und Album ein oder such die CD unten.';
+    offer(found,x.artist,x.name,async d=>{clear();const y=await register(d,true);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo)},what=>settle(x,what));
+    note.scrollIntoView({block:'nearest'});
   });
-  const dlg=sheet('scan','Echte CD eintragen',el('p','','Scanne den Barcode auf der Rückseite. Du kannst mehrere CDs nacheinander scannen.'),cam,note,hits,manual,el('div','form',start,el('div','addrow',q,go)),also,ask);
+  const work=async()=>{
+    if(running)return;running=true;
+    for(let x;live&&(x=list.findLast(y=>y.state==='wait'));){
+      try{
+        const f=await findBarcode(x.code);
+        if(f.album){const y=await register(f.album,true);settle(x,y.what,y.again,y.undo)}
+        else{Object.assign(x,{state:f.hits?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name});keep();drawRows()}
+      }catch(e){note.textContent=short(e)+'. Die gescannten Barcodes sind gemerkt, die Suche geht beim nächsten Öffnen weiter.';break}
+    }
+    running=false;
+  };
+  const collect=code=>{
+    if(list.some(x=>x.code===code)){note.textContent='Den hast du schon gescannt. Nächste CD, bitte.';return}
+    beep();list.unshift({code,state:'wait'});keep();drawRows();note.textContent='Erkannt. Nächste CD, bitte.';work();
+  };
+
+  const halt=()=>{
+    session++;clearTimeout(hint);stream?.getTracks().forEach(t=>t.stop());stream=null;
+    cam.hidden=stop.hidden=true;cam.replaceChildren();one.hidden=many.hidden=false;
+    if(series)saveLater();
+  };
+  const begin=all=>guard(async()=>{
+    const mine=++session;let recent='',at=0;series=all;clear();
+    note.textContent='Kamera wird gestartet …';
+    const cs=await startCamera(cam,BARS,()=>live&&session===mine,()=>!all&&working,text=>{
+      const code=text.replace(/\D/g,'');
+      if(!code||code===recent&&Date.now()-at<4000){at=Date.now();return}
+      recent=code;at=Date.now();clearTimeout(hint);
+      if(all)collect(code);else{beep();halt();lookup(code)}
+    },e=>{halt();note.textContent=e+' Such die CD über den Namen.'});
+    if(!cs)return;
+    stream=cs;one.hidden=many.hidden=true;stop.hidden=false;stop.textContent=all?'Fertig':'Scannen beenden';
+    note.textContent='Halte den Barcode ins Bild, mit etwa 20 cm Abstand.';
+    hint=setTimeout(()=>note.textContent='Noch nichts erkannt. Geh etwas weiter weg, bis das Bild scharf ist, und vermeide Spiegelungen. Sonst hilft „Foto vom Barcode machen“.',9000);
+  });
+  one.onclick=()=>begin(false);many.onclick=()=>begin(true);
+  stop.onclick=()=>{halt();note.textContent=''};
+  file.onchange=()=>{const f=file.files[0];file.value='';if(f)guard(async()=>{
+    halt();clear();note.textContent='Foto wird gelesen …';
+    const code=await readPhoto(f);
+    if(!code)throw Error('Auf dem Foto ist kein Barcode zu erkennen. Du kannst auch die Nummer darunter eintippen.');
+    working=false;lookup(code);
+  })};
+  go.onclick=()=>{
+    const t=q.value.trim(),digits=t.replace(/[\s-]/g,'');
+    if(/^\d{12,13}$/.test(digits))return lookup(digits);
+    if(t)guard(async()=>{note.textContent='';const l=await search(t);note.textContent=l.length?'Welche ist es?':'Nichts gefunden.';offer(l)});
+  };
+  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur();go.click()}};
+  const dlg=sheet('scan','Echte CD eintragen',el('p','','Der Barcode ist meist auf der Rückseite.'),cam,note,hits,manual,el('div','form',one,many,stop,photo,el('div','addrow',q,go)),rows,also,ask);
+  drawRows();if(list.some(x=>x.state==='wait'))work();
   if(message)note.textContent=message;
-  dlg.onclose=()=>{live=false;stream?.getTracks().forEach(t=>t.stop());dlg.replaceChildren();redraw();publish()};
+  dlg.onclose=()=>{live=false;halt();saveLater();dlg.replaceChildren();redraw();publish()};
 }
 $('addbtn').onclick=()=>openScan();
 

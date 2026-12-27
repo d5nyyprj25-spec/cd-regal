@@ -13,6 +13,8 @@ Private Web-App, die deine Spotify-Alben als CDs in einem Holzregal zeigt: https
 
 Gespeicherte Alben, Alben mit genug gelikten Songs (einstellbar, normal ab 3) und eingetragene echte CDs. Hörspiele werden automatisch ausgeblendet.
 
+Echte CDs lassen sich einzeln oder viele hintereinander scannen. Bei einer Serie läuft die Kamera weiter, die Suche passiert nebenher. Noch nicht zugeordnete Barcodes merkt sich das Gerät, auch wenn das Spotify-Limit erreicht ist. Ersatzwege: Foto vom Barcode oder die Nummer eintippen.
+
 ## Zum Stöbern
 
 - **Aussehen**: Holzregal, Wandbord, Stapel oder Farbwand, jeweils mit Rücken- und Cover-Ansicht
