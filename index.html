@@ -51,8 +51,10 @@ svg.ic{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke
 .square{flex:none;width:48px;padding:0;display:grid;place-items:center;position:relative}
 
 /* ---------- Kopf ---------- */
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:calc(env(safe-area-inset-top) + 18px);padding-bottom:6px}
+header{display:flex;align-items:center;gap:8px;padding-top:calc(env(safe-area-inset-top) + 18px);padding-bottom:6px}
 h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.02em}
+header div{flex:1;min-width:0}
+h1{overflow-wrap:anywhere}
 #count{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 #tools{position:sticky;top:0;z-index:3;background:var(--wall)}
 #tools .wrap{padding-block:calc(env(safe-area-inset-top)*.6 + 8px) 10px}
@@ -61,7 +63,7 @@ h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;let
 #filter.active::after{content:"";position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#d8432f;box-shadow:0 0 0 2px var(--fill)}
 #filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 #filters select{width:100%;min-width:0;text-overflow:ellipsis}
-#filters #sort{grid-column:1/-1}
+#filters #sort,#filters #likes{grid-column:1/-1}
 #status:not(:empty){margin:6px 0 14px;color:var(--soft);font-size:15px}
 #pull{height:0;overflow:hidden;text-align:center;font-size:22px}
 #setup{max-width:560px;padding-block:8px 24px}
@@ -148,16 +150,46 @@ h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;let
 #picks .bay{content-visibility:visible}
 #picks .board{margin-inline:0}
 .mix{aspect-ratio:142/125;width:100%;min-height:0;padding:0;align-self:start;display:grid;place-content:center;justify-items:center;gap:6px;border-radius:3px;background:#0005;color:#fff;font-size:13px;font-weight:650;box-shadow:inset 0 0 0 1.5px #ffffff59}
-#moods{--c:var(--card)}
-#moods h2{padding-right:52px}
-#moods p{margin:6px 0 18px;color:var(--soft)}
+#moods,#family,#scan{--c:var(--card)}
+#moods h2,#family h2,#scan h2{padding-right:52px}
+#moods p,#family p,#scan p{margin:6px 0 18px;color:var(--soft)}
 /* Ein Stapel liegender CDs */
 .stack{display:grid;gap:2px}
 .stack button{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 22px;border-radius:2px;background:linear-gradient(90deg,#24282a 0 9px,#0000 9px calc(100% - 9px),#24282a calc(100% - 9px)),var(--c);color:var(--i);box-shadow:0 2px 4px #0006;font-size:17px;font-weight:750}
 .stack button::after{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none;background:linear-gradient(90deg,#fff3 0 8px,#ffffff80 8px 9px,#0000 9px calc(100% - 9px),#ffffff80 calc(100% - 9px) calc(100% - 8px),#fff3 0),linear-gradient(#ffffffa0 0 1px,#fff2 1px 4px,#0000 4px 26%,#ffffff2e 36%,#0000 50%,#0004)}
 .stack span{font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
 #moods .any{width:100%;margin-top:14px}
-.feel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+
+/* Merkstapel: liegende CDs oben auf dem Möbel */
+#pile{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:6px 26px 0;display:flex;align-items:flex-end;gap:16px}
+#pile .stack{flex:0 1 270px;min-width:0;gap:1px;grid-template-columns:minmax(0,1fr)}
+#pile .stack button{min-height:34px;padding:0 16px;font-size:14px;gap:10px;text-align:left}
+#pile .stack button:nth-child(3n+1){margin-left:5px;margin-right:-5px}
+#pile .stack button:nth-child(3n){margin-left:-4px;margin-right:4px}
+#pile .stack b,#pile .stack span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#pile .stack b{flex:0 0 auto;max-width:55%}#pile .stack span{flex:0 1 auto;min-width:0}
+#pile p{flex:none;margin:0 0 8px;font-size:14px;line-height:1.3;color:var(--soft)}
+#pile p button{min-height:44px;padding:6px 12px;font-size:14px;margin-top:4px}
+
+/* ---------- Familie und echte CDs ---------- */
+.rows{display:grid;gap:8px;margin-bottom:24px}
+.rows>div{display:flex;gap:8px}
+.rows button:first-child{flex:1;min-width:0;text-align:left}
+dialog h3{margin:0 0 6px;font-size:18px}
+.form{display:grid;gap:10px;margin-bottom:24px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.form input{width:100%;min-width:0;font-size:16px}
+.note:empty{display:none}
+#family h2{margin-bottom:16px}
+#family .note,#scan .note{margin:0 0 14px;color:var(--ink);font-weight:600}
+.cam{position:relative;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:4/3;margin-bottom:14px}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam::after{content:"";position:absolute;inset:30% 9%;border-radius:8px;box-shadow:0 0 0 2px #fff,0 0 0 400px #0007}
+.hits{display:grid;gap:8px;margin-bottom:14px}
+.hits button{display:flex;align-items:center;gap:12px;padding:8px;text-align:left}
+.hits .undo{justify-content:center}
+.hits img{width:48px;height:48px;border-radius:4px;flex:none}
+.hits span{min-width:0}.hits b{display:block}
 
 /* ---------- Leiste unten ---------- */
 nav{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px #0002,0 8px 26px #0007}
@@ -190,9 +222,11 @@ dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
 .head{display:flex;align-items:flex-start;gap:12px}
 .head div{flex:1;min-width:0}
 dialog h2{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
-dialog .artist{margin:4px 0 0;font-size:18px}
+dialog .artist{margin:4px 0 18px;font-size:18px}
 dialog .meta{margin:8px 0 18px;color:var(--soft);font-size:15px}
 .menu{display:grid;gap:10px;padding:16px;margin-bottom:16px;border-radius:12px;background:color-mix(in srgb,var(--fill) 45%,var(--card))}
+.menu h3{margin:4px 0 -4px;font-size:14px;font-weight:400;color:var(--soft)}
+.menu .meta{margin:0}
 .menu label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
 .menu select,.menu input{width:100%;min-width:0;font-size:16px;color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -216,11 +250,18 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
   <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
   <symbol id="i-mix" viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.3 4-3M13.5 10c1-1.7 2.2-3 4-3H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c.5-3.7 3-5.5 6.500-5.5s6 1.800 6.500 5.5M15.5 4.800a3.5 3.5 0 0 1 0 6.400M18 14.5c2 .7 3.200 2.400 3.5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.2" d="M5 12h0M12 12h0M19 12h0"/></symbol>
 </svg>
 
-<header class="wrap"><h1>CD-Regal</h1><span id="count"></span></header>
+<header class="wrap">
+  <div><h1 id="title">CD-Regal</h1><span id="count"></span></div>
+  <button id="home" hidden>Mein Regal</button>
+  <button id="familybtn" class="square" aria-label="Familie und Teilen" aria-haspopup="dialog" hidden><svg class="ic"><use href="#i-people"/></svg></button>
+  <button id="addbtn" class="square" aria-label="Echte CD eintragen" aria-haspopup="dialog" hidden><svg class="ic"><use href="#i-plus"/></svg></button>
+</header>
 <section id="setup" class="wrap">
   <p>Deine Spotify-Alben als CDs im Regal. Einmal verbinden, dann kannst du stöbern.</p>
   <div><button id="login" class="main">Mit Spotify verbinden</button><button id="demo">Demo ansehen</button></div>
@@ -231,14 +272,16 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
     <button id="filter" class="square" aria-label="Filter und Sortierung" aria-expanded="false" aria-controls="filters"><svg class="ic"><use href="#i-filter"/></svg></button>
   </div>
   <div id="filters" hidden>
-    <select id="sort" aria-label="Sortierung"><option value="az">Sortiert von A bis Z</option><option value="genre">Nach Genre</option><option value="often">Oft gehört</option><option value="rare">Selten gehört</option><option value="recent">Zuletzt gehört</option><option value="old">Lange nicht gehört</option><option value="new">Neu hinzugefügt</option><option value="first">Am längsten dabei</option></select>
+    <select id="sort" aria-label="Sortierung"><option value="az">Sortiert von A bis Z</option><option value="genre">Nach Genre</option><option value="new">Neu hinzugefügt</option><option value="often">Oft gehört</option><option value="old">Lange nicht gehört</option></select>
     <select id="box" aria-label="Fach"></select>
     <select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select>
+    <select id="likes" aria-label="Welche Alben ins Regal kommen"><option value="0">Nur gespeicherte Alben</option><option value="1">Dazu Alben ab 1 gelikten Song</option><option value="3">Dazu Alben ab 3 gelikten Songs</option><option value="5">Dazu Alben ab 5 gelikten Songs</option><option value="8">Dazu Alben ab 8 gelikten Songs</option></select>
   </div>
 </div></div>
 <div id="pull" aria-hidden="true">↓</div>
 <div class="wrap"><p id="status" role="status"></p><button id="reset" hidden>Suche und Filter zurücksetzen</button></div>
 <section id="picks" aria-label="Vorschläge" hidden></section>
+<section id="pile" aria-label="Merkstapel" hidden></section>
 <main id="shelf"></main>
 <nav id="nav" aria-label="Ansicht" hidden>
   <button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button>
@@ -247,10 +290,12 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 3.2, App aktualisieren</button>
+  <button id="ver">Version 4.0, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
+<dialog id="family" tabindex="-1" aria-labelledby="family-title"></dialog>
+<dialog id="scan" tabindex="-1" aria-labelledby="scan-title"></dialog>
 
 <script>
 /* ===== Grundlagen ===== */
@@ -267,15 +312,20 @@ function el(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.classN
 function icon(name){const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS(s.namespaceURI,'use');s.setAttribute('class','ic');s.setAttribute('aria-hidden','true');u.setAttribute('href','#i-'+name);s.append(u);return s}
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
 
-let albums=[], showHidden=false, demo=false;
+let library=[]; // alles aus Spotify
+let albums=[];  // was davon im Regal steht, dazu echte CDs
+let guest=null; // geöffnetes Familienregal
+let showHidden=false, demo=false;
 const prefs=store.get('prefs')||{};
 let view=prefs.view==='covers'?'covers':'rack';
 
 // Eigene Angaben, die zwischen Geräten abgeglichen werden
-const own={fach:store.get('fach')||{},hide:store.get('hide')||{},langs:store.get('langs')||{},myg:store.get('myg')||{},mood:store.get('mood')||{}};
-const {fach,hide,langs,myg,mood}=own;
+const own=Object.fromEntries(['fach','hide','langs','myg','mood','stack','cds','friends','opts'].map(n=>[n,store.get(n)||{}]));
+// stack: Merkstapel {Album: Zeitpunkt}, cds: echte CDs {Album: Zeitpunkt, bei CDs ohne Spotify {t,artist,name}}
+// friends: Familienregale {Schlüssel: Name}, opts: Einstellungen {likes, name}
+const {fach,hide,langs,myg,mood,stack,cds,friends,opts}=own;
 // Hörverlauf und Zwischenspeicher
-const last=store.get('last')||{}, score=store.get('score')||{}, genres=store.get('genres3')||{}, tempo=store.get('tempo')||{}, tints=store.get('tints3')||{};
+const last=store.get('last')||{}, score=store.get('score')||{}, genres=store.get('genres3')||{}, tempo=store.get('tempo')||{}, cdinfo=store.get('cdinfo')||{}, tints=store.get('tints3')||{};
 for(const k of ['gh','gist','cid','tints','tints2'])localStorage.removeItem(k);
 
 /* ===== Spotify: Anmeldung und Abruf ===== */
@@ -339,10 +389,35 @@ async function load(){
     let x=map.get(t.album.id);if(!x)map.set(t.album.id,x=slim(t.album));
     if(!x.saved){x.tracks.push(t.name);x.ids.push(t.id);x.added=Math.min(x.added||Infinity,Date.parse(added_at))}
   }
-  albums=[...map.values()].filter(x=>x.saved||x.tracks.length>=3);
-  const kept=store.set('albums',albums);
+  library=[...map.values()];
+  // Passt nicht alles in den Browserspeicher, reicht für den schnellen Start das Regal selbst
+  const kept=store.set('albums',library)||store.set('albums',library.filter(onShelf));
   render();say(kept?'':'Der Speicher des Browsers ist voll. Das Regal wird bei jedem Start neu geladen.');
 }
+// Angaben zu echten CDs, die nicht ohnehin in der Bibliothek stehen
+async function loadCds(){
+  const have=new Set(library.map(a=>a.id));
+  for(const id in cds){
+    if(typeof cds[id]!=='number'||have.has(id)||cdinfo[id])continue;
+    try{keepCd(await api('https://api.spotify.com/v1/albums/'+encodeURIComponent(id)))}catch(e){if(e.status!==404)throw e}
+  }
+}
+function keepCd(d){
+  cdinfo[d.id]={...slim(d),tracks:(d.tracks?.items||[]).map(t=>t.name),ids:(d.tracks?.items||[]).map(t=>t.id)};
+  store.set('cdinfo',cdinfo);
+}
+const onShelf=a=>a.saved||(opts.likes??3)>0&&a.tracks.length>=(opts.likes??3);
+function arrange(){
+  if(guest){albums=guest.albums;return}
+  const rest={...cds};
+  albums=library.filter(a=>{const real=a.id in rest;delete rest[a.id];return real||onShelf(a)});
+  for(const id in rest){
+    const v=rest[id];
+    if(typeof v==='object'&&v)albums.push({id,name:String(v.name),artist:String(v.artist),tracks:[],ids:[],added:v.t,manual:true});
+    else if(cdinfo[id])albums.push({...cdinfo[id],added:v});
+  }
+}
+
 async function loadHistory(){
   try{
     for(const {track:t,played_at} of (await api('https://api.spotify.com/v1/me/player/recently-played?limit=50')).items)
@@ -359,13 +434,13 @@ async function loadHistory(){
 }
 function failed(e){
   if(e instanceof LoginError)$('setup').hidden=false;
-  say(e.message+(albums.length&&!(e instanceof LoginError)?' Du siehst den zuletzt geladenen Stand.':''));
+  say(e.message+(library.length&&!(e instanceof LoginError)?' Du siehst den zuletzt geladenen Stand.':''));
 }
 let loading=false;
 async function refresh(){
   if(loading||demo)return;
   loading=true;
-  try{await load();await loadHistory();if($('sort').value==='genre'||feeling)loadGenres()}catch(e){failed(e)}
+  try{await load();await loadCds();await loadHistory();publish();if($('sort').value==='genre'||feeling)loadGenres()}catch(e){failed(e)}
   loading=false;
 }
 
@@ -399,7 +474,7 @@ async function syncNow(){
   if(remote.fach)merge(remote);
   for(const k in remote.last||{})last[k]=Math.max(last[k]||0,remote.last[k]);
   store.set('last',last);
-  const content=JSON.stringify({fach,last,hide,langs,myg,mood,stamp:store.get('stamp')||0});
+  const content=JSON.stringify({...own,last,stamp:store.get('stamp')||0});
   if(content!==text)await cloud('PUT',content);
   const {last:_,stamp,...base}=JSON.parse(content);store.set('base',base);store.set('baseStamp',stamp);
   $('ghmsg').textContent='Online gesichert ✓';
@@ -412,7 +487,7 @@ function changed(name){if(demo)return;store.set(name,own[name]);store.set('stamp
 /* ===== Einordnen: Fächer, Sprache, Genre, Hörspiele ===== */
 const AUDIO=/h(ö|oe)rspiel|h(ö|oe)rbuch|\bfolge \d|bibi (&|und) tina|bibi blocksberg|benjamin blümchen|die drei (\?\?\?|!!!)|tkkg|sherlock holmes(?!.*(soundtrack|score|motion picture))/i;
 const isAudio=a=>AUDIO.test(a.artist+' '+a.name)||(a.tracks.length>2&&a.tracks.filter(t=>/kapitel|\bteil \d/i.test(t)).length>a.tracks.length*.6);
-const isHidden=a=>hide[a.id]??hide['artist:'+a.artist]??isAudio(a);
+const isHidden=a=>guest?false:hide[a.id]??hide['artist:'+a.artist]??(!(a.id in cds)&&isAudio(a));
 const tags=id=>[].concat(fach[id]||[]);
 const allTags=()=>[...new Set(Object.values(fach).flat())].sort((a,b)=>a.localeCompare(b,'de'));
 
@@ -435,7 +510,7 @@ const langOf=a=>langs[a.artist]||guess[a.artist]||'?';
 
 const NOGENRE='Ohne Genre';
 const GENRES=['Pop','Rock','Indie','Alternative','Hip-Hop/Rap','Deutschrap','R&B/Soul','Electro','Dance','Techno/House','Jazz','Klassik','Metal','Punk','Folk','Country','Reggae','Schlager','Singer-Songwriter','Soundtrack','Kindermusik'];
-const genre=a=>myg[a.id]||a.genre||genres[a.id]||NOGENRE;
+const genre=a=>guest?a.genre||NOGENRE:myg[a.id]||a.genre||genres[a.id]||NOGENRE;
 
 // Deezer antwortet nur per JSONP, also mit fremdem Skript. Das läuft in einem abgeschotteten Rahmen ohne Zugriff auf die Anmeldung.
 let sandbox=null,calls=new Map(),callId=0;
@@ -466,10 +541,10 @@ const norm=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 const bare=x=>x.replace(/[([].*| - .*/g,'');
 let busy=false;
 async function loadGenres(){
-  if(busy||demo)return;
+  if(busy||demo||guest)return;
   busy=true;
   const todo=albums.filter(a=>!isHidden(a)&&!(a.id in genres&&a.id in tempo)).sort((a,b)=>(a.id in genres)-(b.id in genres));
-  const wanted=()=>$('sort').value==='genre'||feeling;
+  const wanted=()=>!guest&&($('sort').value==='genre'||feeling);
   let row=0,why='';
   for(const [i,a] of todo.entries()){
     if(wanted())say((feeling?'Stimmungen':'Genres')+' werden ermittelt: '+(i+1)+' von '+todo.length);
@@ -495,7 +570,7 @@ async function loadGenres(){
     await sleep(300);
   }
   busy=false;
-  if(todo.length)redraw();
+  if(todo.length){redraw();publish()}
   if(wanted())say(why?'Bei einigen CDs fehlen noch Angaben (Deezer: '+why+'). Beim nächsten Öffnen geht es weiter.':'');
 }
 
@@ -534,7 +609,7 @@ function guessMoods(a){
   const [,mid,slow,fast]=hit,bpm=tempo[a.id]||0;
   return bpm&&bpm<95?slow||mid:bpm>=122?fast||mid:mid;
 }
-const moodsOf=a=>mood[a.id]||guessMoods(a);
+const moodsOf=a=>guest?a.moods||[]:mood[a.id]||guessMoods(a);
 
 let feeling='',picks=[]; // '' = aus, '*' = egal, sonst Name der Stimmung
 const shuffled=l=>{l=[...l];for(let i=l.length;i-->1;){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
@@ -581,7 +656,7 @@ function openMoods(){
     b.style.setProperty('--c',c);b.style.setProperty('--i',i);b.onclick=()=>setMood(m);return b;
   });
   const any=el('button','main any','Egal, zieh mir welche');any.onclick=()=>setMood('*');
-  const missing=base.some(a=>!mood[a.id]&&!a.demo&&!(a.id in genres));
+  const missing=!guest&&base.some(a=>!mood[a.id]&&!a.demo&&!(a.id in genres));
   dlg.replaceChildren(el('div','grip'),close,title,el('p','',missing?'Such dir eine Stimmung aus. Beim ersten Mal werden die CDs nach und nach zugeordnet.':'Such dir eine Stimmung aus, du bekommst fünf CDs.'),el('div','stack',...rows),any);
   dlg.showModal();dlg.focus();dlg.scrollTop=0;
 }
@@ -637,21 +712,19 @@ function pump(){
 /* ===== Regal zeichnen ===== */
 const SORT={
   new:(a,b)=>(b.added||0)-(a.added||0),
-  first:(a,b)=>(a.added||9e15)-(b.added||9e15),
   often:(a,b)=>(score[b.id]||0)-(score[a.id]||0),
-  rare:(a,b)=>(score[a.id]||0)-(score[b.id]||0),
-  recent:(a,b)=>(last[b.id]||0)-(last[a.id]||0),
   old:(a,b)=>(last[a.id]||0)-(last[b.id]||0),
   genre:(a,b)=>(genre(a)===NOGENRE)-(genre(b)===NOGENRE)||genre(a).localeCompare(genre(b),'de'),
 };
 const collator=new Intl.Collator('de',{numeric:true});
 const byName=(a,b)=>collator.compare(a.artist,b.artist)||collator.compare(a.name,b.name);
 const letter=a=>{const c=a.artist.normalize('NFD')[0]?.toUpperCase();return c>='A'&&c<='Z'?c:'#'};
+const REAL='\u0000cd'; // Filter „nur echte CDs“
 function matches(hidden){
   const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),f=$('box').value,l=$('lang').value;
   return albums.filter(a=>{
     const text=(a.artist+' '+a.name).toLowerCase();
-    return isHidden(a)===hidden&&words.every(w=>text.includes(w))&&(!f||tags(a.id).includes(f))&&(!l||langOf(a)===l)&&(!feeling||feeling==='*'||moodsOf(a).includes(feeling));
+    return isHidden(a)===hidden&&words.every(w=>text.includes(w))&&(!f||(f===REAL?a.id in cds:tags(a.id).includes(f)))&&(!l||langOf(a)===l)&&(!feeling||feeling==='*'||moodsOf(a).includes(feeling));
   });
 }
 const isFat=a=>a.tracks.length>30;
@@ -732,12 +805,28 @@ function rail(unit){
 }
 function fillBoxes(){
   const v=$('box').value;
-  $('box').replaceChildren(...['',...allTags()].map(n=>new Option(n||'Alle Fächer',n)));
+  $('box').replaceChildren(new Option('Alle Fächer',''),...(Object.keys(cds).length?[new Option('Nur echte CDs',REAL)]:[]),...allTags().map(n=>new Option(n,n)));
   $('box').value=v;if($('box').selectedIndex<0)$('box').value='';
+}
+// Merkstapel oben auf dem Regal
+let pileOpen=false;
+function drawPile(){
+  const box=$('pile'),byId=new Map(albums.map(a=>[a.id,a]));
+  const list=Object.keys(stack).sort((a,b)=>stack[b]-stack[a]).map(id=>byId.get(id)).filter(Boolean);
+  box.hidden=!list.length||!!guest||showHidden||!!feeling||!!$('q').value||!!$('box').value||!!$('lang').value;
+  if(box.hidden)return box.replaceChildren();
+  const shown=pileOpen?list:list.slice(0,4),note=el('p','','Merkstapel');
+  if(list.length>4){
+    const b=el('button','',pileOpen?'Weniger':'Alle '+list.length);b.onclick=()=>{pileOpen=!pileOpen;drawPile()};
+    note.append(el('br'),b);
+  }
+  box.replaceChildren(el('div','stack',...shown.map(a=>{
+    const b=el('button','',el('b','',a.artist),el('span','',a.name));b.dataset.id=a.id;paint(b,a);wantTint(a);b.onclick=()=>open_(a);return b;
+  })),note);
 }
 let drawnWidth=0;
 function render(){
-  fillBoxes();guessLangs();
+  arrange();fillBoxes();$('likes').value=String(opts.likes??3);guessLangs();
   const sort=$('sort').value,covers=view==='covers',byGenre=sort==='genre',letters=sort==='az';
   const filtered=!!($('q').value||$('box').value||$('lang').value||feeling&&feeling!=='*');
   $('filter').classList.toggle('active',sort!=='az'||!!$('box').value||!!$('lang').value);
@@ -747,7 +836,7 @@ function render(){
   $('hidden').textContent=showHidden?'Zurück zum Regal':'Ausgeblendete ('+albums.filter(isHidden).length+')';
   $('reset').hidden=!!list.length||!filtered;
   drawnWidth=$('shelf').clientWidth;
-  drawPicks(list);
+  drawPicks(list);drawPile();
   if(!list.length){$('shelf').replaceChildren();if(albums.length)if(!busy)say(filtered?'Dazu steht keine CD im Regal.':showHidden?'Du hast nichts ausgeblendet.':'Dein Regal ist noch leer.');return}
   if(/^(Dazu|Du hast nichts|Dein Regal)/.test($('status').textContent))say('');
 
@@ -762,7 +851,7 @@ function render(){
   $('shelf').replaceChildren(unit);
 }
 // Neu zeichnen, ohne eine geöffnete CD zu stören (dann übernimmt es das Schließen)
-const redraw=()=>{if(albums.length&&!$('case').open)render()};
+const redraw=()=>{if((library.length||guest||Object.keys(cds).length)&&!$('case').open)render()};
 new ResizeObserver(()=>{if(Math.abs($('shelf').clientWidth-drawnWidth)>1)redraw()}).observe($('shelf'));
 
 /* ===== Geöffnete CD ===== */
@@ -778,7 +867,7 @@ function open_(a){
   const close=el('button','square close',icon('close'));close.setAttribute('aria-label','Schließen');close.onclick=()=>dlg.close();
   const stage=el('div','stage',el('div','disc'),jewel(a,a.img));
   const title=el('h2','',a.name);title.id='case-title';
-  const more=el('button','square',icon('more'));more.setAttribute('aria-label','Fächer, Genre und Ausblenden');more.setAttribute('aria-expanded','false');
+  const more=el('button','square',icon('more'));more.setAttribute('aria-label','Einstellungen zu diesem Album');more.setAttribute('aria-expanded','false');
 
   // Fächer
   const chips=el('div','chips'),input=el('input'),ok=el('button','','Hinzufügen'),names=el('datalist');
@@ -802,45 +891,54 @@ function open_(a){
   const [langRow]=select('Sprache des Künstlers',[['Deutsch','de'],['Englisch','en'],['Andere oder unklar','?']],langOf(a),v=>{langs[a.artist]=v;changed('langs')});
 
   // Ausblenden
-  const hideBtn=(text,key,val)=>{const b=el('button','',text);b.onclick=()=>{hide[key]=val;changed('hide');dlg.close()};return b};
+  const hideBtn=(text,key,val)=>{const b=el('button','',text);b.onclick=()=>{if(key===null){delete cds[a.id];delete stack[a.id];changed('cds');changed('stack')}else{hide[key]=val;changed('hide')}dlg.close()};return b};
   const hideRow=isHidden(a)?[hideBtn('Wieder ins Regal stellen',a.id,false)]:[hideBtn('Album ausblenden',a.id,true),hideBtn('Alles von '+a.artist+' ausblenden','artist:'+a.artist,true)];
 
-  const menu=el('div','menu',chips,el('div','addrow',input,ok,names),genreRow,mine,langRow,...hideRow);menu.hidden=true;
-  more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden)};
-
-  // Stimmung: sichtbar und direkt änderbar, höchstens zwei
-  const feel=el('div','feel');let editing=false;
+  // Stimmung, höchstens zwei
+  const feel=el('div','chips');
   const drawFeel=()=>{
-    const now=moodsOf(a),edit=el('button','chip',editing?'Fertig':now.length?'Ändern':'Stimmung wählen');
-    if(!editing&&now.length)edit.setAttribute('aria-label','Stimmung ändern');
-    edit.onclick=()=>{editing=!editing;drawFeel();feel.lastChild.focus()};
-    feel.replaceChildren(...(editing?Object.keys(MOODS):now).map((m,i)=>{
-      const on=now.includes(m);
-      if(!editing)return el('span','chip on',m);
-      const c=el('button',on?'chip on':'chip',m);c.setAttribute('aria-pressed',on);
+    const now=moodsOf(a);
+    feel.replaceChildren(...Object.keys(MOODS).map((m,i)=>{
+      const on=now.includes(m),c=el('button',on?'chip on':'chip',m);c.setAttribute('aria-pressed',on);
       c.onclick=()=>{mood[a.id]=on?now.filter(x=>x!==m):[...now,m].slice(-2);changed('mood');drawFeel();feel.children[i].focus()};
       return c;
-    }),edit);
+    }));
   };
-  drawFeel();
+  if(!guest)drawFeel();
 
-  const day=a.added?new Date(a.added).toLocaleDateString('de-DE'):'';
-  const meta=a.saved?'In deiner Bibliothek'+(day?' seit '+day:''):a.tracks.length+' gelikte Songs'+(day?', der erste am '+day:'');
+  // Merkstapel und echte CD
+  const toggle=(name,on,off)=>{
+    const b=el('button'),draw=()=>b.textContent=a.id in own[name]?off:on;
+    b.onclick=()=>{if(a.id in own[name])delete own[name][a.id];else own[name][a.id]=Date.now();changed(name);draw()};
+    draw();return b;
+  };
+  const pileBtn=toggle('stack','Auf den Merkstapel legen','Vom Merkstapel nehmen');
+  const realBtn=a.manual?hideBtn('Eintrag löschen',null):toggle('cds','Habe ich als echte CD','Doch keine echte CD');
+
+  const day=!guest&&a.added?new Date(a.added).toLocaleDateString('de-DE'):'';
+  const meta=a.manual?'Von Hand eingetragen':a.id in cds&&!library.some(x=>x.id===a.id)?'Echte CD'+(day?', eingetragen am '+day:''):a.saved?'In deiner Bibliothek'+(day?' seit '+day:''):a.tracks.length+' gelikte Songs'+(day?', der erste am '+day:'');
   let listen;
-  if(!a.demo){listen=el('a','btn play',icon('play'),'In Spotify hören');listen.href=web+'album/'+a.id;listen.target='_blank';listen.rel='noopener'}
+  if(!a.demo&&!a.manual){listen=el('a','btn play',icon('play'),'In Spotify hören');listen.href=web+'album/'+a.id;listen.target='_blank';listen.rel='noopener'}
   const list=el('ol','',...a.tracks.map((t,i)=>{
     const id=a.ids?.[i],row=el(id?'a':'div','track',el('small','',String(i+1)),el('span','',t),id?icon('play'):null);
     if(id){row.href=web+'track/'+id;row.target='_blank';row.rel='noopener'}
     return el('li','',row);
   }));
+  const menu=el('div','menu',el('p','meta',meta),pileBtn,realBtn,el('h3','','Stimmung, höchstens zwei'),feel,genreRow,mine,langRow,el('h3','','Fächer'),chips,el('div','addrow',input,ok,names),...hideRow);menu.hidden=true;
+  more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden)};
+  if(guest)more.hidden=true;
   dlg.onclose=()=>{add();render()};
-  dlg.replaceChildren(el('div','grip'),close,stage,el('div','head',el('div','',title,el('p','artist',a.artist)),more),el('p','meta',meta),feel,menu,...(listen?[listen]:[]),list);
+  dlg.replaceChildren(el('div','grip'),close,stage,el('div','head',el('div','',title,el('p','artist',a.artist)),more),menu,...(listen?[listen]:[]),list);
   dlg.showModal();dlg.focus();dlg.scrollTop=0;
 }
 
 /* ===== Bedienung ===== */
-function show(){$('setup').hidden=true;$('foot').hidden=$('tools').hidden=$('nav').hidden=false}
-function remember(){store.set('prefs',{view,sort:$('sort').value})}
+function show(){
+  $('setup').hidden=true;$('tools').hidden=$('nav').hidden=false;
+  $('foot').hidden=$('familybtn').hidden=$('addbtn').hidden=demo||!!guest;$('home').hidden=!guest;
+}
+$('likes').onchange=()=>{opts.likes=+$('likes').value;changed('opts');render()};
+function remember(){prefs.view=view;if(!guest)prefs.sort=$('sort').value;store.set('prefs',prefs)}
 $('q').oninput=render;
 $('box').onchange=$('lang').onchange=render;
 $('sort').onchange=()=>{remember();render();if($('sort').value==='genre')loadGenres()};
@@ -851,7 +949,7 @@ $('ver').onclick=async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}loc
 const viewButtons=document.querySelectorAll('nav [data-v]');
 function setView(v){view=v;viewButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 viewButtons.forEach(b=>b.onclick=()=>{setView(b.dataset.v);remember();render();scrollTo(0,0)});
-for(const dlg of [$('case'),$('moods')]){
+for(const dlg of [$('case'),$('moods'),$('family'),$('scan')]){
   dlg.onclick=e=>{
     if(e.target!==dlg)return;
     const r=dlg.getBoundingClientRect();
@@ -871,17 +969,225 @@ function drag(node,canStart,move,end){
   const stop=e=>{if(on){on=false;end(e.type==='touchend'?d:0)}};
   node.addEventListener('touchend',stop);node.addEventListener('touchcancel',stop);
 }
-drag(document,e=>!$('case').open&&!$('moods').open&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
+drag(document,e=>!document.querySelector('dialog[open]')&&!guest&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
   d=>{$('pull').style.height=Math.min(d/2,60)+'px';$('pull').textContent=d>110?'↻':'↓'},
   d=>{$('pull').style.height='0';if(d>110)refresh()});
-for(const dlg of [$('case'),$('moods')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
+for(const dlg of [$('case'),$('moods'),$('family'),$('scan')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
   d=>dlg.style.transform='translateY('+d+'px)',
   d=>{dlg.style.transform='';if(d>110)dlg.close()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 
+/* ===== Familie: eigenes Regal teilen, andere ansehen ===== */
+async function shareCall(method,query,body){
+  const r=await request(CLOUD+'/share'+query,{method,cache:'no-store',headers:{Authorization:'Bearer '+await access()},body},'Der Online-Speicher');
+  if(!r.ok)throw Object.assign(Error('Teilen hat nicht geklappt (Fehler '+r.status+').'),{status:r.status});
+  return r.json();
+}
+// Nur Alben mit Genre und Stimmung. Hörverlauf, Fächer und Ausgeblendetes bleiben hier.
+const snapshot=()=>JSON.stringify({name:opts.name||'',albums:albums.filter(a=>!isHidden(a)).sort(byName).map(a=>({id:a.id,name:a.name,artist:a.artist,img:a.img,mid:a.mid,thumb:a.thumb,genre:genre(a),moods:moodsOf(a),tracks:a.tracks,manual:a.manual}))});
+async function publish(){
+  if(demo||guest||!library.length||!opts.shared||!store.get('tok'))return;
+  arrange();
+  const text=snapshot(),sum=String(hash(text));
+  if(store.get('shareSum')===sum)return;
+  try{await shareCall('PUT','',text);store.set('shareSum',sum)}
+  catch(e){if(e.status===404){delete opts.shared;changed('opts')}}
+}
+// Fremde Daten: nur bekannte Felder und nur https-Bilder übernehmen
+function cleanShelf(d){
+  const text=v=>String(v??'').slice(0,300),pic=u=>typeof u==='string'&&/^https:\/\/[\w.-]+\/[\w\/.-]+$/.test(u)?u:undefined;
+  return (Array.isArray(d.albums)?d.albums:[]).slice(0,10000).filter(a=>a&&/^[\w-]+$/.test(a.id)).map(a=>({
+    id:a.id,name:text(a.name),artist:text(a.artist)||'Unbekannt',img:pic(a.img),mid:pic(a.mid),thumb:pic(a.thumb),genre:text(a.genre)||undefined,
+    moods:(Array.isArray(a.moods)?a.moods:[]).filter(m=>m in MOODS),tracks:(Array.isArray(a.tracks)?a.tracks:[]).map(text),ids:[],manual:!!a.manual}));
+}
+function resetView(){feeling='';picks=[];showHidden=false;$('q').value=$('box').value=$('lang').value='';scrollTo(0,0)}
+async function visit(token){
+  try{
+    if(!/^[0-9a-f]{32}$/.test(token))throw Error('Dieser Link ist unvollständig.');
+    say('Regal wird geholt …');
+    const r=await request(CLOUD+'/shared/'+token,{cache:'no-store'},'Der Online-Speicher');
+    if(r.status===404)throw Error('Dieses Regal wird nicht mehr geteilt.');
+    if(!r.ok)throw Error('Das Regal konnte nicht geholt werden (Fehler '+r.status+').');
+    const d=await r.json(),name=String(d.name||'').slice(0,40)||friends[token]||'Familie';
+    guest={token,name,albums:cleanShelf(d)};
+    if(friends[token]!==name){friends[token]=name;changed('friends')}
+  }catch(e){
+    say('');
+    if($('tools').hidden){goHome();say(e.message)}else openFamily(e.message);
+    return;
+  }
+  resetView();$('title').textContent='Regal von '+guest.name;
+  for(const o of $('sort').options)o.hidden=o.disabled=['new','often','old'].includes(o.value);
+  if($('sort').selectedOptions[0]?.disabled)$('sort').value='az';
+  $('box').hidden=$('likes').hidden=true;
+  say('');show();render();
+}
+function goHome(){
+  guest=null;resetView();$('title').textContent='CD-Regal';say('');
+  for(const o of $('sort').options)o.hidden=o.disabled=false;
+  $('sort').value=prefs.sort||'az';if($('sort').selectedIndex<0)$('sort').value='az';
+  $('box').hidden=$('likes').hidden=false;
+  if(!store.get('tok')&&!library.length){
+    $('shelf').replaceChildren();$('picks').replaceChildren();$('count').textContent='';
+    for(const id of ['tools','nav','foot','home','familybtn','addbtn'])$(id).hidden=true;
+    $('setup').hidden=false;return;
+  }
+  show();render();if(store.get('tok')&&!loading)refresh();
+}
+$('home').onclick=goHome;
+
+function sheet(id,heading,...kids){
+  const dlg=$(id),close=el('button','square close',icon('close')),title=el('h2','',heading);
+  close.setAttribute('aria-label','Schließen');close.onclick=()=>dlg.close();title.id=id+'-title';
+  dlg.replaceChildren(el('div','grip'),close,title,...kids);
+  if(!dlg.open){dlg.showModal();dlg.focus()}
+  return dlg;
+}
+function openFamily(message=''){
+  const note=el('p','note',message);note.setAttribute('role','status');
+  const rows=Object.entries(friends).sort((a,b)=>a[1].localeCompare(b[1],'de')).map(([t,n])=>{
+    const go=el('button','','Regal von '+n),del=el('button','square',icon('close'));
+    go.onclick=()=>{$('family').close();visit(t)};
+    del.setAttribute('aria-label','Regal von '+n+' aus der Liste nehmen');del.onclick=()=>{delete friends[t];changed('friends');openFamily()};
+    return el('div','',go,del);
+  });
+  const paste=el('input'),open=el('button','','Öffnen');
+  paste.placeholder='Link einfügen';paste.setAttribute('aria-label','Link zu einem Regal');paste.autocomplete='off';
+  open.onclick=()=>{const t=paste.value.match(/[0-9a-f]{32}/)?.[0];if(!t){note.textContent='In dem Text steckt kein Link zu einem Regal.';return}$('family').close();visit(t)};
+
+  const name=el('input');name.value=opts.name||'';name.placeholder='z. B. Papa';name.maxLength=40;name.autocomplete='off';
+  const link=()=>redirect+'?regal='+opts.shared;
+  const run=async(b,job)=>{b.disabled=true;try{await job()}catch(e){openFamily(e.message)}b.disabled=false};
+  const mine=[];
+  if(opts.shared){
+    const send=el('button','main','Link verschicken'),off=el('button','','Teilen beenden');
+    send.onclick=()=>run(send,async()=>{
+      try{if(navigator.share)await navigator.share({title:'CD-Regal',url:link()});else{await navigator.clipboard.writeText(link());openFamily('Link kopiert.')}}
+      catch(e){if(e.name!=='AbortError')openFamily('Dein Link: '+link())}
+    });
+    off.onclick=()=>run(off,async()=>{await shareCall('DELETE','');delete opts.shared;store.set('shareSum',null);changed('opts');openFamily('Der Link ist abgeschaltet. Es kann eine Minute dauern, bis er überall ungültig ist.')});
+    mine.push(send,off);
+  }else{
+    const on=el('button','main','Mein Regal teilen');
+    on.onclick=()=>run(on,async()=>{
+      opts.name=name.value.trim();arrange();
+      const text=snapshot(),d=await shareCall('PUT','?neu=1',text);
+      opts.shared=d.token;store.set('shareSum',String(hash(text)));changed('opts');openFamily('Dein Regal ist geteilt. Verschick jetzt den Link.');
+    });
+    mine.push(on);
+  }
+  name.onchange=()=>{opts.name=name.value.trim();changed('opts');publish()};
+  sheet('family','Familie',note,
+    ...(rows.length?[el('div','rows',...rows)]:[]),
+    el('h3','','Ein Regal ansehen'),el('div','form',el('div','addrow',paste,open)),
+    el('h3','','Mein Regal'),el('p','','Wer den Link hat, sieht deine Alben. Hörverlauf und Ausgeblendetes bleiben privat.'),
+    el('div','form',el('label','','Dein Name',name),...mine));
+}
+$('familybtn').onclick=()=>openFamily();
+
+/* ===== Echte CDs eintragen: Barcode oder Suche ===== */
+let reader=null;
+// Der Barcode-Leser ist groß und wird deshalb erst beim Scannen geladen
+const loadReader=()=>reader||=new Promise((ok,fail)=>{
+  const sc=el('script');sc.src='assets/barcode.js';
+  sc.onload=()=>{ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>new URL('assets/barcode.wasm',redirect).href}});ok(ZXingWASM)};
+  sc.onerror=()=>{reader=null;fail(Error('Der Barcode-Leser konnte nicht geladen werden.'))};
+  document.head.append(sc);
+});
+const search=async q=>(await api('https://api.spotify.com/v1/search?'+new URLSearchParams({q,type:'album',limit:5}))).albums.items.filter(Boolean);
+async function findBarcode(code){
+  const short=code.replace(/^0+/,''),forms=[...new Set([code,short.padStart(12,'0'),short.padStart(13,'0')])];
+  for(const f of forms){const hit=await search('upc:'+f);if(hit.length)return {album:hit[0]}}
+  // Viele Pressungen kennt Spotify nicht unter ihrem Strichcode. MusicBrainz nennt dann Künstler und Titel.
+  let rel;
+  try{
+    const r=await fetch('https://musicbrainz.org/ws/2/release/?'+new URLSearchParams({query:'barcode:'+short+' OR barcode:'+forms.at(-1),fmt:'json',limit:1}));
+    rel=(await r.json()).releases?.[0];
+  }catch{}
+  if(!rel)return {};
+  const artist=(rel['artist-credit']||[]).map(c=>c.name+(c.joinphrase||'')).join(''),name=rel.title,hits=await search(name+' '+artist);
+  const album=hits.find(h=>norm(bare(h.name))===norm(bare(name))&&norm(h.artists[0]?.name||'')===norm(artist));
+  return {album,hits,artist,name};
+}
+// Gleiches Album in anderer Ausgabe schon da? Dann dieses als echte CD markieren.
+const twin=d=>library.find(a=>a.id===d.id)||library.find(a=>onShelf(a)&&norm(a.artist)&&norm(a.artist)===norm(d.artists[0]?.name||'')&&norm(bare(a.name))&&norm(bare(a.name))===norm(bare(d.name)));
+async function addCd(d){
+  const have=twin(d),id=have?.id||d.id;
+  if(id in cds)return {id,again:true};
+  if(!have&&!cdinfo[id])keepCd(d.tracks?.items?d:await api('https://api.spotify.com/v1/albums/'+encodeURIComponent(id)));
+  cds[id]=Date.now();changed('cds');return {id};
+}
+function openScan(){
+  const note=el('p','note'),hits=el('div','hits'),cam=el('div','cam'),video=el('video'),start=el('button','main','Barcode scannen');
+  const q=el('input'),go=el('button','','Suchen'),manual=el('div','form');
+  note.setAttribute('role','status');cam.hidden=manual.hidden=true;video.muted=true;video.setAttribute('playsinline','');cam.append(video);
+  q.type='search';q.placeholder='Künstler und Album';q.setAttribute('aria-label','Album bei Spotify suchen');q.enterKeyHint='search';
+  let stream=null,live=true,working=false,recent='';
+  const done=async d=>{
+    hits.replaceChildren();manual.hidden=true;
+    const {id,again}=await addCd(d),what=d.artists[0]?.name+': '+d.name;
+    if(again){note.textContent='Steht schon im Regal: '+what;return}
+    const undo=el('button','undo','Rückgängig');
+    undo.onclick=()=>{delete cds[id];changed('cds');note.textContent='Wieder entfernt: '+what;recent=''};
+    note.replaceChildren('Eingetragen: '+what);hits.replaceChildren(undo);
+  };
+  const guard=async job=>{if(working)return;working=true;try{await job()}catch(e){note.textContent=e.message}working=false};
+  const offer=(list,artist='',name='')=>{
+    hits.replaceChildren(...list.map(d=>{
+      const pic=el('img');pic.src=d.images.at(-1)?.url||'';pic.alt='';
+      const b=el('button','',pic,el('span','',el('b','',d.name),d.artists[0]?.name||''));b.onclick=()=>guard(()=>done(d));return b;
+    }));
+    const a=el('input'),n=el('input'),ok=el('button','','Ohne Spotify eintragen');
+    a.value=artist;n.value=name;a.placeholder='Künstler';n.placeholder='Album';a.setAttribute('aria-label','Künstler');n.setAttribute('aria-label','Album');
+    ok.onclick=()=>{
+      if(!a.value.trim()||!n.value.trim()){note.textContent='Bitte Künstler und Album ausfüllen.';return}
+      cds['cd-'+random(9)]={t:Date.now(),artist:a.value.trim(),name:n.value.trim()};changed('cds');
+      note.textContent='Eingetragen: '+a.value.trim()+': '+n.value.trim();hits.replaceChildren();manual.hidden=true;
+    };
+    manual.replaceChildren(el('h3','','Nicht dabei?'),a,n,ok);manual.hidden=false;
+  };
+  const lookup=code=>guard(async()=>{
+    note.textContent='Barcode '+code+' wird gesucht …';hits.replaceChildren();manual.hidden=true;
+    const f=await findBarcode(code);
+    if(f.album)return done(f.album);
+    note.textContent=f.hits?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':'Diesen Barcode kennt niemand. Such die CD über den Namen.';
+    offer(f.hits||[],f.artist,f.name);
+  });
+  go.onclick=()=>{const t=q.value.trim();if(t)guard(async()=>{note.textContent='';const l=await search(t);note.textContent=l.length?'Welche ist es?':'Nichts gefunden.';offer(l)})};
+  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur();go.click()}};
+  start.onclick=()=>guard(async()=>{
+    note.textContent='Kamera wird gestartet …';
+    if(!navigator.mediaDevices?.getUserMedia)throw Error('Dieser Browser erlaubt keinen Zugriff auf die Kamera.');
+    const zx=await loadReader();
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}
+    catch(e){throw Error(e.name==='NotAllowedError'?'Die Kamera ist nicht erlaubt. Du kannst das in den Einstellungen des Browsers ändern oder die CD unten suchen.':'Die Kamera lässt sich nicht öffnen.')}
+    if(!live){stream.getTracks().forEach(t=>t.stop());return}
+    cam.hidden=false;start.hidden=true;video.srcObject=stream;await video.play();
+    note.textContent='Halte den Barcode auf der Rückseite in den Rahmen.';
+    const canvas=el('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+    (async()=>{
+      while(live){
+        await sleep(180);
+        if(working||!video.videoWidth||document.hidden)continue;
+        // mittlerer Streifen in höchstens 1280 Pixeln Breite
+        const w=video.videoWidth,h=video.videoHeight,cut=h*.6,k=Math.min(1,1280/w);
+        canvas.width=w*k;canvas.height=cut*k;ctx.drawImage(video,0,(h-cut)/2,w,cut,0,0,canvas.width,canvas.height);
+        try{
+          const [hit]=await zx.readBarcodes(ctx.getImageData(0,0,canvas.width,canvas.height),{formats:['EAN13','UPCA'],tryHarder:true,maxNumberOfSymbols:1});
+          const code=hit?.text.replace(/\D/g,'');
+          if(live&&code&&code!==recent){recent=code;navigator.vibrate?.(60);lookup(code)}
+        }catch(e){note.textContent='Der Barcode-Leser funktioniert hier nicht. Such die CD über den Namen.';break}
+      }
+    })();
+  });
+  const dlg=sheet('scan','Echte CD eintragen',el('p','','Scanne den Barcode auf der Rückseite. Du kannst mehrere CDs nacheinander scannen.'),cam,note,hits,manual,el('div','form',start,el('div','addrow',q,go)));
+  dlg.onclose=()=>{live=false;stream?.getTracks().forEach(t=>t.stop());dlg.replaceChildren();redraw();publish()};
+}
+$('addbtn').onclick=openScan;
+
 /* ===== Sicherung als Datei ===== */
 $('save').onclick=()=>{
-  const l=el('a'),url=URL.createObjectURL(new Blob([JSON.stringify({fach,last,hide,langs,myg,mood})],{type:'application/json'}));
+  const l=el('a'),url=URL.createObjectURL(new Blob([JSON.stringify({...own,last})],{type:'application/json'}));
   l.href=url;l.download='cd-regal-sicherung.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
 };
 $('restore').onclick=()=>$('file').click();
@@ -891,7 +1197,7 @@ $('file').onchange=async()=>{
     if(!d||typeof d!=='object'||Array.isArray(d))throw 0;
     for(const [k,v] of Object.entries(d.fach||(d.last||d.hide?{}:d)))if(typeof v==='string'||Array.isArray(v))fach[k]=v;
     for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);
-    for(const n of ['hide','langs','myg','mood'])Object.assign(own[n],d[n]||{});
+    for(const n in own)if(n!=='fach')Object.assign(own[n],d[n]||{});
     store.set('last',last);for(const n in own)store.set(n,own[n]);
     changed('fach');render();say('Sicherung geladen.');
   }catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}
@@ -919,7 +1225,7 @@ function demoAlbums(){
   }
   return out;
 }
-$('demo').onclick=()=>{demo=true;albums=demoAlbums();say('');show();$('foot').hidden=true;render()};
+$('demo').onclick=()=>{demo=true;library=demoAlbums();say('');show();render()};
 
 /* ===== Start ===== */
 (async()=>{
@@ -936,14 +1242,16 @@ $('demo').onclick=()=>{demo=true;albums=demoAlbums();say('');show();$('foot').hi
         localStorage.removeItem('verifier');localStorage.removeItem('base');localStorage.removeItem('baseStamp');
       }else if(!store.get('tok'))throw Error('Die Verbindung mit Spotify wurde abgebrochen.');
     }
+    const link=back.get('regal');
+    if(link){history.replaceState(null,'',redirect);library=store.get('albums')||[];if(store.get('tok'))sync();await visit(link);return}
     if(!store.get('tok')){
       // Abgemeldet, aber schon einmal geladen: Regal trotzdem zeigen
-      albums=store.get('albums')||[];
-      if(albums.length){show();$('setup').hidden=false;render();say('Zum Aktualisieren bitte neu mit Spotify verbinden.')}
+      library=store.get('albums')||[];
+      if(library.length){show();$('setup').hidden=false;render();say('Zum Aktualisieren bitte neu mit Spotify verbinden.')}
       return;
     }
-    show();albums=store.get('albums')||[];
-    if(albums.length)render();
+    library=store.get('albums')||[];show();
+    if(library.length)render();
     sync();refresh();
   }catch(e){failed(e)}
 })();

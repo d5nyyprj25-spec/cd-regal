@@ -4,14 +4,19 @@ Private Web-App, die deine Spotify-Alben als CDs in einem Holzregal zeigt: https
 
 - `index.html`: die ganze App (Aussehen und Code), ohne Build-Schritt
 - `assets/`: Schriften (Lizenz in `schriften-LICENSE.txt`) und Holzmaserung (hell: Eiche, dunkel: Nussbaum)
+- `assets/barcode.*`: Barcode-Leser (zxing-wasm, Lizenz daneben), wird erst beim Scannen geladen
+- `worker/cd-regal.js`: Code des Cloudflare-Workers
 - `icon.png`, `manifest.json`: für den Home-Bildschirm
 
 ## Was im Regal steht
 
-Gespeicherte Alben und Alben, aus denen mindestens drei Songs gelikt sind. Hörspiele werden automatisch ausgeblendet.
+Gespeicherte Alben, Alben mit genug gelikten Songs (einstellbar, normal ab 3) und eingetragene echte CDs. Hörspiele werden automatisch ausgeblendet.
 
 ## Dienste
 
-- **Spotify**: Alben, Likes und Hörverlauf (nur lesend)
+- **Spotify**: Alben, Likes, Hörverlauf und Albumsuche (nur lesend)
 - **Deezer**: Genres und Tempo, daraus werden die Stimmungen grob geschätzt. Läuft in einem abgeschotteten Rahmen ohne Zugriff auf die Spotify-Anmeldung.
-- **Cloudflare-Worker** (`CLOUD` in `index.html`): gleicht Fächer, Sprache, Genre, Stimmungen, Ausgeblendetes und Hörverlauf zwischen Geräten ab. Er liegt bei Cloudflare unter dem Namen `cd-regal`, nicht in diesem Repo.
+- **MusicBrainz**: Name zu Barcodes, die Spotify nicht kennt. Übertragen wird nur der Barcode.
+- **Cloudflare-Worker** `cd-regal`: gleicht die eigenen Angaben zwischen Geräten ab und stellt geteilte Regale bereit.
+
+Wichtig: Den Worker immer vor der App veröffentlichen. Die alte Worker-Fassung kennt `/share` nicht und würde beim Teilen den eigenen Datenstand überschreiben.
