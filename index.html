@@ -95,6 +95,11 @@ h1{overflow-wrap:anywhere}
 .cd b,.cd span{overflow:hidden;text-overflow:ellipsis;min-height:0}
 .cd b{flex:0 0 auto;max-height:62%}.cd span{flex:0 1 auto}
 .cd.split span{margin-top:auto}
+/* Aufkleber für echte CDs */
+.cd.real{padding-top:28px}
+.cd.real::before,.cover.real .jewel>.dot{content:"";position:absolute;z-index:1;border-radius:50%;background:radial-gradient(circle,#0000 52%,#1a2022 54% 62%,#0000 64%),#ffd23c;box-shadow:0 1px 2px #0008}
+.cd.real::before{top:10px;left:50%;width:14px;height:14px;margin-left:-7px}
+.cover.real .jewel>.dot{top:6px;right:6px;width:20px;height:20px}
 /* Stück vom Cover am Fuß, wie bei umlaufend bedruckten Einlegern */
 .cd i{flex:none;order:3;width:100%;height:34px;margin:auto 0 -6px;background:var(--img) center/cover}
 .cd.split i{margin-top:0}
@@ -181,6 +186,8 @@ dialog h3{margin:0 0 6px;font-size:18px}
 .form label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
 .form input{width:100%;min-width:0;font-size:16px}
 .note:empty{display:none}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px}
+.opt input{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--ink)}
 #family h2{margin-bottom:16px}
 #family .note,#scan .note{margin:0 0 14px;color:var(--ink);font-weight:600}
 .cam{position:relative;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:4/3;margin-bottom:14px}
@@ -295,7 +302,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 4.1, App aktualisieren</button>
+  <button id="ver">Version 4.2, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -338,12 +345,16 @@ class LoginError extends Error{}
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 const random=n=>b64(crypto.getRandomValues(new Uint8Array(n)));
 
-$('login').onclick=async()=>{
+const WRITE='user-library-modify';
+async function login(){
   const verifier=random(48),state=random(16);
   store.set('verifier',verifier);store.set('state',state);
   const challenge=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
-  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CLIENT_ID,response_type:'code',redirect_uri:redirect,state,scope:'user-library-read user-top-read user-read-recently-played',code_challenge_method:'S256',code_challenge:challenge});
-};
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CLIENT_ID,response_type:'code',redirect_uri:redirect,state,scope:'user-library-read user-top-read user-read-recently-played'+(prefs.save?' '+WRITE:''),code_challenge_method:'S256',code_challenge:challenge});
+}
+$('login').onclick=login;
+// Schreiben darf die App nur, wenn der Schalter an ist und Spotify es erlaubt hat
+const canSave=()=>!!prefs.save&&(store.get('tok')?.scope||'').split(' ').includes(WRITE);
 async function request(url,options,what){
   try{return await fetch(url,options)}catch{throw Error(what+' ist gerade nicht erreichbar.')}
 }
@@ -353,7 +364,7 @@ async function token(params){
   if(r.status===400||r.status===401){store.set('tok',null);throw new LoginError('Die Anmeldung ist abgelaufen. Bitte neu mit Spotify verbinden.')}
   if(!r.ok)throw Error('Spotify hat gerade eine Störung (Fehler '+r.status+').');
   const d=await r.json();
-  store.set('tok',{a:d.access_token,r:d.refresh_token||params.refresh_token,exp:Date.now()+(d.expires_in-60)*1000});
+  store.set('tok',{a:d.access_token,r:d.refresh_token||params.refresh_token,exp:Date.now()+(d.expires_in-60)*1000,scope:d.scope??store.get('tok')?.scope});
 }
 // Spotify tauscht den Refresh-Token bei jeder Nutzung aus. Deshalb darf nur eine Erneuerung gleichzeitig laufen.
 let renewing=null;
@@ -376,6 +387,12 @@ async function api(url,retry=true){
   }
   if(!r.ok)throw Object.assign(Error('Spotify-Fehler '+r.status+'. Ist dein Konto in der App freigeschaltet?'),{status:r.status});
   return r.json();
+}
+// Album in der Spotify-Bibliothek speichern (PUT) oder daraus entfernen (DELETE)
+async function inLibrary(method,id,retry=true){
+  const r=await request('https://api.spotify.com/v1/me/library?'+new URLSearchParams({uris:'spotify:album:'+id}),{method,headers:{Authorization:'Bearer '+await access()}},'Spotify');
+  if(r.status===401&&retry){await access(true);return inLibrary(method,id,false)}
+  if(!r.ok)throw Error(r.status===403?'Spotify erlaubt das Speichern nicht':r.status===429?'Spotify-Limit erreicht':'Fehler '+r.status);
 }
 async function all(path,label){
   let url='https://api.spotify.com/v1/me/'+path+'?limit=50',out=[];
@@ -732,6 +749,7 @@ function matches(hidden){
     return isHidden(a)===hidden&&words.every(w=>text.includes(w))&&(!f||(f===REAL?a.id in cds:tags(a.id).includes(f)))&&(!l||langOf(a)===l)&&(!feeling||feeling==='*'||moodsOf(a).includes(feeling));
   });
 }
+const isReal=a=>!guest&&a.id in cds;
 const isFat=a=>a.tracks.length>30;
 function spine(a){
   const h=hash(a.artist),v=hash(a.name),n=(a.artist+a.name).length,b=el('button','cd',el('b','',a.artist),el('span','',a.name));
@@ -740,9 +758,10 @@ function spine(a){
   if(v%3===0)b.classList.add('split');
   if(v%7===0)b.classList.add('pak');
   if(isFat(a))b.classList.add('fat');
+  if(isReal(a))b.classList.add('real');
   const pic=a.thumb||a.img;
   if(pic&&v%5<3&&n<34){b.style.setProperty('--img',`url("${pic}")`);b.append(el('i'))}
-  b.dataset.id=a.id;b.title=a.artist+': '+a.name;b.setAttribute('aria-label',b.title);
+  b.dataset.id=a.id;b.title=a.artist+': '+a.name+(isReal(a)?' (echte CD)':'');b.setAttribute('aria-label',b.title);
   paint(b,a);wantTint(a);
   b.onclick=()=>pull(b,a);
   return b;
@@ -759,6 +778,7 @@ function jewel(a,src){
 }
 function front(a){
   const b=el('button','cover',jewel(a,a.mid||a.img),el('b','',a.name),el('span','',a.artist));
+  if(isReal(a)){b.classList.add('real');b.firstChild.append(el('span','dot'));b.setAttribute('aria-label',a.name+', '+a.artist+' (echte CD)')}
   b.dataset.id=a.id;paint(b,a);wantTint(a);b.onclick=()=>open_(a);
   return b;
 }
@@ -1154,23 +1174,45 @@ async function findBarcode(code){
 const twin=d=>library.find(a=>a.id===d.id)||library.find(a=>onShelf(a)&&norm(a.artist)&&norm(a.artist)===norm(d.artists[0]?.name||'')&&norm(bare(a.name))&&norm(bare(a.name))===norm(bare(d.name)));
 async function addCd(d){
   const have=twin(d),id=have?.id||d.id;
-  if(id in cds)return {id,again:true};
+  const saved=!!have?.saved;
+  if(id in cds)return {id,saved,again:true};
   if(!have&&!cdinfo[id])keepCd(d.tracks?.items?d:await api('https://api.spotify.com/v1/albums/'+encodeURIComponent(id)));
-  cds[id]=Date.now();changed('cds');return {id};
+  cds[id]=Date.now();changed('cds');return {id,saved};
 }
-function openScan(){
+function openScan(message=''){
   const note=el('p','note'),hits=el('div','hits'),cam=el('div','cam'),video=el('video'),start=el('button','main','Barcode scannen');
   const q=el('input'),go=el('button','','Suchen'),manual=el('div','form');
   note.setAttribute('role','status');cam.hidden=manual.hidden=true;video.muted=true;video.setAttribute('playsinline','');cam.append(video);
   q.type='search';q.placeholder='Künstler und Album';q.setAttribute('aria-label','Album bei Spotify suchen');q.enterKeyHint='search';
   let stream=null,live=true,working=false,recent='';
+  const sent=new Set(),box=el('input'),also=el('label','opt',box,'Auch in meiner Spotify-Bibliothek speichern'),ask=el('div','form');
+  box.type='checkbox';box.checked=canSave();ask.hidden=true;
+  box.onchange=()=>{
+    ask.hidden=true;
+    if(!box.checked){prefs.save=false;store.set('prefs',prefs);return}
+    prefs.save=true;
+    if(canSave()){store.set('prefs',prefs);return}
+    prefs.save=false;box.checked=false;
+    const go=el('button','main','Mit Spotify neu verbinden');
+    go.onclick=()=>{prefs.save=true;store.set('prefs',prefs);store.set('reopen','scan');login()};
+    ask.replaceChildren(el('p','','Dafür brauchst du einmal die Erlaubnis von Spotify. Danach geht es hier weiter.'),go);ask.hidden=false;
+  };
   const done=async d=>{
     hits.replaceChildren();manual.hidden=true;
-    const {id,again}=await addCd(d),what=d.artists[0]?.name+': '+d.name;
-    if(again){note.textContent='Steht schon im Regal: '+what;return}
+    const {id,again,saved}=await addCd(d),what=d.artists[0]?.name+': '+d.name;
+    let extra='',stored=false;
+    if(canSave()&&!saved&&!sent.has(id)){
+      try{await inLibrary('PUT',id);sent.add(id);stored=true;extra=' Auch bei Spotify gespeichert.'}
+      catch(e){extra=' Bei Spotify hat es nicht geklappt ('+e.message.replace(/\.$/,'')+').'}
+    }
+    note.textContent=(again?'Steht schon im Regal: ':'Eingetragen: ')+what+'.'+extra;
+    if(again)return;
     const undo=el('button','undo','Rückgängig');
-    undo.onclick=()=>{delete cds[id];changed('cds');note.textContent='Wieder entfernt: '+what;recent=''};
-    note.replaceChildren('Eingetragen: '+what);hits.replaceChildren(undo);
+    undo.onclick=()=>guard(async()=>{
+      hits.replaceChildren();delete cds[id];changed('cds');recent='';note.textContent='Wieder entfernt: '+what+'.';
+      if(stored)try{await inLibrary('DELETE',id);sent.delete(id)}catch(e){note.textContent+=' Bei Spotify ist es noch gespeichert ('+e.message.replace(/\.$/,'')+').'}
+    });
+    hits.replaceChildren(undo);
   };
   const guard=async job=>{if(working)return;working=true;try{await job()}catch(e){note.textContent=e.message}working=false};
   const offer=(list,artist='',name='')=>{
@@ -1221,10 +1263,11 @@ function openScan(){
       }
     })();
   });
-  const dlg=sheet('scan','Echte CD eintragen',el('p','','Scanne den Barcode auf der Rückseite. Du kannst mehrere CDs nacheinander scannen.'),cam,note,hits,manual,el('div','form',start,el('div','addrow',q,go)));
+  const dlg=sheet('scan','Echte CD eintragen',el('p','','Scanne den Barcode auf der Rückseite. Du kannst mehrere CDs nacheinander scannen.'),cam,note,hits,manual,el('div','form',start,el('div','addrow',q,go)),also,ask);
+  if(message)note.textContent=message;
   dlg.onclose=()=>{live=false;stream?.getTracks().forEach(t=>t.stop());dlg.replaceChildren();redraw();publish()};
 }
-$('addbtn').onclick=openScan;
+$('addbtn').onclick=()=>openScan();
 
 /* ===== Sicherung als Datei ===== */
 $('save').onclick=()=>{
@@ -1294,6 +1337,12 @@ $('demo').onclick=()=>{demo=true;library=demoAlbums();say('');show();render()};
     library=store.get('albums')||[];show();
     if(library.length)render();
     sync();refresh();
+    if(store.get('reopen')){
+      localStorage.removeItem('reopen');
+      const allowed=canSave();
+      if(!allowed){prefs.save=false;store.set('prefs',prefs)}
+      openScan(allowed?'Fertig. Neue CDs landen jetzt auch bei Spotify.':'Spotify hat das Speichern nicht erlaubt. CDs kommen weiter nur ins Regal.');
+    }
   }catch(e){failed(e)}
 })();
 </script>

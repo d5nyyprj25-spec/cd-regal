@@ -14,7 +14,7 @@ Gespeicherte Alben, Alben mit genug gelikten Songs (einstellbar, normal ab 3) un
 
 ## Dienste
 
-- **Spotify**: Alben, Likes, Hörverlauf und Albumsuche (nur lesend)
+- **Spotify**: Alben, Likes, Hörverlauf und Albumsuche. Gelesen wird immer, geschrieben nur, wenn beim Scannen „Auch in meiner Spotify-Bibliothek speichern“ eingeschaltet ist.
 - **Deezer**: Genres und Tempo, daraus werden die Stimmungen grob geschätzt. Läuft in einem abgeschotteten Rahmen ohne Zugriff auf die Spotify-Anmeldung.
 - **MusicBrainz**: Name zu Barcodes, die Spotify nicht kennt. Übertragen wird nur der Barcode.
 - **Cloudflare-Worker** `cd-regal`: gleicht die eigenen Angaben zwischen Geräten ab und stellt geteilte Regale bereit.
