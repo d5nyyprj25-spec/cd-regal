@@ -7,6 +7,7 @@ Private Web-App, die deine Spotify-Alben als CDs in einem Holzregal zeigt: https
 - `assets/barcode.*`: Barcode-Leser (zxing-wasm, Lizenz daneben), wird erst beim Scannen geladen
 - `worker/cd-regal.js`: Code des Cloudflare-Workers
 - `assets/qr.mjs`: erzeugt den QR-Code zum Verbinden ([uqr](https://github.com/unjs/uqr), Lizenz daneben)
+- `sw.js`: lässt die App ohne Internet starten und merkt sich gesehene Cover
 - `icon.png`, `manifest.json`: für den Home-Bildschirm
 
 ## Was im Regal steht
@@ -15,8 +16,13 @@ Gespeicherte Alben, Alben mit genug gelikten Songs (einstellbar, normal ab 3) un
 
 Echte CDs lassen sich einzeln oder viele hintereinander scannen. Bei einer Serie läuft die Kamera weiter, die Suche passiert nebenher. Noch nicht zugeordnete Barcodes merkt sich das Gerät, auch wenn das Spotify-Limit erreicht ist. Ersatzwege: Foto vom Barcode oder die Nummer eintippen. Kennt Spotify einen Barcode nicht, fragt die App MusicBrainz, Deezer, Apple Music, die Deutsche Nationalbibliothek und zuletzt Discogs (der Zugangsschlüssel liegt als Secret `DISCOGS` im Worker) nach Künstler und Titel.
 
+CDs ohne Spotify lassen sich in ihren Einstellungen später mit einem Album bei Spotify verknüpfen, und ein fehlendes Cover kann man fotografieren. Das Foto liegt beim Worker unter einer zufälligen Adresse.
+
+„Habe ich die schon?“ prüft einen Barcode gegen das eigene Regal und die Familienregale, ohne etwas einzutragen.
+
 ## Zum Stöbern
 
+- **Rückblick**: meistgehörte Alben, Künstler, Genres und Jahrzehnte
 - **Aussehen**: Holzregal, Wandbord, Stapel oder Farbwand, jeweils mit Rücken- und Cover-Ansicht
 - **CD des Tages**: steht vorne auf dem Regal, am liebsten eine, die zwei Monate nicht lief
 - **Regale vergleichen**: im Familienregal nach „Nur bei …“ und „Beide“ filtern, Alben von dort auf den eigenen Merkstapel legen
@@ -33,4 +39,4 @@ Geräte mit demselben Spotify-Konto gleichen sich von selbst ab. Mit einem Code 
 - **MusicBrainz**: Name zu Barcodes, die Spotify nicht kennt. Übertragen wird nur der Barcode.
 - **Cloudflare-Worker** `cd-regal`: gleicht die eigenen Angaben zwischen Geräten ab und stellt geteilte Regale bereit.
 
-Wichtig: Den Worker immer vor der App veröffentlichen. Die alte Worker-Fassung kennt `/share` nicht und würde beim Teilen den eigenen Datenstand überschreiben.
+Wichtig: Den Worker immer vor der App veröffentlichen. Eine alte Worker-Fassung kennt neue Wege wie `/share` oder `/cover` nicht und würde dann den eigenen Datenstand überschreiben.

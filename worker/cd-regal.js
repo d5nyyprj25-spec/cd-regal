@@ -9,13 +9,17 @@
 //   POST /code/link      so einen Code später mit dem Spotify-Zugang {token} verknüpfen, {data} sind die zusammengeführten Angaben
 //   POST /code/check     gehört der Spotify-Zugang {token} zum selben Konto wie der Code?
 //   DELETE /code         diesen Code ungültig machen
+//   PUT  /cover          fotografiertes Cover (JPEG) ablegen, liefert den Schlüssel
+//   GET  /cover/<Schlüssel>  dieses Bild, ohne Anmeldung
 //   GET  /discogs        Zugangsschlüssel für Discogs aus dem Secret DISCOGS. Die App fragt dort selbst, denn Anfragen von Cloudflare weist Discogs ab (429)
 //   PUT  /share?neu=1    Teilen einschalten, liefert den Schlüssel für den Link
 //   PUT  /share          geteilte Albumliste erneuern (404, wenn Teilen aus ist)
 //   DELETE /share        Teilen abschalten, der Link ist danach ungültig
 //   GET  /shared/<T>     geteiltes Regal ansehen, ohne Anmeldung
 const ORIGIN = 'https://d5nyyprj25-spec.github.io';
-const MAX_OWN = 200_000;
+const MAX_OWN = 1_000_000;
+const MAX_COVER = 200_000;
+const MAX_COVERS = 1000; // Fotos pro Konto
 const MAX_SHELF = 2_000_000;
 const MAX_LIBRARY = 10_000_000;
 const MAX_OPEN = 20; // Codes ohne Spotify-Konto pro Tag, damit Fremde den Speicher nicht füllen
@@ -36,6 +40,7 @@ async function jsonBody(request, max) {
   try { return { text, data: JSON.parse(text) }; } catch { return { error: fail(400, 'kein JSON') }; }
 }
 
+const randomKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 const hash = async text =>
   [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -131,10 +136,23 @@ async function share(request, env, id, url) {
   if (!data || !Array.isArray(data.albums)) return fail(400, 'ungueltig');
   if (!token) {
     if (!url.searchParams.has('neu')) return fail(404, 'Teilen ist aus');
-    token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    token = randomKey();
     await env.REGAL.put(key, token);
   }
   await env.REGAL.put('s:' + token, text);
+  return reply(JSON.stringify({ token }));
+}
+
+async function addCover(request, env, id) {
+  if (request.method !== 'PUT') return fail(405, 'nicht erlaubt');
+  const pic = await request.arrayBuffer(), start = new Uint8Array(pic, 0, Math.min(3, pic.byteLength));
+  if (pic.byteLength > MAX_COVER) return fail(413, 'zu gross');
+  if (start.join() !== '255,216,255') return fail(400, 'kein JPEG');
+  const count = 'pn:' + id, n = +(await env.REGAL.get(count)) || 0;
+  if (n >= MAX_COVERS) return fail(429, 'zu viele Fotos');
+  const token = randomKey();
+  await env.REGAL.put('p:' + token, pic);
+  await env.REGAL.put(count, String(n + 1));
   return reply(JSON.stringify({ token }));
 }
 
@@ -147,6 +165,14 @@ async function handle(request, env) {
     if (request.method !== 'GET') return fail(405, 'nicht erlaubt');
     const shelf = await env.REGAL.get('s:' + token);
     return shelf ? reply(shelf) : fail(404, 'Link nicht aktiv');
+  }
+
+  const photo = url.pathname.match(/^\/cover\/([0-9a-f]{32})$/)?.[1];
+  if (photo) {
+    if (request.method !== 'GET') return fail(405, 'nicht erlaubt');
+    const pic = await env.REGAL.get('p:' + photo, 'arrayBuffer');
+    if (!pic) return fail(404, 'kein Bild');
+    return new Response(pic, { headers: { ...cors, 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=31536000, immutable' } });
   }
 
   const auth = request.headers.get('Authorization');
@@ -167,6 +193,7 @@ async function handle(request, env) {
   if (env.ALLOWED && !env.ALLOWED.split(',').map(x => x.trim()).includes(id)) return fail(403, 'nicht freigeschaltet');
 
   if (url.pathname === '/code' || url.pathname.startsWith('/code/')) return codes(request, env, id, code, url.pathname);
+  if (url.pathname === '/cover') return addCover(request, env, id);
   if (url.pathname === '/discogs' && request.method === 'GET') return reply(JSON.stringify({ token: env.DISCOGS || null }));
   if (url.pathname === '/library') return library(request, env, id, url.searchParams.get('sum'));
   if (url.pathname === '/share') return share(request, env, id, url);
