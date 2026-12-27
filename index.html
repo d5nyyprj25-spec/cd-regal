@@ -253,6 +253,8 @@ label.btn{position:relative;font-size:16px;color:var(--ink)}label.btn:focus-with
 .scans>div{display:flex;gap:8px;margin-bottom:8px}
 .row-in{flex:1;min-width:0;min-height:48px;padding:7px 12px;border-radius:10px;background:var(--fill);text-align:left}
 .row-in span,.row-in b{display:block}.row-in span{font-size:14px;line-height:1.35}.row-in b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-in.done{display:flex;align-items:center;gap:10px}.row-in.done>span:first-child{flex:1;min-width:0}
+.row-in .ok{flex:none;width:26px;height:26px;padding:5px;border-radius:50%;background:#1fa855;color:#fff}.row-in .ok svg{display:block;width:16px;height:16px;stroke-width:3.4}
 .row-in.need{box-shadow:inset 4px 0 0 #ffd23c}
 .hits{display:grid;gap:8px;margin-bottom:14px}
 .hits button{display:flex;align-items:center;gap:12px;padding:8px;text-align:left}
@@ -314,6 +316,19 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 #toast{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(420px,100% - 32px);display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:12px;background:var(--ink);color:var(--on);box-shadow:0 8px 26px #0007;font-size:15px}
 #toast span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast button{background:none;color:inherit;font-weight:700;min-height:44px}
+/* Hinweis oben nach dem Hinzufügen */
+#added{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 10px);width:min(460px,100% - 20px);margin-left:max(-230px,-50vw + 10px);display:flex;align-items:center;gap:14px;padding:12px 8px 12px 14px;border-radius:16px;background:var(--ink);color:var(--on);box-shadow:0 12px 34px #000a;transition:transform .3s,opacity .3s;animation:drop .45s cubic-bezier(.2,1.2,.4,1)}
+#added.gone{transform:translateY(-130%);opacity:0}
+#added>.pic{position:relative;flex:none;width:62px}
+#added .ok{position:absolute;z-index:1;right:-9px;bottom:-9px;width:28px;height:28px;padding:5px;border-radius:50%;background:#1fa855;color:#fff;box-shadow:0 0 0 3px var(--ink);animation:pop .4s .3s cubic-bezier(.3,1.7,.5,1) backwards}
+#added .ok svg{width:18px;height:18px;stroke-width:3.4}
+#added>.text{flex:1;min-width:0}
+#added .text>*{display:block}
+#added b{font-size:17px;line-height:1.25;font-weight:750}
+#added .name{font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#added small{margin-top:3px;font-size:14px;line-height:1.3;opacity:.8}
+#added button{flex:none;min-height:44px;padding:6px 10px;background:none;color:inherit;font-size:15px;font-weight:700}
+@keyframes drop{from{transform:translateY(-130%)}}@keyframes pop{from{transform:scale(0)}}
 footer{padding-top:40px}
 footer>div{display:flex;flex-wrap:wrap;gap:8px}
 footer button{font-size:15px}
@@ -445,6 +460,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-pile" viewBox="0 0 24 24"><rect x="3" y="17" width="18" height="4.5" rx="1"/><rect x="5" y="12.5" width="15" height="4.5" rx="1"/><path d="M12 2.5v7M8.5 6h7"/></symbol>
   <symbol id="i-piled" viewBox="0 0 24 24"><rect x="3" y="17" width="18" height="4.5" rx="1"/><rect x="5" y="12.5" width="15" height="4.5" rx="1"/><path d="M8 6l3 3 5.5-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.2" d="M5 12h0M12 12h0M19 12h0"/></symbol>
 </svg>
 
@@ -481,6 +497,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <section id="pile" aria-label="Merkstapel" hidden></section>
 <main id="shelf"></main>
 <div id="toast" role="status" hidden></div>
+<div id="added" role="status" hidden></div>
 <nav id="nav" aria-label="Ansicht" hidden>
   <button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button>
   <button data-v="wish" aria-pressed="false">Wünsche</button>
@@ -489,7 +506,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="syncbtn">Geräte verbinden</button><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 8.0, App aktualisieren</button>
+  <button id="ver">Version 8.1, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -1409,6 +1426,27 @@ function toast(text,undo){
   $('toast').replaceChildren(el('span','',text),b);$('toast').hidden=false;
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,6000);
 }
+// Bestätigt oben, dass etwas hinzugefügt wurde, und verschwindet von selbst. Antippen blendet es sofort aus.
+let addedTimer;
+function announce({head,name,extra='',img,lp,undo}){
+  const box=$('added'),a={id:'',name,artist:'',wish:true,lp},pic=el('div','pic',jewel(a,img),el('span','ok',icon('check')));
+  const hide=()=>{clearTimeout(addedTimer);box.classList.add('gone');addedTimer=setTimeout(()=>box.hidden=true,300)},wait=ms=>{clearTimeout(addedTimer);addedTimer=setTimeout(hide,ms)};
+  paint(pic,a);
+  const text=el('div','text',el('b','',head),el('span','name',name),extra?el('small','',extra):null),parts=[pic,text];
+  if(undo){
+    const b=el('button','','Rückgängig');
+    b.onclick=async e=>{
+      e.stopPropagation();b.disabled=true;clearTimeout(addedTimer);const more=(await undo()).trim();redraw();
+      pic.remove();b.remove();text.replaceChildren(el('b','','Wieder entfernt'),el('span','name',name),...(more?[el('small','',more)]:[]));wait(more?8000:3000);
+    };
+    parts.push(b);
+  }
+  // Neu einsetzen, damit die Bewegung auch beim zweiten Mal läuft
+  box.hidden=true;box.classList.remove('gone');box.onclick=hide;box.replaceChildren(...parts);void box.offsetWidth;
+  // Das Plus bleibt frei, sonst träfe ein schneller zweiter Tipp „Rückgängig“
+  const under=$('addbtn').getBoundingClientRect().bottom;box.style.top=under>0?under+10+'px':'';box.hidden=false;
+  wait(extra?8000:5000);
+}
 let drawnWidth=0;
 function render(){
   const look=drawLook();
@@ -2265,7 +2303,7 @@ function openScan(message='',wishes=false){
     if(wishes){
       const lib=library.find(a=>a.id===d.id),a=lib||slim(d),again=d.id in wish,before=wish[d.id];
       addWish(d.id,a,asLp);
-      return {what,again,extra:d.id in own[box]||twin(d)?.id in own[box]?' Die hast du aber schon als '+thing(asLp)+'.':'',undo:async()=>{if(before)wish[d.id]=before;else delete wish[d.id];changed('wish');return ''}};
+      return {what,again,img:a.mid||a.img,extra:d.id in own[box]||twin(d)?.id in own[box]?' Die hast du aber schon als '+thing(asLp)+'.':'',undo:async()=>{if(before)wish[d.id]=before;else delete wish[d.id];changed('wish');return ''}};
     }
     const {id,again,saved,wished}=await addCd(d,box);
     let extra=wished?' Der Wunsch ist damit erfüllt.':'',stored=false;
@@ -2285,17 +2323,15 @@ function openScan(message='',wishes=false){
       else if(stored||batch&&sent.has(id))try{await inLibrary('DELETE',id);sent.delete(id)}catch(e){return ' Bei Spotify ist es noch gespeichert ('+short(e)+').'}
       return '';
     };
-    return {what,again,extra,undo};
+    const a=library.find(x=>x.id===id)||cdinfo[id];
+    return {what,again,img:a?.mid||a?.img,extra,undo};
   };
-  const done=async d=>{
-    clear();
-    const x=await register(d);
-    note.textContent=(wishes?x.again?'Steht schon auf der Wunschliste: ':'Auf der Wunschliste: ':x.again?'Steht schon im Regal: ':'Eingetragen: ')+x.what+'.'+x.extra;
-    if(!x.undo)return;
-    const b=el('button','undo','Rückgängig');
-    b.onclick=()=>guard(async()=>{clear();note.textContent='Wieder entfernt: '+x.what+'.';note.textContent+=await x.undo()});
-    hits.replaceChildren(b);
+  // Ein einzelnes Album: Fenster zu, die Bestätigung steht über dem Regal
+  const finish=(what,{again,extra='',img,undo,asLp=lp}={})=>{
+    dlg.close();
+    announce({head:wishes?again?'Steht schon auf der Wunschliste':'Auf der Wunschliste':(asLp?'Schallplatte':'CD')+(again?' steht schon im Regal':' hinzugefügt'),name:what,extra:extra.trim(),img,lp:asLp,undo:again?null:undo});
   };
+  const done=async d=>{const x=await register(d);finish(x.what,x)};
   // Treffer zur Auswahl, darunter das Eintragen von Hand
   const offer=(found,{artist='',name='',img,tracks,lp:asLp}={},take=done,byHand=()=>{})=>{
     hits.replaceChildren(...found.map(d=>{
@@ -2310,9 +2346,8 @@ function openScan(message='',wishes=false){
       if(wishes)addWish(id,{name,artist,...more,manual:true,tracks:more.tracks||[]},lp);else{own[box][id]={t:Date.now(),artist,name,...more};changed(box)}
       clear();
       const undo=async()=>{delete own[box][id];changed(box);return ''};
-      note.textContent=(wishes?'Auf der Wunschliste: ':'Eingetragen: ')+what+'.';byHand(what,undo);
-      if(byHand.series)return;
-      const b=el('button','undo','Rückgängig');b.onclick=()=>guard(async()=>{clear();await undo();note.textContent='Wieder entfernt: '+what+'.'});hits.replaceChildren(b);
+      if(!byHand.series)return finish(what,{img:more.img,undo,asLp:asLp??lp});
+      note.textContent='Eingetragen: '+what+'.';byHand(what,undo);
     };
     ok.onclick=()=>{
       if(!a.value.trim()||!n.value.trim()){note.textContent='Bitte Künstler und Album ausfüllen.';return}
@@ -2374,7 +2409,7 @@ function openScan(message='',wishes=false){
     want.onclick=()=>guard(async()=>{
       const a=f.album&&(library.find(y=>y.id===f.album.id)||slim(f.album));
       addWish(a?a.id:'cd-'+random(9),a||{name:x.name,artist:x.artist||'Verschiedene',img:x.img,tracks:x.tracks||[],manual:true},lp);
-      want.remove();note.textContent='Auf der Wunschliste: '+x.name+'.';
+      dlg.close();announce({head:'Auf der Wunschliste',name:x.name,img:a?.mid||a?.img||x.img,lp});
     });
     if(!x){
       note.textContent=(f.limit?f.limit.message+' ':f.failed?'Nicht alle Verzeichnisse haben geantwortet. ':'Diesen Barcode kennt kein Verzeichnis. ')+'Schau über die Suche im Regal nach.';
@@ -2406,7 +2441,8 @@ function openScan(message='',wishes=false){
       away.setAttribute('aria-label',(x.state==='ok'?'Rückgängig: ':'Aus der Liste nehmen: ')+(x.what||x.code));
       away.onclick=async()=>{list.splice(list.indexOf(x),1);keep();drawRows();if(x.undo)note.textContent='Wieder entfernt: '+x.what+'.'+await x.undo()};
       const text=el('span','',el('b','',x.what||(x.name?x.artist+': '+x.name:'Barcode '+x.code)),x.state==='ok'?(x.again?'Stand schon im Regal':'Eingetragen'):x.tried?'Gemerkt, wartet auf Spotify':x.state==='wait'?'Wird gesucht …':x.state==='pick'?'Mehrere Treffer, bitte auswählen':'Nicht gefunden, bitte Namen eingeben');
-      const need=x.state==='pick'||x.state==='none',row=el(need?'button':'div',need?'row-in need':'row-in',text);
+      const need=x.state==='pick'||x.state==='none',row=el(need?'button':'div',need?'row-in need':x.state==='ok'?'row-in done':'row-in',text);
+      if(x.state==='ok')row.append(el('span','ok',icon('check')));
       if(need)row.onclick=()=>choose(x);
       return el('div','',row,away);
     }));
