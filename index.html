@@ -1650,8 +1650,8 @@ function fromDnb(xml){
     if(!name)continue;
     // Personen stehen als „Nachname, Vorname“
     const person=n=>n&&n.replace(/^([^,]+), ([^,]+)$/,'$2 $1');
-    const cast=(all('245','c')[0]||'')+' '+(all('245','a')[0]||''),many=/Interpr/.test(cast)&&/ ; |\.\.\./.test(cast);
-    let by=(all('245','c')[0]||'').replace(/\[?Interpr\.?:?\]?:?/g,'').split(/ ; | \. /)[0].replace(/[[\]]/g,'').trim();
+    const cast=['a','n','p','c'].map(k=>all('245',k)[0]||'').join(' '),many=/Interpr/.test(cast)&&/ ; |\.\.\./.test(cast);
+    let by=(all('245','c')[0]||cast.match(/Interpr\.?:\]?(.+)/)?.[1]||'').replace(/\[?Interpr\.?:?\]?:?/g,'').split(/ ; | \. /)[0].replace(/[[\]]/g,'').trim();
     if(/\.\.\.|^(musik|text|komp|dir|arr|prod|gelesen|von)\b/i.test(by)||by.length>60)by='';
     const artist=all('110','a')[0]||person(all('100','a')[0])||(many?'Verschiedene':by)||person(all('700','a')[0])||'';
     return {name:part&&!/^CD\b/.test(part)?name+': '+part:name,artist};
