@@ -20,6 +20,12 @@ CDs ohne Spotify lassen sich in ihren Einstellungen später mit einem Album bei 
 
 „Habe ich die schon?“ prüft einen Barcode gegen das eigene Regal und die Familienregale, ohne etwas einzutragen.
 
+## Schallplatten und Wunschliste
+
+Beim Eintragen wählt man CD oder Schallplatte. Sobald eine Platte im Regal steht, erscheint darüber der Umschalter „Alles, CDs, Platten“. Spotify-Alben zählen zu den CDs. Wer ein Album als beides besitzt, sieht es unter „Alles“ einmal, als Platte mit Aufkleber.
+
+Die Wunschliste ist eine eigene Ansicht. Ihr Link (`?wunsch=…`) ist unabhängig vom Link zum Regal. Wer ihn öffnet, kann Geschenke reservieren. Reservierungen liegen in der D1-Datenbank `cd-regal` und stehen nie in den eigenen Angaben, damit es eine Überraschung bleibt. Trägt man etwas Gewünschtes ein, verschwindet der Wunsch.
+
 ## Zum Stöbern
 
 - **Rückblick** (Knopf oben): meistgehörte Alben, Künstler, Genres und Jahrzehnte. Antippen filtert das Regal
@@ -39,4 +45,4 @@ Geräte mit demselben Spotify-Konto gleichen sich von selbst ab. Mit einem Code 
 - **MusicBrainz**: Name zu Barcodes, die Spotify nicht kennt. Übertragen wird nur der Barcode.
 - **Cloudflare-Worker** `cd-regal`: gleicht die eigenen Angaben zwischen Geräten ab und stellt geteilte Regale bereit.
 
-Wichtig: Den Worker immer vor der App veröffentlichen. Eine alte Worker-Fassung kennt neue Wege wie `/share` oder `/cover` nicht und würde dann den eigenen Datenstand überschreiben.
+Wichtig: Den Worker immer vor der App veröffentlichen. Fassungen vor App-Version 8 überschreiben bei unbekannten Wegen wie `/wish` den eigenen Datenstand. Er braucht die KV-Bindung `REGAL`, das Secret `DISCOGS` und die D1-Bindung `DB` (Tabelle steht oben im Worker-Code).

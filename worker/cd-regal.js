@@ -1,6 +1,8 @@
 // CD-Regal: Online-Abgleich pro Spotify-Konto und geteilte Regale.
 // Anmeldung: Spotify-Zugang oder ein Code, der zu einem Spotify-Konto gehört.
-// Braucht eine KV-Bindung mit dem Variablennamen REGAL.
+// Braucht eine KV-Bindung mit dem Variablennamen REGAL und eine D1-Bindung DB mit der Tabelle
+//   CREATE TABLE gifts (list TEXT, id TEXT, PRIMARY KEY (list, id))
+// Reservierungen liegen in D1, weil KV Änderungen bis zu einer Minute verspätet zeigt. So kann nichts doppelt vergeben werden.
 //   GET  /               eigene Angaben lesen
 //   PUT  /               eigene Angaben speichern
 //   GET  /library?sum=…  Albumliste lesen, damit Geräte ohne Spotify-Anmeldung das Regal zeigen ({"same":true}, wenn unverändert)
@@ -16,6 +18,9 @@
 //   PUT  /share          geteilte Albumliste erneuern (404, wenn Teilen aus ist)
 //   DELETE /share        Teilen abschalten, der Link ist danach ungültig
 //   GET  /shared/<T>     geteiltes Regal ansehen, ohne Anmeldung
+//   PUT, DELETE /wish    dasselbe wie /share für die Wunschliste
+//   GET  /wished/<T>     geteilte Wunschliste ansehen, ohne Anmeldung. Reservierte Geschenke stehen nur hier, nie in den eigenen Angaben
+//   POST /gift/<T>       Geschenk reservieren oder freigeben ({"id":…,"on":true|false}), 409 wenn schon vergeben
 const ORIGIN = 'https://d5nyyprj25-spec.github.io';
 const MAX_OWN = 1_000_000;
 const MAX_COVER = 200_000;
@@ -121,17 +126,19 @@ async function whoIs(auth, env) {
   return { id };
 }
 
-async function share(request, env, id, url) {
+// Regal und Wunschliste werden gleich geteilt, haben aber jeweils einen eigenen Link
+async function share(request, env, id, url, wish) {
   if (isOpen(id)) return fail(409, 'noch nicht mit Spotify verknuepft');
-  const key = 'share:' + id;
+  const key = (wish ? 'wish:' : 'share:') + id, place = wish ? 'w:' : 's:';
   let token = await env.REGAL.get(key);
   if (request.method === 'DELETE') {
-    if (token) await env.REGAL.delete('s:' + token);
+    if (token) await env.REGAL.delete(place + token);
     await env.REGAL.delete(key);
+    if (wish && token) await env.DB?.prepare('DELETE FROM gifts WHERE list = ?').bind(token).run();
     return reply('{"ok":true}');
   }
   if (request.method !== 'PUT') return fail(405, 'nicht erlaubt');
-  const { error, text, data } = await jsonBody(request, MAX_SHELF);
+  const { error, text, data } = await jsonBody(request, wish ? MAX_OWN : MAX_SHELF);
   if (error) return error;
   if (!data || !Array.isArray(data.albums)) return fail(400, 'ungueltig');
   if (!token) {
@@ -139,8 +146,34 @@ async function share(request, env, id, url) {
     token = randomKey();
     await env.REGAL.put(key, token);
   }
-  await env.REGAL.put('s:' + token, text);
+  await env.REGAL.put(place + token, text);
+  // Erfüllte Wünsche vergessen, damit sie später wieder frei wären
+  if (wish) await env.DB?.prepare('DELETE FROM gifts WHERE list = ?1 AND id NOT IN (SELECT value FROM json_each(?2))')
+    .bind(token, JSON.stringify(data.albums.map(a => String(a?.id)))).run();
   return reply(JSON.stringify({ token }));
+}
+
+async function wished(env, token) {
+  const list = await env.REGAL.get('w:' + token);
+  if (!list) return fail(404, 'Link nicht aktiv');
+  const gifts = env.DB ? (await env.DB.prepare('SELECT id FROM gifts WHERE list = ?').bind(token).all()).results.map(g => g.id) : [];
+  return reply(`{"gifts":${JSON.stringify(gifts)},"list":${list}}`);
+}
+
+async function gift(request, env, token) {
+  if (request.method !== 'POST') return fail(405, 'nicht erlaubt');
+  const { error, data } = await jsonBody(request, 1000);
+  if (error) return error;
+  const { id, on } = data || {};
+  if (typeof id !== 'string' || typeof on !== 'boolean') return fail(400, 'ungueltig');
+  if (!on) {
+    await env.DB.prepare('DELETE FROM gifts WHERE list = ? AND id = ?').bind(token, id).run();
+    return reply('{"gift":false}');
+  }
+  const list = JSON.parse(await env.REGAL.get('w:' + token) || 'null');
+  if (!list?.albums.some(a => a?.id === id)) return fail(404, 'kein Wunsch');
+  const { meta } = await env.DB.prepare('INSERT OR IGNORE INTO gifts (list, id) VALUES (?, ?)').bind(token, id).run();
+  return meta.changes ? reply('{"gift":true}') : fail(409, 'schon vergeben');
 }
 
 async function addCover(request, env, id) {
@@ -166,6 +199,10 @@ async function handle(request, env) {
     const shelf = await env.REGAL.get('s:' + token);
     return shelf ? reply(shelf) : fail(404, 'Link nicht aktiv');
   }
+
+  const wishes = url.pathname.match(/^\/(wished|gift)\/([0-9a-f]{32})$/);
+  if (wishes?.[1] === 'gift') return gift(request, env, wishes[2]);
+  if (wishes) return request.method === 'GET' ? wished(env, wishes[2]) : fail(405, 'nicht erlaubt');
 
   const photo = url.pathname.match(/^\/cover\/([0-9a-f]{32})$/)?.[1];
   if (photo) {
@@ -197,7 +234,10 @@ async function handle(request, env) {
   if (url.pathname === '/discogs' && request.method === 'GET') return reply(JSON.stringify({ token: env.DISCOGS || null }));
   if (url.pathname === '/library') return library(request, env, id, url.searchParams.get('sum'));
   if (url.pathname === '/share') return share(request, env, id, url);
+  if (url.pathname === '/wish') return share(request, env, id, url, true);
 
+  // Unbekannte Wege dürfen nie die eigenen Angaben überschreiben
+  if (url.pathname !== '/') return fail(404, 'unbekannt');
   const key = 'u:' + id;
   if (request.method === 'GET') return reply((await env.REGAL.get(key)) || '{}');
   if (request.method === 'PUT') {
