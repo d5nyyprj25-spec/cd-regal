@@ -23,13 +23,13 @@
   color-scheme:light dark;
   --wall:#d9dedf;--card:#f4f6f6;--fill:#c8d0d1;--ink:#1a2022;--soft:#505b5e;--on:#f4f6f6;
   --play:#1ed760;--play-ink:#08240f;
-  --wood:url(assets/eiche.webp);--wood-up:url(assets/eiche-hoch.webp);--wood-base:#c4975f;
+  --sign:#2b1a08;--wood:url(assets/eiche.webp);--wood-up:url(assets/eiche-hoch.webp);--wood-base:#c4975f;
   --shade:#2b160699;--carve:#3b2208;--lit:#ffe9c788;
   --side:16px;--spine:252px;
 }
 @media(prefers-color-scheme:dark){:root{
   --wall:#1b1f21;--card:#262b2e;--fill:#353c3f;--ink:#eef1f1;--soft:#a3adb0;--on:#1b1f21;
-  --wood:url(assets/nussbaum.webp);--wood-up:url(assets/nussbaum-hoch.webp);--wood-base:#543726;
+  --sign:#fbeeda;--wood:url(assets/nussbaum.webp);--wood-up:url(assets/nussbaum-hoch.webp);--wood-base:#543726;
   --shade:#0b050399;--carve:#f0d9c4;--lit:#d9a87a55;
 }}
 
@@ -84,7 +84,14 @@ h1{overflow-wrap:anywhere}
 .board{position:relative;height:24px;margin-inline:calc(var(--side)*-1);padding-inline:var(--side);background:var(--wood) 0 -70px/1024px 256px,var(--wood-base)}
 .bay:nth-child(even) .board{background-position:-420px -150px,0 0}
 .board::before{content:"";position:absolute;inset:0;background:linear-gradient(#0007,#0002 5px,#0000 6px,var(--lit) 6px,#0000 8px,#0000 20px,#0006)}
-.tag{position:absolute;z-index:1;left:6px;top:3px;max-width:calc(100% - 12px);margin:0;padding:0 10px;font-size:14px;line-height:21px;font-weight:700;color:#1a2022;background:#f6f4ec;border-radius:2px;box-shadow:0 1px 3px #0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Je Genre ein eigenes Möbel. Das Schild bleibt beim Scrollen stehen, solange man in diesem Genre ist. */
+.unit.named{padding-top:0}
+.unit.named+.unit.named{margin-top:44px}
+.unit.named::before{top:0}.unit.named::after{display:none}
+.sign{position:sticky;z-index:2;top:var(--top,0px);grid-column:1/-1;margin-inline:calc(var(--side)*-1);height:50px;padding:0 calc(var(--side) + 8px);display:flex;align-items:center;gap:12px;
+  background:var(--wood) 0 0/1024px 256px,var(--wood-base);box-shadow:inset 0 1px 0 var(--lit),inset 0 -2px 0 #0005,0 5px 9px #0007}
+.sign h2{flex:1;min-width:0;margin:0;font-size:21px;line-height:1.2;font-weight:800;color:var(--sign);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sign span{flex:none;font-size:14px;font-weight:650;color:var(--sign)}
 
 /* ---------- CDs von der Seite ---------- */
 .row{position:relative;display:flex;align-items:flex-end;height:calc(var(--spine) + 30px);padding:0 6px}
@@ -136,7 +143,6 @@ h1{overflow-wrap:anywhere}
 /* ---------- CDs von vorn ---------- */
 .fronts{display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:12px;padding:20px 12px 0}
 .unit.front{padding-bottom:18px}.unit.front::before{bottom:18px}
-.front .tag{left:12px}.tag~.fronts{padding-top:34px}
 .front .bay{contain-intrinsic-size:auto 200px}
 .front .bay .board{position:absolute;left:0;right:0;bottom:46px}
 .cover{min-width:0;min-height:0;padding:0;background:none;border-radius:2px;color:#fff;text-align:left;display:block;transition:transform .28s}
@@ -831,16 +837,14 @@ function front(a){
   b.dataset.id=a.id;paint(b,a);wantTint(a);b.onclick=()=>open_(a);
   return b;
 }
-function bay(content,label){
-  return el('div','bay',label?el('h2','tag',label):null,content,el('div','board'));
-}
+const bay=content=>el('div','bay',content,el('div','board'));
 // Verteilt CDs auf Fächer, bis die Breite voll ist
-function rackBays(items,width,label,letters){
+function rackBays(items,width,letters){
   const bays=[];let row=null,free=0,current='';
   for(const a of items){
     const l=letters?letter(a):'',w=isFat(a)?42:24,card=l!==current?5:0;
     // Eine Trennkarte braucht Platz für ihren Reiter
-    if(!row||free<Math.max(w+card,card?30:0)){row=el('div','row');free=width-12;bays.push(bay(row,bays.length?'':label))}
+    if(!row||free<Math.max(w+card,card?30:0)){row=el('div','row');free=width-12;bays.push(bay(row))}
     if(card){
       const s=el('div','sep');s.dataset.l=l;s.setAttribute('aria-hidden','true');row.append(s);free-=5;current=l;
       bays.at(-1).dataset.l=(bays.at(-1).dataset.l||'')+l;
@@ -852,10 +856,10 @@ function rackBays(items,width,label,letters){
   if(end&&free>60&&end.previousSibling?.matches('.cd')&&!end.matches('.fat'))end.classList.add('lean');
   return bays;
 }
-function frontBays(items,per,label,letters){
+function frontBays(items,per,letters){
   const bays=[];let current='';
   for(let i=0;i<items.length;i+=per){
-    const part=items.slice(i,i+per),b=bay(el('div','fronts',...part.map(front)),i?'':label);
+    const part=items.slice(i,i+per),b=bay(el('div','fronts',...part.map(front)));
     if(letters)for(const a of part)if(letter(a)!==current){current=letter(a);b.dataset.l=(b.dataset.l||'')+current}
     bays.push(b);
   }
@@ -953,15 +957,20 @@ function render(){
   const cols=drawnWidth>=760?2:1,width=(drawnWidth-16*(cols+1))/cols,per=Math.max(2,Math.floor(width/112));
   const groups=new Map();
   for(const a of list){const g=byGenre?genre(a):'';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(a)}
-  const unit=el('div','unit '+(covers?'front':'rack'));
-  unit.style.setProperty('--cols',cols);unit.style.setProperty('--per',per);
-  for(const [g,items] of groups)unit.append(...(covers?frontBays(items,per,g,letters):rackBays(items,width,g,letters)));
-  while(unit.children.length%cols)unit.append(bay(el('div',covers?'fronts':'row'),''));
-  if(letters)rail(unit);
-  $('shelf').replaceChildren(unit);
+  const units=[...groups].map(([g,items])=>{
+    const unit=el('div','unit '+(covers?'front':'rack')),bays=covers?frontBays(items,per,letters):rackBays(items,width,letters);
+    unit.style.setProperty('--cols',cols);unit.style.setProperty('--per',per);
+    while(bays.length%cols)bays.push(bay(el('div',covers?'fronts':'row')));
+    if(g){unit.classList.add('named');unit.append(el('div','sign',el('h2','',g),el('span','',items.length+(items.length===1?' CD':' CDs'))))}
+    unit.append(...bays);
+    if(letters)rail(unit);
+    return unit;
+  });
+  $('shelf').replaceChildren(...units);
 }
 // Neu zeichnen, ohne eine geöffnete CD zu stören (dann übernimmt es das Schließen)
 const redraw=()=>{if((library.length||guest||Object.keys(cds).length)&&!$('case').open)render()};
+new ResizeObserver(()=>$('shelf').style.setProperty('--top',$('tools').offsetHeight+'px')).observe($('tools'));
 new ResizeObserver(()=>{if(Math.abs($('shelf').clientWidth-drawnWidth)>1)redraw()}).observe($('shelf'));
 
 /* ===== Geöffnete CD ===== */
