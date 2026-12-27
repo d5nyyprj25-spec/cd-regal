@@ -162,7 +162,7 @@ h1{overflow-wrap:anywhere}
 #picks .board{margin-inline:0}
 .mix{aspect-ratio:142/125;width:100%;min-height:0;padding:0;align-self:start;display:grid;place-content:center;justify-items:center;gap:6px;border-radius:3px;background:#0005;color:#fff;font-size:13px;font-weight:650;box-shadow:inset 0 0 0 1.5px #ffffff59}
 #moods,#family,#scan{--c:var(--card)}
-#stats{--c:var(--fill)}
+#stats{--c:var(--soft)}
 #moods h2,#family h2,#scan h2,#stats h2{padding-right:52px}
 #moods p,#family p,#scan p{margin:6px 0 18px;color:var(--soft)}
 /* Ein Stapel liegender CDs */
@@ -226,49 +226,50 @@ label.btn{position:relative;font-size:16px;color:var(--ink)}label.btn:focus-with
 .hits button{display:flex;align-items:center;gap:12px;padding:8px;text-align:left}
 .hits :is(.undo,.main){justify-content:center}
 .result{padding:16px;border-radius:12px;background:var(--fill)}.result b{display:block;font-size:19px;line-height:1.25}#scan .result p{margin:6px 0 0}
-/* Rückblick: Jeder Streifen in den Diagrammen ist ein Album in der Farbe seines Covers */
-#stats{height:92dvh;background-attachment:local}
-#stats>.meta{color:color-mix(in srgb,var(--ink) 88%,var(--c))}
-#stats h3{margin:0;font-size:20px;font-weight:750;letter-spacing:-.01em}
-#stats .meta{margin:2px 0 0;font-size:14px}
-.first{display:block;width:100%;padding:0;margin:18px 0 0;background:none;text-align:left}
-.first .stage{display:block;width:min(58%,250px);margin:0 0 20px 3%}
-.first b{display:block;font-size:30px;line-height:1.08;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-.first span.by{display:block;margin-top:4px;font-size:17px}
-.next{display:flex;gap:12px;margin:22px -20px 0;padding:0 20px 4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:20px}
-.next::-webkit-scrollbar{display:none}
-.next button{flex:none;width:104px;padding:0;background:none;text-align:left;font-size:14px;line-height:1.3;scroll-snap-align:start;border-radius:6px}
-.next :is(img,i){display:block;width:104px;height:104px;object-fit:cover;border-radius:4px;margin-bottom:7px;background:var(--c)}
-.next :is(b,span){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.next span{color:var(--soft)}
-.nums{display:grid;grid-template-columns:auto auto 1fr;gap:28px;margin:30px 0 8px}
-.nums b{display:block;font-size:40px;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.03em}
-.nums span{font-size:15px;color:var(--soft)}
-.nums div:last-child span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:#ffd23c;box-shadow:inset 0 0 0 1px #0003}
-.owned{height:10px;border-radius:5px;background:var(--fill);margin-top:16px;overflow:hidden}
-.owned i{display:block;height:100%;min-width:10px;border-radius:5px;background:#ffd23c;box-shadow:inset 0 0 0 1px #0003}
-.board2{display:grid;gap:34px;margin:36px 0 12px}
-.board2 button{padding:0;background:none;border-radius:6px}
-.cols{display:flex;align-items:flex-end;gap:8px;margin-top:18px}
-.cols>*{flex:1;min-width:0;max-width:64px;display:grid;justify-items:stretch;text-align:center;font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}
-.cols small{margin-top:7px;font-size:13px;color:var(--soft);white-space:nowrap}
-.cols b{margin-bottom:5px}
-.cds{display:block;border-radius:3px;background-size:100% 100%;box-shadow:0 0 0 .5px color-mix(in srgb,var(--ink) 35%,#0000)}
-.shelfs{display:grid;gap:14px;margin-top:16px}
-.shelfs button{display:grid;grid-template-columns:1fr auto;gap:5px 12px;text-align:left;min-height:48px;align-content:center;line-height:1.2}
-.shelfs .cds{height:22px;grid-column:1/-1}
-.shelfs b{font-weight:600}.shelfs small{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
-.people{display:grid;gap:14px;margin-top:16px}
-.people button{display:flex;align-items:center;gap:14px;text-align:left}
-.people span.pile{flex:none;display:flex;width:118px}
-.people :is(img,i){width:52px;height:52px;object-fit:cover;border-radius:3px;margin-right:-30px;background:var(--c);box-shadow:0 0 0 2px var(--card)}
-.people b{flex:1;min-width:0;font-weight:600;line-height:1.2}.people small{font-size:15px;color:var(--soft)}
+/* Rückblick: ruhige Kacheln. Die eine Farbe der Diagramme kommt vom Cover des meistgehörten Albums. */
+#stats{--bar:var(--ink);--tone:.52;max-height:94dvh;background:var(--wall)}
+@media(prefers-color-scheme:dark){#stats{--tone:.74}}
+@supports(color:oklch(from red l c h)){#stats{--bar:oklch(from var(--c) var(--tone) min(c,.13) h)}}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.bento>*{min-width:0;padding:16px;border-radius:16px;background:var(--card)}
+.bento .wide{grid-column:1/-1}
+.bento h3{margin:0 0 12px;font-size:16px;font-weight:700}
+.bento button{padding:0;background:none;text-align:left;border-radius:6px}
+.bento p{margin:12px 0 0;font-size:13px;color:var(--soft)}
+.bento .best{background:linear-gradient(120deg,color-mix(in srgb,var(--c) 42%,var(--card)),var(--card) 85%)}
+.best .one{display:flex;align-items:center;gap:18px;width:100%}
+.best .jewel{flex:none;width:44%;max-width:170px}
+.best .one>span:last-child{min-width:0}
+.best small{display:block;font-size:14px;color:color-mix(in srgb,var(--ink) 80%,var(--c))}
+.best b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:4px 0;font-size:22px;line-height:1.12;font-weight:800;letter-spacing:-.015em}
+.after{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.after button{min-height:0;aspect-ratio:1}
+.after :is(img,i){display:block;width:100%;height:100%;object-fit:cover;border-radius:5px;background:var(--c)}
+.big b{display:block;font-size:38px;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big span{display:block;margin-top:6px;font-size:15px;line-height:1.3;color:var(--soft)}
+.big.has{display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* Anteil echter CDs als CD in Aufkleberfarbe */
+.ring{flex:none;width:58px;height:58px;border-radius:50%;background:conic-gradient(#f0bd1d var(--p),var(--fill) 0);-webkit-mask:radial-gradient(circle,#0000 13px,#000 13.5px);mask:radial-gradient(circle,#0000 13px,#000 13.5px)}
+.cols{display:flex;align-items:flex-end;gap:10px}
+.cols>*{flex:1;min-width:0;max-width:72px;display:grid;text-align:center!important;font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}
+.cols i{display:block;width:min(100%,24px);margin:5px auto 0;border-radius:4px 4px 0 0;background:var(--bar)}
+.cols small{padding-top:6px;border-top:1px solid var(--fill);margin-inline:-5px;font-size:13px;color:var(--soft);white-space:nowrap}
+.rows{display:grid}
+.rows button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-content:center;font-size:15px;line-height:1.2}
+.rows span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows small{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.rows>button>i{grid-column:1/-1;height:6px;min-width:4px;border-radius:0 3px 3px 0;background:var(--bar)}
+.who span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;font-size:14px}
+.big b{white-space:nowrap;overflow-wrap:normal}
+.rows.who button{grid-template-columns:34px minmax(0,1fr) auto;align-items:center}
+.who :is(img,button>i){display:block;width:34px;height:34px;min-width:0;object-fit:cover;border-radius:4px;grid-column:auto;background:var(--c)}
 @media(prefers-reduced-motion:no-preference){
-  #stats.grow .cols .cds{animation:up .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
-  #stats.grow .shelfs .cds{animation:along .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+  #stats.grow .cols i{animation:up .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+  #stats.grow .rows:not(.who) i{animation:along .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
 }
 @keyframes up{from{transform:scaleY(0)}}@keyframes along{from{transform:scaleX(0)}}
-@media(max-width:374px){h1{font-size:24px}header{gap:6px}}
-@media(min-width:760px){#stats{max-width:900px;padding-inline:36px}.board2{grid-template-columns:1fr 1fr;gap:44px 48px}.next{margin-inline:-36px;padding-inline:36px;scroll-padding:36px}}
+@media(max-width:374px){.ring{display:none}h1{font-size:24px}header{gap:6px}}
+@media(min-width:760px){#stats{max-width:940px;padding-inline:28px}.bento{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bento>:is(.wide,:not(.big)){grid-column:span 2}.bento .best{grid-row:span 2;align-content:center}.best .jewel{max-width:210px}.bento>*{padding:20px}}
 .hits img{width:48px;height:48px;border-radius:4px;flex:none}
 .hits span{min-width:0}.hits b{display:block}
 
@@ -1557,69 +1558,52 @@ function linkCd(from,d){
 }
 
 /* ===== Rückblick ===== */
-// Ein Balken aus CDs: jedes Album ein Streifen in seiner Coverfarbe
-function cdBar(list,upright,step){
-  const n=list.length,dir=upright?'to top':'to right',at=i=>(i/n*100).toFixed(3)+'%',bar=el('span','cds');
-  const stripes=`linear-gradient(${dir},${list.map((a,i)=>`${colors(a)[0]} ${at(i)} ${at(i+1)}`).join()})`;
-  // Fugen nur, solange die Streifen dick genug dafür sind
-  bar.style.backgroundImage=step>=4?`repeating-linear-gradient(${dir},#0006 0 1px,#0000 1px ${at(1)}),${stripes}`:stripes;
-  return bar;
-}
 function openStats(first){
   const mine=ownShelf().filter(a=>!isHidden(a)).sort(byName),real=mine.filter(a=>a.id in cds).length;
   const num=n=>n.toLocaleString('de-DE'),many=n=>num(n)+(n===1?' Album':' Alben');
   const group=f=>{const m=new Map();for(const a of mine){const k=f(a);m.has(k)?m.get(k).push(a):m.set(k,[a])}return m};
   const top=(m,n)=>[...m].sort((a,b)=>b[1].length-a[1].length||collator.compare(a[0],b[0])).slice(0,n);
-  const note=t=>t?[el('p','meta',t)]:[];
   const art=a=>{const src=a.mid||a.img,x=el(src?'img':'i');if(src){x.src=src;x.alt=''}else paint(x,a);return x};
-  const open=a=>()=>{$('stats').close();open_(a)};
+  const open=(b,a,text)=>{b.setAttribute('aria-label',text+': '+a.name+' von '+a.artist);b.title=a.name+', '+a.artist;b.onclick=()=>{$('stats').close();open_(a)};return b};
   // Tippen zeigt die Alben im Regal
   const show=(b,name,list,test)=>{
-    b.setAttribute('aria-label',name+', '+many(list.length)+' im Regal zeigen');
+    b.setAttribute('aria-label',name+', '+many(list.length)+' im Regal zeigen');b.title=name+': '+many(list.length);
     b.onclick=()=>{$('stats').close();resetView();only={name,test};render()};return b;
   };
+  const card=(cls,title,...kids)=>el('section',cls,title?el('h3','',title):null,...kids),cards=[];
 
-  const best=mine.filter(a=>score[a.id]).sort((a,b)=>score[b.id]-score[a.id]).slice(0,10),one=best[0];
-  const hero=[];
-  if(one){
-    const b=el('button','first',el('span','stage',el('span','disc'),jewel(one,one.img)),el('b','',one.name),el('span','by',one.artist));
-    b.setAttribute('aria-label','Am meisten gehört: '+one.name+' von '+one.artist);b.onclick=open(one);
-    hero.push(el('p','meta','Dein meistgehörtes Album der letzten zwölf Monate'),b);
-    if(best.length>1)hero.push(el('div','next',...best.slice(1).map((a,i)=>{const b=el('button','',art(a),el('b','',i+2+'. '+a.name),el('span','',a.artist));b.onclick=open(a);return b})));
-  }
+  const best=mine.filter(a=>score[a.id]).sort((a,b)=>score[b.id]-score[a.id]).slice(0,6),one=best[0];
+  if(one)cards.push(card('best wide','',
+    open(el('button','one',jewel(one,one.mid||one.img),el('span','',el('small','','Am meisten gehört'),el('b','',one.name),el('small','',one.artist))),one,'Meistgehört'),
+    best.length>1?el('div','after',...best.slice(1).map((a,i)=>open(el('button','',art(a)),a,'Platz '+(i+2)))):null));
 
   const artists=group(a=>a.artist);for(const n of artists.keys())if(isVarious(n))artists.delete(n);
-  const nums=el('div','nums',...[[mine.length,mine.length===1?'Album':'Alben'],[artists.size,'Künstler'],[real,real===1?'echte CD':'echte CDs']].map(([n,t])=>el('div','',el('b','',num(n)),el('span','',t))));
-  const share=el('div','owned',el('i'));share.firstChild.style.width=real/mine.length*100+'%';
-  share.setAttribute('role','img');share.setAttribute('aria-label',num(real)+' von '+many(mine.length)+' als echte CD');
+  const ring=el('div','ring');ring.style.setProperty('--p',(mine.length?real/mine.length*100:0)+'%');
+  ring.setAttribute('role','img');ring.setAttribute('aria-label',num(real)+' von '+many(mine.length));
+  cards.push(card('big','',el('b','',num(mine.length)),el('span','',(mine.length===1?'Album':'Alben')+' von '+num(artists.size)+' Künstlern')),
+    card('big has','',el('div','',el('b','',num(real)),el('span','',real===1?'echte CD':'echte CDs')),ring));
 
-  const H=170,eras=group(decade),noYear=eras.get('Ohne Jahr')?.length||0;eras.delete('Ohne Jahr');
+  const eras=group(decade),noYear=eras.get('Ohne Jahr')?.length||0;eras.delete('Ohne Jahr');
   // Leere Jahrzehnte dazwischen bleiben sichtbar, sonst täuscht die Zeitachse
-  const ten=[...eras.keys()].map(k=>parseInt(k)),span=ten.length?Array.from({length:(Math.max(...ten)-Math.min(...ten))/10+1},(_,i)=>Math.min(...ten)+i*10):[];
-  const most=Math.max(1,...[...eras.values()].map(l=>l.length));
-  const cols=span.slice(-8).map(y=>{
-    const name=y+'er',list=eras.get(name)||[],h=list.length/most*H,label=el('small','',span.length>5?name.slice(2):name);
+  const ten=[...eras.keys()].map(k=>parseInt(k)),from=Math.min(...ten),span=ten.length?Array.from({length:(Math.max(...ten)-from)/10+1},(_,i)=>from+i*10).slice(-8):[];
+  const most=Math.max(...span.map(y=>eras.get(y+'er')?.length||0));
+  if(span.length)cards.push(card('wide','Jahrzehnte',el('div','cols',...span.map(y=>{
+    const name=y+'er',list=eras.get(name)||[],label=el('small','',span.length>5?name.slice(2):name);
     if(!list.length)return el('div','',label);
-    const bar=cdBar(list,true,h/list.length);bar.style.height=Math.max(3,h)+'px';
+    const bar=el('i');bar.style.height=Math.max(3,list.length/most*104)+'px';
     return show(el('button','',el('b','',num(list.length)),bar,label),name,list,a=>decade(a)===name);
-  });
+  })),noYear?el('p','','Bei '+many(noYear)+' fehlt das Jahr.'):null));
 
   const kinds=group(genre),noGenre=kinds.get(NOGENRE)?.length||0;kinds.delete(NOGENRE);
-  const wide=Math.max(200,Math.min(innerWidth,900)-40),lead=top(kinds,6),max=lead[0]?.[1].length||1;
-  const rows=lead.map(([name,list])=>{
-    const bar=cdBar(list,false,wide/max);bar.style.width=list.length/max*100+'%';
-    return show(el('button','',el('b','',name),el('small','',num(list.length)),bar),name,list,a=>genre(a)===name);
-  });
+  const lead=top(kinds,5),people=top(new Map([...artists].filter(([,l])=>l.length>1)),5);
+  if(lead.length||noGenre)cards.push(card(people.length?'':'wide','Genres',el('div','rows',...lead.map(([name,list])=>{
+    const bar=el('i');bar.style.width=list.length/lead[0][1].length*100+'%';
+    return show(el('button','',el('span','',name),el('small','',num(list.length)),bar),name,list,a=>genre(a)===name);
+  })),noGenre?el('p','',num(noGenre)+' noch ohne Genre'):null));
+  if(people.length)cards.push(card(lead.length||noGenre?'':'wide','Künstler',el('div','rows who',...people.map(([name,list])=>
+    show(el('button','',art(list[0]),el('span','',name),el('small','',num(list.length))),name,list,a=>a.artist===name)))));
 
-  const people=top(new Map([...artists].filter(([,l])=>l.length>1)),5).map(([name,list])=>
-    show(el('button','',el('span','pile',...list.slice(0,4).map(art)),el('b','',name),el('small','',num(list.length))),name,list,a=>a.artist===name));
-
-  const part=(title,text,box)=>el('section','',el('h3','',title),...note(text),box);
-  const parts=[];
-  if(cols.length)parts.push(part('Jahrzehnte','Jeder Streifen ist ein Album in der Farbe seines Covers.'+(noYear?' Bei '+many(noYear)+' fehlt das Jahr.':''),el('div','cols',...cols)));
-  if(rows.length||noGenre)parts.push(part('Genres',noGenre?many(noGenre)+' noch ohne Genre'+(busy?', wird gerade ermittelt.':'.'):'',el('div','shelfs',...rows)));
-  if(people.length)parts.push(part('Künstler mit den meisten Alben','',el('div','people',...people)));
-  const dlg=sheet('stats','Rückblick',...hero,nums,share,el('div','board2',...parts));
+  const dlg=sheet('stats','Rückblick',el('div','bento',...cards));
   dlg.classList.toggle('grow',!!first);
   if(one)paint(dlg,one);else dlg.style.removeProperty('--c');
 }
