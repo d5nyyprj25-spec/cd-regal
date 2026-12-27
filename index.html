@@ -398,7 +398,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 <footer class="wrap">
   <div id="foot" hidden><button id="syncbtn">Geräte verbinden</button><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
   <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 6.1, App aktualisieren</button>
+  <button id="ver">Version 6.2, App aktualisieren</button>
 </footer>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
@@ -833,14 +833,15 @@ function sandboxReady(){
   document.body.append(sandbox);
   return sandbox.ready;
 }
-async function deezer(path,params={}){
+async function jsonp(url,params={}){
   await sandboxReady();
   return new Promise((ok,fail)=>{
     const id=++callId,timer=setTimeout(()=>{calls.delete(id);fail(Error('keine Antwort'))},10000);
     calls.set(id,{ok,fail,timer});
-    sandbox.contentWindow.postMessage({id,url:'https://api.deezer.com/'+path+'?'+new URLSearchParams({...params,output:'jsonp'})},'*');
+    sandbox.contentWindow.postMessage({id,url:url+'?'+new URLSearchParams(params)},'*');
   });
 }
+const deezer=(path,params={})=>jsonp('https://api.deezer.com/'+path,{...params,output:'jsonp'});
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 const bare=x=>x.replace(/[([].*| - .*/g,'');
 let busy=false;
@@ -1561,19 +1562,42 @@ const loadReader=()=>reader||=new Promise((ok,fail)=>{
   document.head.append(sc);
 });
 const search=async q=>(await api('https://api.spotify.com/v1/search?'+new URLSearchParams({q,type:'album',limit:5}))).albums.items.filter(Boolean);
+// Verzeichnisse, die zu einem Strichcode Künstler und Titel nennen. Jedes liefert null, wenn es ihn nicht kennt.
+const catalogs=[
+  async forms=>{
+    const url='https://musicbrainz.org/ws/2/release/?'+new URLSearchParams({query:forms.map(f=>'barcode:'+f).join(' OR '),fmt:'json',limit:5});
+    let r;
+    // Der Dienst ist oft kurz überlastet
+    for(let i=0;i<3;i++){if(i)await sleep(1500);r=await fetch(url,{signal:AbortSignal.timeout(9000)});if(r.status!==503)break}
+    if(!r.ok)throw Error(r.status);
+    const rel=(await r.json()).releases?.[0];
+    return rel&&{name:rel.title,artist:(rel['artist-credit']||[]).map(c=>c.name+(c.joinphrase||'')).join('')};
+  },
+  async forms=>{
+    for(const f of forms)try{const d=await deezer('album/upc:'+f);if(d.title)return {name:d.title,artist:d.artist?.name||''}}
+    catch(e){if(/keine Antwort|nicht erreichbar/.test(e.message))throw e} // sonst: dort unbekannt
+    return null;
+  },
+  async forms=>{
+    const d=await jsonp('https://itunes.apple.com/lookup',{upc:forms[0],country:'DE',entity:'album'}),x=d.results?.find(y=>y.collectionName);
+    return x&&{name:x.collectionName,artist:x.artistName||''};
+  },
+];
 async function findBarcode(code){
-  const short=code.replace(/^0+/,''),forms=[...new Set([code,short.padStart(12,'0'),short.padStart(13,'0')])];
+  const short=code.replace(/^0+/,''),forms=[...new Set([short.padStart(12,'0'),short.padStart(13,'0'),code])];
   for(const f of forms){const hit=await search('upc:'+f);if(hit.length)return {album:hit[0]}}
-  // Viele Pressungen kennt Spotify nicht unter ihrem Strichcode. MusicBrainz nennt dann Künstler und Titel.
-  let rel;
-  try{
-    const r=await fetch('https://musicbrainz.org/ws/2/release/?'+new URLSearchParams({query:'barcode:'+short+' OR barcode:'+forms.at(-1),fmt:'json',limit:1}));
-    rel=(await r.json()).releases?.[0];
-  }catch{}
-  if(!rel)return {};
-  const artist=(rel['artist-credit']||[]).map(c=>c.name+(c.joinphrase||'')).join(''),name=rel.title,hits=await search(name+' '+artist);
-  const album=hits.find(h=>norm(bare(h.name))===norm(bare(name))&&norm(h.artists[0]?.name||'')===norm(artist));
-  return {album,hits,artist,name};
+  // Viele Pressungen kennt Spotify nicht unter ihrem Strichcode
+  const told=await Promise.allSettled(catalogs.map(ask=>ask(forms))),all=told.map(t=>t.value).filter(Boolean),failed=told.some(t=>t.status==='rejected');
+  if(!all.length)return {failed};
+  const hits=[];
+  for(const {name,artist} of all.filter((x,i)=>all.findIndex(y=>norm(bare(y.name))===norm(bare(x.name)))===i)){
+    const who=/^various|^verschiedene|^diverse/i.test(artist)?'':artist,title=bare(name).trim()||name;
+    const found=await search((title+' '+who).trim()),n=norm(who);
+    const album=found.find(h=>norm(bare(h.name))===norm(title)&&n&&h.artists.some(a=>norm(a.name)===n||n.includes(norm(a.name))&&norm(a.name).length>3));
+    if(album)return {album};
+    for(const h of found)if(!hits.some(x=>x.id===h.id))hits.push(h);
+  }
+  return {hits,...all[0]};
 }
 // Gleiches Album in anderer Ausgabe schon da? Dann dieses als echte CD markieren.
 const twin=d=>library.find(a=>a.id===d.id)||library.find(a=>onShelf(a)&&norm(a.artist)&&norm(a.artist)===norm(d.artists[0]?.name||'')&&norm(bare(a.name))&&norm(bare(a.name))===norm(bare(d.name)));
@@ -1742,12 +1766,12 @@ function openScan(message=''){
     };
     manual.replaceChildren(el('h3','','Nicht dabei?'),a,n,ok);manual.hidden=false;
   };
-  const verdict=f=>f.hits?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':'Diesen Barcode kennt niemand. Such die CD über den Namen.';
+  const verdict=f=>f.hits?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':f.failed?'Nicht gefunden, aber nicht alle Verzeichnisse haben geantwortet. Versuch es gleich noch mal oder such die CD über den Namen.':'Diesen Barcode kennt kein Verzeichnis. Such die CD über den Namen.';
   const lookup=code=>guard(async()=>{
     note.textContent='Barcode '+code+' wird gesucht …';clear();
     const f=await findBarcode(code);
     if(f.album)return done(f.album);
-    note.textContent=verdict(f);
+    note.textContent=verdict(f)+(f.name?'':' (Barcode '+code+')');
     offer(f.hits||[],f.artist,f.name);
   });
 
@@ -1770,6 +1794,12 @@ function openScan(message=''){
   const settle=(x,what,again,undo)=>{Object.assign(x,{state:'ok',what,again,undo});keep();drawRows()};
   const choose=x=>guard(async()=>{
     clear();note.textContent='Einen Moment …';
+    // Ohne Namen noch einmal nachsehen, vielleicht hat vorhin nur ein Verzeichnis nicht geantwortet
+    if(!x.name){
+      const f=await findBarcode(x.code);
+      if(f.album){const y=await register(f.album,true);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo);return}
+      Object.assign(x,{state:f.hits?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name});keep();drawRows();
+    }
     const found=x.hits||(x.name?await search(x.name+' '+x.artist):[]);
     note.textContent=found.length?'Welche ist es?':'Trag Künstler und Album ein oder such die CD unten.';
     offer(found,x.artist,x.name,async d=>{clear();const y=await register(d,true);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo)},what=>settle(x,what));
