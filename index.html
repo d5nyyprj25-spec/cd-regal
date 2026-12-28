@@ -343,7 +343,7 @@ label.btn{position:relative;font-size:16px;color:var(--ink)}label.btn:focus-with
 .bento .rows span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bento .rows small{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 .bento .rows>button>i{grid-column:1/-1;height:6px;min-width:4px;border-radius:0 3px 3px 0;background:var(--bar)}
-.bento .who span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;font-size:14px}
+.bento .who span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;font-size:14px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 .big b{white-space:nowrap;overflow-wrap:normal}
 .bento .rows.who button{grid-template-columns:34px minmax(0,1fr) auto;align-items:center}
 .bento .who :is(img,button>i){display:block;width:34px;height:34px;min-width:0;object-fit:cover;border-radius:4px;grid-column:auto;background:var(--c)}
@@ -571,7 +571,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 </header>
 <section id="setup" class="wrap">
   <p>Deine Spotify-Alben als CDs im Regal. Einmal verbinden, dann kannst du stöbern.</p>
-  <div><button id="login" class="main">Mit Spotify verbinden</button><button id="hascode">Ich habe einen Code</button><button id="demo">Demo ansehen</button></div>
+  <div><button id="login" class="main">Mit Spotify verbinden</button><button id="hascode">Ich habe einen Code</button><button id="demo">Demo ansehen</button><a class="btn" href="anleitung/">Anleitung</a></div>
 </section>
 <div id="tools" hidden><div class="wrap">
   <div class="top">
@@ -2229,8 +2229,10 @@ function openSettings(message=''){
     parts.push(el('h3','','Regal'),el('div','list',likes,line('Ausgeblendete Alben',gone?String(gone):'Keine',away(()=>{resetView();showHidden=true;render()})),store.get('tok')?save:null),ask,
       el('h3','','Teilen und Geräte'),el('div','list',line('Familie',known?known+(known===1?' Regal':' Regale'):'',away(()=>openFamily())),line('Geräte verbinden',code?'Verbunden':'',away(()=>openSync()))),
       el('h3','','Daten'),el('div','list',line('Daten sichern','',saveFile,false),line('Sicherung laden','',()=>$('file').click(),false),
-        line('App aktualisieren','Version 10.0',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
+        line('App aktualisieren','Version 10.1',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
   }
+  const guide=part=>()=>location.href='anleitung/'+part;
+  parts.push(el('h3','','Hilfe'),el('div','list',line('Anleitung','',guide('')),line('Auf dem iPhone installieren','',guide('#iphone')),line('Auf Android installieren','',guide('#android'))));
   sheet('settings','Einstellungen',note,...parts,$('ghmsg'));dlg.scrollTop=y;
 }
 $('setbtn').onclick=()=>openSettings();

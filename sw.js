@@ -2,15 +2,15 @@
 // sofort ankommen. Der Speicher springt nur ein, wenn das Netz fehlt oder zu langsam ist.
 // Achtung: Andere Apps auf derselben Adresse teilen sich den Speicher. Daher eigene Namen und nichts Fremdes löschen.
 const APP = 'cd-app', COVERS = 'cd-covers', MAX_COVERS = 3000;
-const FILES = ['./', 'manifest.json', 'platte.png', 'assets/archivo.woff2', 'assets/jost.woff2', 'assets/bodoni.woff2', 'assets/courier.woff2',
+const FILES = ['./', 'anleitung/', 'manifest.json', 'platte.png', 'assets/archivo.woff2', 'assets/jost.woff2', 'assets/bodoni.woff2', 'assets/courier.woff2',
   'assets/eiche.webp', 'assets/eiche-hoch.webp', 'assets/nussbaum.webp', 'assets/nussbaum-hoch.webp', 'assets/putz.webp', 'assets/qr.mjs', 'assets/barcode.js', 'assets/barcode.wasm'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 async function own(request, url) {
-  // Nach der Anmeldung oder bei geteilten Links hängt etwas an der Adresse. Es ist immer dieselbe Seite.
-  const cache = await caches.open(APP), key = request.mode === 'navigate' ? './' : url.origin + url.pathname;
+  // Nach der Anmeldung oder bei geteilten Links hängt etwas an der Adresse. Es ist immer dieselbe Seite, außer bei der Anleitung.
+  const cache = await caches.open(APP), page = /\/anleitung\//.test(url.pathname) ? 'anleitung/' : './', key = request.mode === 'navigate' ? page : url.origin + url.pathname;
   const net = fetch(request.mode === 'navigate' ? new Request(request.url, { cache: 'no-cache' }) : request).then(r => {
     if (r.ok) cache.put(key, r.clone());
     return r;
