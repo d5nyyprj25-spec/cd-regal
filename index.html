@@ -124,17 +124,14 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 .cd.real::before,.cover.real .jewel>.dot{content:"";position:absolute;z-index:1;border-radius:50%;background:radial-gradient(circle,#0000 52%,#1a2022 54% 62%,#0000 64%),#ffd23c;box-shadow:0 1px 2px #0008}
 .cd.real::before{top:10px;left:50%;width:14px;height:14px;margin-left:-7px}
 .cover.real .jewel>.dot{top:6px;right:6px;width:20px;height:20px}
-/* Stück vom Cover am Fuß, wie bei umlaufend bedruckten Einlegern */
-.cd i{flex:none;order:3;width:100%;height:34px;margin:auto 0 -6px;background:var(--img) center/cover}
-.cd.split i{margin-top:0}
-/* Kunststoffhülle: Scharniere oben und unten, Kante links, Glanz */
+/* Bedruckter Einleger hinter klarem Kunststoff: rundum schaut die Schale hervor, mal schwarz, mal durchsichtig */
+.cd:not(.pak){--tray:#16191a;background:linear-gradient(90deg,#0000004d,#0000 22% 80%,#00000040) 50%/calc(100% - 4px) calc(100% - 14px) no-repeat,linear-gradient(var(--c),var(--c)) 50%/calc(100% - 4px) calc(100% - 14px) no-repeat,var(--tray)}
+.cd.clear:not(.pak){--tray:#a9b2b5}
 .cd::after{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none;
-  background:linear-gradient(#ffffffb0 0 1px,#ffffff30 1px 5px,#ffffff80 5px 6px,#000a 6px 7px) top/100% 7px no-repeat,
-    linear-gradient(#000a 0 1px,#ffffff70 1px 2px,#ffffff28 2px 6px,#ffffff90 6px) bottom/100% 7px no-repeat,
-    linear-gradient(90deg,#ffffffa8 0 1px,#ffffff38 1px 2.5px,#00000038 2.5px 3.5px,#0000 3.5px 56%,#ffffff38 64%,#ffffff12 74%,#0000 82%,#0004 95%,#ffffff50 95%);
-  box-shadow:inset 0 0 0 .5px #000a}
-/* Unter den durchsichtigen Enden sieht man die dunkle Schale */
-.cd:not(.pak){background:linear-gradient(#24282a 0 6px,#0000 6px calc(100% - 6px),#24282a calc(100% - 6px)),var(--c)}
+  background:linear-gradient(#ffffffd9 0 1px,#ffffff59 1px 3px,#ffffff1f 3px 6px,#ffffffa6 6px 7px,#0009 7px 8px) top/100% 8px no-repeat,
+    linear-gradient(#0009 0 1px,#ffffff8c 1px 2px,#ffffff1f 2px 5px,#ffffff4d 5px 7px,#0008 7px) bottom/100% 8px no-repeat,
+    linear-gradient(90deg,#ffffffbf 0 1px,#ffffff2e 1px 2px,#0000 2px 17%,#ffffff6b 21% 25%,#ffffff1a 31%,#0000 44% 74%,#ffffff33 80%,#0000 87%,#0000 calc(100% - 2px),#ffffff66 calc(100% - 2px) calc(100% - 1px),#0009 calc(100% - 1px));
+  box-shadow:inset 0 0 0 .5px #000b}
 /* Digipak: Pappe statt Kunststoff */
 .cd.pak::after{background:linear-gradient(90deg,#fff3,#0000 25% 70%,#0005);box-shadow:inset 0 0 0 .5px #0006}
 .f0{font-family:Archivo;font-weight:500}.f0 b{font-weight:800}
@@ -167,21 +164,23 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 /* ---------- CDs von vorn ---------- */
 .fronts{display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:12px;padding:20px 12px 0}
 .unit.front{padding-bottom:18px}.unit.front::before{bottom:18px}
-.front .bay{contain-intrinsic-size:auto 200px}
+.front .bay{contain-intrinsic-size:auto 200px;display:flex;flex-direction:column;justify-content:flex-end}
 .front .bay .board{position:absolute;left:0;right:0;bottom:46px}
 .cover{min-width:0;min-height:0;padding:0;background:none;border-radius:2px;color:#fff;text-align:left;display:block;transition:transform .28s}
 .cover b,.cover span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:17px}
 .cover b{margin-top:29px;font-weight:650}.cover span{color:#ffffffd0;padding-bottom:12px}
 @media(hover:hover){.cover:hover .jewel{transform:translateY(-4px)}}
 .jewel{position:relative;display:block;aspect-ratio:142/125;border-radius:3px;background:#17191a;box-shadow:0 0 0 .5px #fff5,0 5px 9px #000a;transition:transform .28s}
-.jewel .art{position:absolute;inset:0 0 0 12%;width:88%;height:100%;object-fit:cover;display:block;background:var(--c)}
-.jewel::before{content:"";position:absolute;inset:0 88% 0 0;border-radius:3px 0 0 3px;background:repeating-linear-gradient(90deg,#fff2 0 1px,#0000 1px 3px),linear-gradient(90deg,#4b4f51,#1c1f20)}
-.jewel::after{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(112deg,#ffffff3d 0 18%,#ffffff12 34%,#fff0 34.4%);box-shadow:inset 0 0 0 1px #ffffff40,inset 0 -1px 0 #0006}
+.jewel .art{position:absolute;inset:1.6% 0 0 12.6%;width:85.6%;height:96.8%;object-fit:cover;display:block;background:var(--c)}
+.jewel::before{content:"";position:absolute;inset:0 88% 0 0;border-radius:3px 0 0 3px;background:linear-gradient(90deg,#ffffff8c,#fff0 9%,#fff0 80%,#000b 90%,#ffffff40),repeating-linear-gradient(#fff0 0 2.4%,#ffffff1c 2.4% 3%,#0006 3% 3.8%) 50%/52% 82% no-repeat,linear-gradient(90deg,#3d4244,#212526 45%,#15181a)}
+.jewel::after{content:"";position:absolute;inset:0;border-radius:3px;
+  background:var(--tab) 32% 0/8% 3.6%,var(--tab) 79% 0/8% 3.6%,var(--tab) 32% 100%/8% 3.6%,var(--tab) 79% 100%/8% 3.6%,linear-gradient(112deg,#ffffff38 0 16%,#ffffff14 33%,#fff0 33.4% 71%,#ffffff17 71.4% 78%,#fff0 78.4%);background-repeat:no-repeat;
+  --tab:linear-gradient(#ffffff59,#ffffff26);box-shadow:inset 0 0 0 1px #ffffff59,inset 0 1px 1px #ffffff80,inset 0 -2px 1px #0007,inset -2px 0 1px #0004}
 
 /* Plattenhülle: quadratisch, ohne Scharnier, mit weichem Knick am Rücken */
 .fronts{align-items:end}
 .jewel.sleeve{aspect-ratio:1;border-radius:1px;background:var(--c);box-shadow:0 0 0 .5px #0006,0 6px 11px #000b}
-.sleeve .art{inset:0;width:100%}
+.jewel.sleeve .art{inset:0;width:100%;height:100%}
 .jewel.sleeve::before{inset:0 96.5% 0 0;border-radius:0;background:linear-gradient(90deg,#ffffff4d,#0000 45%,#0005)}
 .jewel.sleeve::after{border-radius:1px;background:linear-gradient(118deg,#ffffff24,#fff0 38%);box-shadow:inset 0 0 0 1px #ffffff21,inset 0 0 7px #0004}
 .stage .sleeve{box-shadow:0 0 0 .5px #0006,0 16px 30px #0009}
@@ -415,10 +414,10 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 [data-look=farbe] .board{display:none}
 [data-look=farbe] .rack .bay{padding-bottom:14px}
 [data-look=farbe] .row{padding:0}
-[data-look=farbe] .cd{flex:1 1 23px;min-width:0;max-width:27px;margin:0;border-radius:0;box-shadow:none;background:var(--c)}
+[data-look=farbe] .cd{flex:1 1 23px;min-width:0;max-width:27px;margin:0;border-radius:0;box-shadow:none;background:var(--c)!important}
 [data-look=farbe] .cd.fat{flex-basis:41px;max-width:45px}
 [data-look=farbe] .cd.lean{transform:none}
-[data-look=farbe] .cd::after,[data-look=farbe] .cd i{display:none}
+[data-look=farbe] .cd::after{display:none}
 [data-look=farbe] .sep{margin-right:0;width:5px}
 [data-look=farbe] .sep:first-child{width:0}
 [data-look=farbe] .fronts{gap:3px;padding:0 0 3px}
@@ -426,7 +425,7 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 [data-look=farbe] #shelf .cover,[data-look=farbe] #picks .cover{position:relative;border-radius:0}
 [data-look=farbe] #shelf .wishes .cover :is(b,.jewel~span){position:static;width:auto;height:auto;clip-path:none}
 [data-look=farbe] .fronts .jewel{aspect-ratio:1;border-radius:0;box-shadow:none;background:var(--c)}
-[data-look=farbe] .fronts .jewel .art{inset:0;width:100%}
+[data-look=farbe] .fronts .jewel .art{inset:0;width:100%;height:100%}
 [data-look=farbe] .fronts .jewel::before,[data-look=farbe] .fronts .jewel::after{display:none}
 [data-look=farbe] .mix{aspect-ratio:1;border-radius:0}
 /* Auswahl */
@@ -451,15 +450,31 @@ dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
 .grip{width:40px;height:5px;border-radius:9px;background:var(--ink);opacity:.28;margin:10px auto 18px}
 .close{position:absolute;z-index:2;top:12px;right:12px;width:44px;min-height:44px;border-radius:50%;background:var(--fill)}
 #case>.close{background:#0006;color:#fff}#case>.grip{background:#fff;opacity:.6;box-shadow:0 0 0 1px #0003}
-.stage{position:relative;width:min(66%,280px);margin:0 0 24px 5%}
-.stage .jewel{box-shadow:0 0 0 .5px #fff5,0 16px 30px #0008}
-.disc{position:absolute;top:3%;right:2%;height:94%;aspect-ratio:1;border-radius:50%;box-shadow:0 6px 16px #0007;
-  background:radial-gradient(circle,#0000 0 6%,#e9eef0cc 6.5% 14%,#8b9497 14.5% 15.5%,#0000 16%),radial-gradient(circle closest-side,#0000 95.5%,#dfe6e8 96%),linear-gradient(115deg,#fff0 38%,#ffffff40 47%,#fff0 56%),var(--c);
-  -webkit-mask:radial-gradient(circle,#0000 6%,#000 6.5%);mask:radial-gradient(circle,#0000 6%,#000 6.5%);animation:slide .9s .25s cubic-bezier(.2,.8,.2,1) forwards}
-.disc.vinyl{top:2%;height:96%;box-shadow:0 6px 18px #000a;
+/* Räumlich: Die Hülle kommt mit dem Rücken voran aus dem Regal, dreht sich nach vorn, dann rutscht die Scheibe heraus */
+.stage{position:relative;width:min(64%,290px);margin:4px 0 30px 3%;perspective:1100px;perspective-origin:60% 40%;container-type:inline-size}
+.stage::after{content:"";position:absolute;z-index:-1;left:2%;right:-46%;bottom:-13px;height:20px;border-radius:50%;background:#000;opacity:.42;filter:blur(11px)}
+.turn{position:relative;transform-style:preserve-3d;transform:rotateY(24deg);animation:turn .95s cubic-bezier(.25,.8,.3,1) backwards}
+@keyframes turn{from{transform:translateX(26%) rotateY(86deg)}}
+.stage .jewel{box-shadow:0 0 0 .5px #fff5}
+.side{--t:7.4cqw;position:absolute;top:0;left:0;width:var(--t);height:100%;display:flex;align-items:center;gap:3cqw;padding:5cqw 0;overflow:hidden;transform-origin:0 50%;transform:rotateY(-90deg) translateX(-100%);
+  writing-mode:vertical-rl;white-space:nowrap;line-height:var(--t);font-size:4cqw!important;color:var(--i);background:linear-gradient(var(--c),var(--c)) 50%/76% calc(100% - 4.4cqw) no-repeat,#16191a}
+.side b{flex:none;max-height:60%}.side :is(b,span){font-size:inherit;overflow:hidden;text-overflow:ellipsis;min-height:0}
+.side::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff8c,#fff0 12% 30%,#ffffff4d 40%,#fff0 56%,#0003 90%,#ffffff80);box-shadow:inset 0 0 0 1px #ffffff40}
+.side.paper{--t:2.4cqw;padding:3cqw 0;font-size:1.9cqw!important;background:var(--c)}.side.paper::after{background:linear-gradient(90deg,#0003,#fff3,#0004);box-shadow:none}
+.disc{position:absolute;top:2.5%;right:1%;height:95%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--c);transform:translateX(63%) translateZ(-4px) rotate(8deg);
+  -webkit-mask:radial-gradient(circle closest-side,#0000 12.4%,#000 13%);mask:radial-gradient(circle closest-side,#0000 12.4%,#000 13%);animation:slide 1s .75s cubic-bezier(.2,.8,.2,1) backwards}
+.disc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Von innen nach außen: klarer Kern, Stapelring, Spiegelband, Aufdruck, silberner Rand. Darüber der Regenbogenschimmer */
+.disc:not(.vinyl)::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:
+    conic-gradient(from 28deg,#fff0 0 3%,#ff4d6d47 6%,#ffd84d52 9%,#58f59a4d 12%,#4dbdff59 15%,#a566ff4d 18%,#fff0 22% 25%,#ffffff8c 28%,#fff0 32% 53%,#ff4d6d47 56%,#ffd84d52 59%,#58f59a4d 62%,#4dbdff59 65%,#a566ff4d 68%,#fff0 72% 76%,#ffffff8c 79%,#fff0 83%),
+    radial-gradient(circle closest-side,#d5dcdf 0 17.5%,#6e777a 18% 18.8%,#eef2f3 19.4% 20.4%,#8d979b 21%,#0000 21.4%),
+    radial-gradient(circle closest-side,#0000 21%,#ffffffd9 21.4% 23%,#0003 23.6%,#0000 24.4% 96.6%,#0004 97%,#eef3f5 97.8%),
+    radial-gradient(circle closest-side,#c3ccd0 32%,#7c868a 32.6%,#0000 33.2%)}
+.disc.vinyl{top:2%;height:96%;
   background:radial-gradient(circle closest-side,#0000 2.4%,var(--c) 2.8% 33%,#0a0b0c 33.6% 37%,#0000 37.4%),conic-gradient(from 20deg,#fff0 0 8%,#ffffff2e 12%,#fff0 17% 50%,#fff0 58%,#ffffff2e 62%,#fff0 67%),repeating-radial-gradient(circle closest-side,#17191b 0 1.1%,#0b0c0d 1.5% 2.1%);
   -webkit-mask:radial-gradient(circle closest-side,#0000 2.4%,#000 2.8%);mask:radial-gradient(circle closest-side,#0000 2.4%,#000 2.8%)}
-@keyframes slide{from{transform:rotate(-200deg)}to{transform:translateX(46%) rotate(0)}}
+@keyframes slide{from{transform:translateX(0) translateZ(-4px) rotate(-190deg)}}
 .head{display:flex;align-items:flex-start;gap:12px}
 .head{gap:8px}.head div{flex:1;min-width:0}
 .pilebtn[aria-pressed=true]{background:var(--ink);color:var(--card)}
@@ -1294,8 +1309,7 @@ function spine(a){
   if(isFat(a))b.classList.add('fat');
   const lp=isLp(a);if(lp)b.classList.add('lp','pak');
   if(isReal(a))b.classList.add('real');
-  const pic=a.thumb||a.img;
-  if(pic&&!lp&&v%5<3&&n<34){b.style.setProperty('--img',`url("${pic}")`);b.append(el('i'))}
+  if(v%4===0)b.classList.add('clear');
   b.dataset.id=a.id;b.title=a.artist+': '+a.name+note(a);b.setAttribute('aria-label',b.title);
   paint(b,a);wantTint(a);
   b.onclick=()=>pull(b,a);
@@ -1310,6 +1324,13 @@ function jewel(a,src){
   const j=el('span',isLp(a)?'jewel sleeve':'jewel');let art;
   if(src){art=el('img','art');art.src=src;art.alt='';art.loading='lazy';art.decoding='async'}else art=el('span','art');
   j.append(art);return j;
+}
+// Geöffnetes Album: Scheibe, Hülle und Rücken als räumlicher Körper
+function body(a,src){
+  const lp=isLp(a),disc=el('div',lp?'disc vinyl':'disc'),side=el('span','side'+(lp?' paper':'')+' f'+hash(a.artist)%6,el('b','',a.artist),el('span','',a.name));
+  if(src&&!lp){const print=el('img');print.src=src;print.alt='';disc.append(print)}
+  side.setAttribute('aria-hidden','true');
+  return el('div','turn',disc,jewel(a,src),side);
 }
 function front(a){
   const b=el('button','cover',jewel(a,a.mid||a.img),el('b','',a.name),el('span','',a.artist));
@@ -1675,7 +1696,7 @@ function open_(a){
   paint(dlg,a);
 
   const close=el('button','square close',icon('close'));close.setAttribute('aria-label','Schließen');close.onclick=()=>dlg.close();
-  const round=isLp(a)?'disc vinyl':'disc',stage=el('div','stage',el('div',round),jewel(a,a.img));
+  const stage=el('div','stage',body(a,a.img));
   const title=el('h2','',a.name);title.id='case-title';
   const more=el('button','square',icon('more'));more.setAttribute('aria-label','Einstellungen zu diesem Album');more.setAttribute('aria-expanded','false');
 
@@ -1755,7 +1776,7 @@ function open_(a){
       const url=await savePhoto(f);
       const box=boxOf(!(a.id in cds));if(!own[box][a.id])return;
       own[box][a.id]={...own[box][a.id],img:url};delete tints[a.id];asked.delete(a.id);changed(box);
-      a.img=a.mid=a.thumb=url;stage.replaceChildren(el('div',round),jewel(a,url));label();
+      a.img=a.mid=a.thumb=url;stage.replaceChildren(body(a,url));label();
       info.textContent='Gespeichert. Sitzt es nicht gut? Halte die Hülle so, dass sie das Bild in der Mitte ausfüllt.';
     })};
     find.onclick=()=>run(find,async()=>{
@@ -2007,7 +2028,7 @@ function openSettings(message=''){
     parts.push(el('h3','','Regal'),el('div','list',likes,line('Ausgeblendete Alben',gone?String(gone):'Keine',away(()=>{resetView();showHidden=true;render()})),store.get('tok')?save:null),ask,
       el('h3','','Teilen und Geräte'),el('div','list',line('Familie',known?known+(known===1?' Regal':' Regale'):'',away(()=>openFamily())),line('Geräte verbinden',code?'Verbunden':'',away(()=>openSync()))),
       el('h3','','Daten'),el('div','list',line('Daten sichern','',saveFile,false),line('Sicherung laden','',()=>$('file').click(),false),
-        line('App aktualisieren','Version 9.0',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
+        line('App aktualisieren','Version 9.1',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
   }
   sheet('settings','Einstellungen',note,...parts,$('ghmsg'));dlg.scrollTop=y;
 }
