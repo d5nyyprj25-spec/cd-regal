@@ -63,7 +63,7 @@ svg.ic{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke
 .square{flex:none;width:48px;padding:0;display:grid;place-items:center;position:relative}
 
 /* ---------- Kopf ---------- */
-header{display:flex;align-items:center;gap:8px;padding-top:calc(env(safe-area-inset-top) + 18px);padding-bottom:6px}
+header{display:flex;align-items:center;gap:8px;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:0}
 h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.02em}
 header div{flex:1;min-width:0}
 h1{overflow-wrap:anywhere}
@@ -71,7 +71,7 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 @media(max-width:374px){header:has(#home:not([hidden])) h1{font-size:19px}#home{padding-inline:12px}}
 #count{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 #tools{position:sticky;top:0;z-index:3;background:var(--wall)}
-#tools .wrap{padding-block:calc(env(safe-area-inset-top)*.6 + 8px) 10px}
+#tools .wrap{padding-block:calc(env(safe-area-inset-top)*.6 + 8px) 8px}
 .top{display:flex;gap:8px}
 #q{flex:1;min-width:0}
 #filter.active::after{content:"";position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#d8432f;box-shadow:0 0 0 2px var(--fill)}
@@ -80,7 +80,8 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 #filters #sort,#box[hidden]+#lang{grid-column:1/-1}
 @media(max-width:374px){#filters select{padding-left:12px;padding-right:30px;background-position:right 9px center}}
 @media(min-width:760px){#filters{grid-template-columns:repeat(3,1fr)}#filters #sort,#box[hidden]+#lang{grid-column:auto}#filters:has(#box[hidden]){grid-template-columns:1fr 1fr}}
-#status:not(:empty){margin:6px 0 14px;color:var(--soft);font-size:15px}
+#status{margin:0}
+#status:not(:empty){margin:4px 0 12px;color:var(--soft);font-size:15px}
 #pull{height:0;overflow:hidden;text-align:center;font-size:22px}
 #setup{max-width:480px;padding-block:8px 24px}
 #setup p{margin:0 0 16px;font-size:18px;max-width:34ch}
@@ -90,17 +91,19 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 /* ---------- Möbel ---------- */
 #shelf{max-width:1080px;margin:0 auto}
 .unit{position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--side);padding:20px var(--side) 0;
-  background:var(--wood) 0 0/1024px 256px,var(--wood-base);box-shadow:0 26px 34px -18px #0009}
+  background:var(--wood) 0 0/1024px 256px,var(--wood-base);box-shadow:0 2px 3px #0005,0 30px 38px -16px #000a}
 /* Seitenwände und Trennwände laufen senkrecht zur Maserung der Böden */
 .unit::before{content:"";position:absolute;inset:20px 0 0;background:var(--wood-up) 0 0/128px 512px,var(--wood-base)}
 .unit::after{content:"";position:absolute;left:0;right:0;top:0;height:20px;box-shadow:inset 0 1px 0 var(--lit),inset 0 -1px 0 #0005,0 2px 3px #0004;pointer-events:none}
-.bay{position:relative;min-width:0;background:linear-gradient(var(--shade),var(--shade)),linear-gradient(#0009,#0000 60px),var(--wood-up) 40px 0/128px 512px,var(--wood-base);
+.bay{position:relative;min-width:0;background:linear-gradient(#000000b8,#00000059 26px,#0000 92px),radial-gradient(120% 78% at 50% 62%,#0000 30%,#0000006b),linear-gradient(var(--shade),var(--shade)),var(--wood-up) 40px 0/128px 512px,var(--wood-base);
   content-visibility:auto;contain-intrinsic-size:auto 306px}
 /* Schatten der Seitenwände */
-.bay::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #0006,inset 14px 0 14px -10px #000b,inset -14px 0 14px -10px #000b}
-.board{position:relative;height:24px;margin-inline:calc(var(--side)*-1);padding-inline:var(--side);background:var(--wood) 0 -70px/1024px 256px,var(--wood-base)}
+.bay::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #0007,inset 24px 0 22px -16px #000c,inset -24px 0 22px -16px #000c}
+/* Das Brett darüber wirft seinen Schatten auch auf die CDs */
+.bay::after{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:84px;pointer-events:none;background:linear-gradient(#0007,#0002 40px,#0000)}
+.board{position:relative;height:32px;margin-inline:calc(var(--side)*-1);padding-inline:var(--side);background:var(--wood) 0 -70px/1024px 256px,var(--wood-base)}
 .bay:nth-child(even) .board{background-position:-420px -150px,0 0}
-.board::before{content:"";position:absolute;inset:0;background:linear-gradient(#0007,#0002 5px,#0000 6px,var(--lit) 6px,#0000 8px,#0000 20px,#0006)}
+.board::before{content:"";position:absolute;inset:0;background:linear-gradient(#000000b3,#0000004d 5px,#00000014 10px,var(--lit) 11px,#fff3 12px,#0000 14px,#0000 24px,#00000073)}
 /* Je Genre ein eigenes Möbel. Das Schild bleibt beim Scrollen stehen, solange man in diesem Genre ist. */
 .unit.named{padding-top:0}
 .unit.named+.unit.named{margin-top:44px}
@@ -111,17 +114,17 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 .sign span{flex:none;font-size:14px;font-weight:650;color:var(--sign)}
 
 /* ---------- CDs von der Seite ---------- */
-.row{position:relative;display:flex;align-items:flex-end;height:calc(var(--spine) + 30px);padding:0 6px}
+.row{position:relative;z-index:1;margin-bottom:-6px;display:flex;align-items:flex-end;height:calc(var(--spine) + 30px);padding:0 6px}
 .cd{position:relative;flex:none;width:23px;height:var(--spine);min-height:0;margin-right:1px;padding:13px 0 12px;border-radius:1.5px;overflow:hidden;
   display:flex;align-items:center;gap:9px;writing-mode:vertical-rl;text-align:left;white-space:nowrap;font-size:12.5px;line-height:23px;
-  background:var(--c);color:var(--i);box-shadow:2px 0 4px #000a;transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
+  background:var(--c);color:var(--i);box-shadow:0 5px 5px -1px #000b,5px 2px 9px #0008,1px 0 1.5px #000c;transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
 .cd.fat{width:41px;line-height:41px;font-size:15px}
 .cd b,.cd span{overflow:hidden;text-overflow:ellipsis;min-height:0}
 .cd b{flex:0 0 auto;max-height:62%}.cd span{flex:0 1 auto}
 .cd.split span{margin-top:auto}
 /* Aufkleber für echte CDs */
 .cd.real{padding-top:28px}
-.cd.real::before,.cover.real .jewel>.dot{content:"";position:absolute;z-index:1;border-radius:50%;background:radial-gradient(circle,#0000 52%,#1a2022 54% 62%,#0000 64%),#ffd23c;box-shadow:0 1px 2px #0008}
+.cd.real::before,.jewel>.dot{content:"";position:absolute;z-index:1;border-radius:50%;background:radial-gradient(circle,#0000 52%,#1a2022 54% 62%,#0000 64%),#ffd23c;box-shadow:0 1px 2px #0008}
 .cd.real::before{top:10px;left:50%;width:14px;height:14px;margin-left:-7px}
 .cover.real .jewel>.dot{top:6px;right:6px;width:20px;height:20px}
 /* Bedruckter Einleger hinter klarem Kunststoff: rundum schaut die Schale hervor, mal schwarz, mal durchsichtig */
@@ -149,7 +152,7 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 .rack .bay{display:flex;flex-direction:column;justify-content:flex-end}
 .row.tall{height:calc(var(--lp) + 30px)}
 .row.tall .sep{height:calc(var(--lp) + 2px)}
-.cd.lp{width:19px;height:var(--lp);line-height:19px;border-radius:.5px;background:var(--c);box-shadow:1px 0 3px #0009}
+.cd.lp{width:19px;height:var(--lp);line-height:19px;border-radius:.5px;background:var(--c);box-shadow:0 5px 5px -1px #000b,5px 2px 9px #0008,1px 0 1.5px #000a}
 .cd.lp.fat{width:28px;line-height:28px}
 .cd.lp::after{border-radius:0;background:linear-gradient(#fff5,#0000 3px calc(100% - 4px),#0004),linear-gradient(90deg,#fff4,#0000 22% 72%,#0005);box-shadow:inset 0 0 0 .5px #0005}
 /* Trennkarte mit Buchstabe */
@@ -162,15 +165,15 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 #rail span{width:var(--side);margin-left:auto;text-align:center;font-size:11px;line-height:1;font-weight:750;color:var(--carve);text-shadow:0 1px 0 var(--lit)}
 
 /* ---------- CDs von vorn ---------- */
-.fronts{display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:12px;padding:20px 12px 0}
+.fronts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:12px;padding:20px 12px 0}
 .unit.front{padding-bottom:18px}.unit.front::before{bottom:18px}
 .front .bay{contain-intrinsic-size:auto 200px;display:flex;flex-direction:column;justify-content:flex-end}
 .front .bay .board{position:absolute;left:0;right:0;bottom:46px}
 .cover{min-width:0;min-height:0;padding:0;background:none;border-radius:2px;color:#fff;text-align:left;display:block;transition:transform .28s}
 .cover b,.cover span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:17px}
-.cover b{margin-top:29px;font-weight:650}.cover span{color:#ffffffd0;padding-bottom:12px}
+.cover b{margin-top:32px;font-weight:650}.cover span{color:#ffffffd0;padding-bottom:12px}
 @media(hover:hover){.cover:hover .jewel{transform:translateY(-4px)}}
-.jewel{position:relative;display:block;aspect-ratio:142/125;border-radius:3px;background:#17191a;box-shadow:0 0 0 .5px #fff5,0 5px 9px #000a;transition:transform .28s}
+.jewel{position:relative;display:block;aspect-ratio:142/125;border-radius:3px;background:#17191a;box-shadow:0 0 0 .5px #fff5,0 5px 4px -1px #000b,0 10px 14px #0009;transition:transform .28s}
 .jewel .art{position:absolute;inset:1.6% 0 0 12.6%;width:85.6%;height:96.8%;object-fit:cover;display:block;background:var(--c)}
 .jewel::before{content:"";position:absolute;inset:0 88% 0 0;border-radius:3px 0 0 3px;background:linear-gradient(90deg,#ffffff8c,#fff0 9%,#fff0 80%,#000b 90%,#ffffff40),repeating-linear-gradient(#fff0 0 2.4%,#ffffff1c 2.4% 3%,#0006 3% 3.8%) 50%/52% 82% no-repeat,linear-gradient(90deg,#3d4244,#212526 45%,#15181a)}
 .jewel::after{content:"";position:absolute;inset:0;border-radius:3px;
@@ -179,7 +182,7 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 
 /* Plattenhülle: quadratisch, ohne Scharnier, mit weichem Knick am Rücken */
 .fronts{align-items:end}
-.jewel.sleeve{aspect-ratio:1;border-radius:1px;background:var(--c);box-shadow:0 0 0 .5px #0006,0 6px 11px #000b}
+.jewel.sleeve{aspect-ratio:1;border-radius:1px;background:var(--c);box-shadow:0 0 0 .5px #0006,0 5px 4px -1px #000b,0 10px 14px #0009}
 .jewel.sleeve .art{inset:0;width:100%;height:100%}
 .jewel.sleeve::before{inset:0 96.5% 0 0;border-radius:0;background:linear-gradient(90deg,#ffffff4d,#0000 45%,#0005)}
 .jewel.sleeve::after{border-radius:1px;background:linear-gradient(118deg,#ffffff24,#fff0 38%);box-shadow:inset 0 0 0 1px #ffffff21,inset 0 0 7px #0004}
@@ -193,7 +196,7 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--fill)}
 .seg button{flex:1;min-width:0;min-height:44px;padding:6px 8px;background:none;border-radius:9px;font-weight:600;white-space:nowrap}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--on)}
-#kinds{padding-bottom:16px}
+#kinds{padding-bottom:8px}#kinds .seg{padding:3px}#kinds .seg button{min-height:42px;padding-block:4px}
 #scan .seg{margin:14px 0}
 #wishbar{padding-block:2px 18px}
 #wishbar p{margin:0 0 12px;color:var(--soft);max-width:60ch}
@@ -214,8 +217,14 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 #moods p,#family p,#scan p{margin:6px 0 18px;color:var(--soft)}
 /* Ein Stapel liegender CDs */
 .stack{display:grid;gap:2px}
-.stack button{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 22px;border-radius:2px;background:linear-gradient(90deg,#24282a 0 9px,#0000 9px calc(100% - 9px),#24282a calc(100% - 9px)),var(--c);color:var(--i);box-shadow:0 2px 4px #0006;font-size:17px;font-weight:750}
-.stack button::after{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none;background:linear-gradient(90deg,#fff3 0 8px,#ffffff80 8px 9px,#0000 9px calc(100% - 9px),#ffffff80 calc(100% - 9px) calc(100% - 8px),#fff3 0),linear-gradient(#ffffffa0 0 1px,#fff2 1px 4px,#0000 4px 26%,#ffffff2e 36%,#0000 50%,#0004)}
+.stack button{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 22px;border-radius:2px;--tray:#16191a;
+  background:linear-gradient(#0000002e,#0000 22% 76%,#0000005c) 50%/calc(100% - 17px) calc(100% - 4px) no-repeat,linear-gradient(var(--c),var(--c)) 50%/calc(100% - 17px) calc(100% - 4px) no-repeat,var(--tray);color:var(--i);box-shadow:0 3px 3px -1px #000b,0 5px 9px #0006;font-size:17px;font-weight:750}
+.stack button::after{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none;background:
+  linear-gradient(90deg,#ffffffcc 0 1px,#ffffff59 1px 3px,#ffffff1f 3px 7px,#ffffff99 7px 8px,#0009 8px 9px,#0000 9px calc(100% - 9px),#0009 calc(100% - 9px) calc(100% - 8px),#ffffff80 calc(100% - 8px) calc(100% - 7px),#ffffff1f calc(100% - 7px) calc(100% - 1px),#ffffff80 0),
+  linear-gradient(#ffffffbf 0 1px,#ffffff2e 1px 2px,#0000 2px 16%,#ffffff61 21% 26%,#ffffff1a 33%,#0000 46% 76%,#ffffff26 82%,#0000 89%,#0000 calc(100% - 1px),#000a 0);box-shadow:inset 0 0 0 .5px #000b}
+.stack button.clear{--tray:#a9b2b5}
+.stack button.pak{background:var(--c)}.stack button.pak::after{background:linear-gradient(#fff4,#0000 24% 72%,#0005)}
+.stack button[data-id]{translate:var(--x,0) 0;rotate:var(--r,0deg)}
 .stack span{font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
 #moods .any{width:100%;margin-top:14px}
 
@@ -223,23 +232,21 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 .stack button.lp::after{border-radius:1px;background:linear-gradient(#fff4,#0000 18% 74%,#0004)}
 /* Merkstapel: liegende CDs oben auf dem Möbel */
 #compare{padding-block:2px 16px}
-#pile{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:6px 26px 0;display:flex;align-items:flex-end;gap:16px}
+#pile{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:2px 26px 0;display:flex;align-items:flex-end;gap:16px}
 #pile .stack{gap:1px;grid-template-columns:minmax(0,1fr);min-height:104px;align-content:end}
 #pile .stack button{min-height:34px;padding:0 16px;font-size:14px;gap:10px;text-align:left}
-#pile .stack button:nth-child(3n+1){margin-left:5px;margin-right:-5px}
-#pile .stack button:nth-child(3n){margin-left:-4px;margin-right:4px}
 #pile .stack b,#pile .stack span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 #pile .stack b{flex:0 0 auto;max-width:55%}#pile .stack span{flex:0 1 auto;min-width:0}
 #pile .stack button{touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .18s ease-out,opacity .18s}
 #pile .heap{flex:0 1 270px;min-width:0}
-#pile p{margin:0 0 6px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft)}
-#pile p button{min-height:44px;padding:6px 12px;font-size:14px}
+#pile p{margin:0 0 5px;min-height:24px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft)}
+#pile p button{position:relative;min-height:0;margin-right:-6px;padding:2px 10px;font-size:14px}#pile p button::after{content:"";position:absolute;inset:-11px -8px}
 /* CD des Tages: steht mit der Vorderseite auf dem Regal */
-.day{flex:none;display:flex;flex-direction:column-reverse;gap:6px;min-height:0;padding:0;background:none;border-radius:3px;text-align:left}
+.day{flex:none;display:flex;flex-direction:column-reverse;gap:5px;min-height:0;padding:0;background:none;border-radius:3px;text-align:left}
 .day .jewel{flex:none;width:118px}
 .day small{font-size:14px;color:var(--soft)}
 .day:not(.alone) b,.day:not(.alone) span span{display:none}
-.day:not(.alone) small{display:flex;align-items:center;min-height:44px}
+.day:not(.alone) small{display:flex;align-items:center;min-height:24px}
 @media(min-width:760px){
   #pile{justify-content:space-between}#pile .heap{flex:0 1 480px}
   .day:not(.alone){flex:0 1 480px;min-width:0;flex-direction:row;align-items:center;gap:16px}
@@ -388,30 +395,45 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 :root:not([data-look=holz]) .mix{background:var(--fill);color:var(--ink);box-shadow:none}
 :root:not([data-look=holz]) #pile{margin-bottom:22px}
 /* Wandbord: schmale Bretter direkt an der Wand */
-[data-look=wand]{--shelf:linear-gradient(#fff,#e3e8ea)}
-[data-look=wand][data-theme=dark]{--shelf:linear-gradient(#5b6468,#414a4e)}
-[data-look=wand] .board{height:8px;margin-inline:-6px;padding:0;border-radius:1px;background:var(--shelf)!important;box-shadow:0 1px 0 #0003,0 9px 12px -3px #0005}
-[data-look=wand] .rack .bay{padding-bottom:22px}
-[data-look=wand] .front .bay{padding-bottom:8px}
-[data-look=wand] .front .bay .board{bottom:58px}
-[data-look=wand] .cover b{margin-top:14px}
+[data-look=wand]{--putz:url(assets/putz.webp)}
+[data-look=wand] body,[data-look=wand] #tools{background:var(--putz) 0 0/320px 320px var(--wall)}
+[data-look=wand] .bay{background:radial-gradient(50% 50% at 50% 50%,var(--glow),#0000)!important}
+[data-look=wand]{--glow:#ffffff8c}[data-look=wand][data-theme=dark]{--glow:#ffe2b01f}
+[data-look=wand] .bay::after{display:none}
+[data-look=wand] .board{height:26px;margin-inline:-9px;padding:0;border-radius:1px 1px 2px 2px;box-shadow:0 1px 1px #0006,0 5px 6px -2px #0006,0 26px 26px -10px #0007}
+[data-look=wand] .board::before{display:block;border-radius:inherit;background:linear-gradient(90deg,#ffffff40,#0000 2px calc(100% - 2px),#0006),linear-gradient(#0000004d,#0000001a 5px,#0000 8px,var(--lit) 9px,#fff4 10px,#0000 12px,#0000 18px,#00000059)}
+[data-look=wand] .rack .bay{padding-bottom:34px}
+[data-look=wand] .front .bay{padding-bottom:16px}
+[data-look=wand] .front .bay .board{bottom:70px}
+[data-look=wand] .cover b{margin-top:28px}
+[data-look=wand] .cd:not(.lean){box-shadow:0 4px 4px -1px #0009,7px 7px 12px #0004,1px 0 1.5px #000a}
 /* Stapel: CDs liegen, die Titel sind ohne Kopfdrehen lesbar */
-[data-look=stapel] .rack{row-gap:26px;align-items:end}
+[data-look=stapel] .rack{row-gap:30px;align-items:end}
 [data-look=stapel] .rack .bay{padding:0 5px}
-[data-look=stapel] .board{display:none}
+[data-look=stapel] .bay::after{display:none}
+/* Die Türme stehen auf einer Holzplatte */
+[data-look=stapel] .rack .board{height:36px;margin:-9px -21px 0;padding:0;box-shadow:0 14px 18px -8px #0008}
+[data-look=stapel] .rack .board::before{display:block;background:linear-gradient(#0000 0 20px,var(--lit) 21px,#fff3 22px,#0000 24px,#0006),radial-gradient(closest-side,#0009,#0000) 50% -9px/96% 30px no-repeat}
+[data-look=stapel] .rack .stack{position:relative;z-index:1}
+/* Cover: von oben auf den Tisch geschaut */
+[data-look=stapel] .front{padding-block:10px 14px;background:linear-gradient(#0002,#0000 30px),var(--wood) 0 0/1024px 256px,var(--wood-base)!important}
+[data-look=stapel] .front .board{display:none}
+[data-look=stapel] .front .cover{color:var(--sign)!important}[data-look=stapel] .front .cover span{color:var(--sign)}
+[data-look=stapel] .front .jewel{rotate:var(--r2,0deg);translate:var(--x2,0) 0;box-shadow:0 0 0 .5px #fff5,0 2px 3px #000a,4px 7px 13px #0008}
+[data-look=stapel] .front .cover.pair .jewel{margin-top:-2px;box-shadow:0 0 0 .5px #fff5,0 2px 3px #000a,3px 4px 0 -1px #2a2f31,3px 4px 0 -.5px #ffffff73,7px 10px 14px #0009}
 .tower p{margin:0 0 6px 2px;font-size:16px;font-weight:800}
 .tower .stack{gap:1px;grid-template-columns:minmax(0,1fr)}
 .tower .stack button{min-height:44px;gap:12px;text-align:left;font-size:15px}
-.tower .stack button:nth-child(4n+1){margin-left:5px;margin-right:-5px}
-.tower .stack button:nth-child(4n+3){margin-left:-4px;margin-right:4px}
+.tower .stack button:not(.lp){margin-inline:12px}
 .tower .stack :is(b,span){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 .tower .stack b{flex:0 0 auto;max-width:52%}.tower .stack span{flex:0 1 auto;min-width:0}
 .tower .stack button.real{padding-right:42px}
 .tower .stack button.real::before{content:"";position:absolute;right:18px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#0000 52%,#1a2022 54% 62%,#0000 64%),#ffd23c;box-shadow:0 1px 2px #0008}
-[data-look=stapel] .front{row-gap:4px}
-[data-look=stapel] .front .cover b{margin-top:8px}
+[data-look=stapel] .front .cover b{margin-top:13px}
 /* Farbwand: nur Farbstreifen oder Cover, ohne Lücken und ohne Glanz */
 [data-look=farbe] .board{display:none}
+[data-look=farbe] .bay::after{display:none}
+[data-look=farbe] .row{margin-bottom:0}
 [data-look=farbe] .rack .bay{padding-bottom:14px}
 [data-look=farbe] .row{padding:0}
 [data-look=farbe] .cd{flex:1 1 23px;min-width:0;max-width:27px;margin:0;border-radius:0;box-shadow:none;background:var(--c)!important}
@@ -428,12 +450,31 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 [data-look=farbe] .fronts .jewel .art{inset:0;width:100%;height:100%}
 [data-look=farbe] .fronts .jewel::before,[data-look=farbe] .fronts .jewel::after{display:none}
 [data-look=farbe] .mix{aspect-ratio:1;border-radius:0}
+/* Kiste: Die Seite ist so lang wie die Sammlung, Scrollen blättert die Cover nach vorn */
+.crate{position:relative}
+.box{position:sticky;top:var(--top,64px);height:var(--h,560px);max-width:600px;margin:0 auto;overflow:hidden}
+.box::before{content:"";position:absolute;inset:32% 14px 40px;background:linear-gradient(#0000,#0009 40%),linear-gradient(90deg,#000a,#0000 22% 78%,#000a),linear-gradient(var(--shade),var(--shade)),var(--wood-up) 0 0/128px 512px,var(--wood-base);border-radius:2px 2px 0 0;box-shadow:0 -1px 0 var(--lit)}
+.box>.wall{position:absolute;z-index:2;top:30%;bottom:20px;width:17px;background:linear-gradient(90deg,#0000 60%,#0007),var(--wood-up) 0 0/128px 512px,var(--wood-base);border-radius:3px 3px 0 0;box-shadow:inset 0 2px 0 var(--lit),0 12px 16px #0007}
+.wall{left:6px}.wall+.wall{left:auto;right:6px;transform:scaleX(-1)}
+.box>.plank{position:absolute;z-index:3000;left:0;right:0;bottom:10px;height:98px;display:grid;place-items:center;background:var(--wood) 0 -30px/1024px 256px,var(--wood-base);border-radius:4px;box-shadow:inset 0 2px 0 var(--lit),inset 0 -3px 4px #0006,0 -7px 12px -3px #000a,0 14px 18px -6px #0009}
+.plank::before,.plank::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;left:12px;background:radial-gradient(circle at 35% 30%,#fff,#9a8f7d 45%,#4a4238);box-shadow:0 1px 2px #000a}.plank::after{left:auto;right:12px}
+.label{display:block;width:calc(100% - 72px);max-width:400px;padding:9px 16px 10px;border-radius:3px;background:linear-gradient(#fbf8ef,#ece6d6);color:#1d2022;text-align:center;box-shadow:0 0 0 3px #b89a5e,0 0 0 4px #6d5629,0 3px 6px 3px #0007}
+.label>*{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.label b{font-size:18px;line-height:1.25;font-weight:800}.label span{font-size:15px;line-height:1.3}.label small{font-size:13px;line-height:1.3;color:#5b5f60}
+.box>.tab{position:absolute;z-index:0;left:50%;max-width:60%;padding:3px 14px 30px;border-radius:7px 7px 0 0;background:#f6f4ec;color:#1a2022;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 5px #0006;translate:-50% 0}
+.card{position:absolute;left:50%;bottom:84px;width:var(--w);min-height:0;margin-left:calc(var(--w)/-2);padding:0;border-radius:2px;background:none;transform-origin:50% 100%;will-change:transform}
+.card .jewel{box-shadow:0 0 0 .5px #fff4,0 -3px 9px #0007}.card .jewel::after{transition:none}
+.card::after{content:"";position:absolute;inset:0;border-radius:2px;background:#000;opacity:var(--dim,0);pointer-events:none}
+.card.real .dot{top:8px;right:8px;width:24px;height:24px}
+.box #rail{z-index:3001;bottom:112px}.box #rail div{position:static;height:calc(100% - 16px);margin:8px 0}
+.box #rail span{color:var(--soft);text-shadow:none}
+@media(min-width:760px){.box #rail{right:20px}}
 /* Auswahl */
 #settings,#sync{--c:var(--card)}
 #sync h2{padding-right:52px}#sync p{margin:6px 0 18px;color:var(--soft)}
 #sync .qr{display:block;width:min(70%,240px);margin:4px auto 0;border-radius:12px;background:#fff}
 #sync .code{font:600 19px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);text-align:center;max-width:16ch;margin:12px auto 16px;user-select:all;-webkit-user-select:all}
-.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.looks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 .looks button{min-height:0;padding:0;background:none;font-size:13px;line-height:1.2;text-align:center}
 .looks svg{display:block;width:100%;margin-bottom:7px;border-radius:8px}
 .looks [aria-pressed=true]{font-weight:700}.looks [aria-pressed=true] svg{outline:3px solid var(--ink);outline-offset:2px}
@@ -450,6 +491,12 @@ dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
 .grip{width:40px;height:5px;border-radius:9px;background:var(--ink);opacity:.28;margin:10px auto 18px}
 .close{position:absolute;z-index:2;top:12px;right:12px;width:44px;min-height:44px;border-radius:50%;background:var(--fill)}
 #case>.close{background:#0006;color:#fff}#case>.grip{background:#fff;opacity:.6;box-shadow:0 0 0 1px #0003}
+/* Flug zwischen Regal und Fenster: eine Kopie in der obersten Ebene */
+.fly.stage{position:fixed;inset:auto;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none;color:inherit}
+.fly::after{display:none}.fly .turn,.fly .disc{animation:none}.fly .disc{transform:translateZ(-4px)}
+.stage.wait{visibility:hidden}.stage.wait *{animation:none!important}
+.stage.landed .turn{animation:none}.stage.landed .disc{animation-delay:.05s}
+#case{touch-action:pan-y}
 /* Räumlich: Die Hülle kommt mit dem Rücken voran aus dem Regal, dreht sich nach vorn, dann rutscht die Scheibe heraus */
 .stage{position:relative;width:min(64%,290px);margin:4px 0 30px 3%;perspective:1100px;perspective-origin:60% 40%;container-type:inline-size}
 .stage::after{content:"";position:absolute;z-index:-1;left:2%;right:-46%;bottom:-13px;height:20px;border-radius:50%;background:#000;opacity:.42;filter:blur(11px)}
@@ -1312,13 +1359,8 @@ function spine(a){
   if(v%4===0)b.classList.add('clear');
   b.dataset.id=a.id;b.title=a.artist+': '+a.name+note(a);b.setAttribute('aria-label',b.title);
   paint(b,a);wantTint(a);
-  b.onclick=()=>pull(b,a);
+  b.onclick=()=>open_(a,b);
   return b;
-}
-function pull(b,a){
-  if(document.querySelector('.cd.out'))return;
-  b.classList.add('out');
-  setTimeout(()=>{b.classList.remove('out');open_(a)},300);
 }
 function jewel(a,src){
   const j=el('span',isLp(a)?'jewel sleeve':'jewel');let art;
@@ -1336,7 +1378,9 @@ function front(a){
   const b=el('button','cover',jewel(a,a.mid||a.img),el('b','',a.name),el('span','',a.artist));
   if(isReal(a)){b.classList.add('real');b.firstChild.append(el('span','dot'))}
   if(note(a))b.setAttribute('aria-label',a.name+', '+a.artist+note(a));
-  b.dataset.id=a.id;paint(b,a);wantTint(a);b.onclick=()=>open_(a);
+  b.dataset.id=a.id;paint(b,a);wantTint(a);b.onclick=()=>open_(a,b);
+  const v=hash(a.name+a.id);if(v%3===0)b.classList.add('pair');
+  b.style.setProperty('--r2',(v%9-4)*.7+'deg');b.style.setProperty('--x2',v%7-3+'px');
   return b;
 }
 const bay=content=>el('div','bay',content,el('div','board'));
@@ -1359,16 +1403,23 @@ function rackBays(items,width,letters){
   if(end&&free>60&&end.previousSibling?.matches('.cd')&&!end.matches('.fat'))end.classList.add('lean');
   return bays;
 }
+// Eine liegende CD: Hülle wie im Regal, nie ganz gerade gestapelt
+function lying(a,cls,...kids){
+  const b=el('button',cls,...kids),v=hash(a.name),w=hash(a.id+a.artist);
+  if(isLp(a))b.classList.add('lp');else if(v%7===0)b.classList.add('pak');else if(v%4===0)b.classList.add('clear');
+  b.style.setProperty('--x',w%11-5+'px');b.style.setProperty('--r',(w%7-3)*.13+'deg');
+  b.dataset.id=a.id;paint(b,a);wantTint(a);return b;
+}
 // Türme aus je zehn liegenden CDs. Zehn passen auf einen Blick und lassen sich nebeneinander stellen.
 function towers(items,letters){
   const bays=[];
   for(let i=0;i<items.length;i+=10){
     const part=items.slice(i,i+10),from=letter(part[0]),to=letter(part.at(-1));
     const b=el('div','bay tower',letters?el('p','',from===to?from:from+' bis '+to):null,el('div','stack',...part.map(a=>{
-      const c=el('button',(isReal(a)?'real':'')+(isLp(a)?' lp':''),el('b','',a.artist),el('span','',a.name));
-      c.dataset.id=a.id;if(note(a))c.setAttribute('aria-label',a.artist+': '+a.name+note(a));
-      paint(c,a);wantTint(a);c.onclick=()=>open_(a);return c;
-    })));
+      const c=lying(a,isReal(a)?'real':'',el('b','',a.artist),el('span','',a.name));
+      if(note(a))c.setAttribute('aria-label',a.artist+': '+a.name+note(a));
+      c.onclick=()=>open_(a,c);return c;
+    })),el('div','board'));
     if(letters)b.dataset.l=[...new Set(part.map(letter))].join('');
     bays.push(b);
   }
@@ -1387,18 +1438,78 @@ function rail(unit){
   const target=new Map();
   for(const b of unit.querySelectorAll('[data-l].bay'))for(const l of b.dataset.l)if(!target.has(l))target.set(l,b);
   if(target.size<6||unit.children.length<5)return;
-  const list=[...target],strip=el('div','',...list.map(([l])=>el('span','',l))),r=el('div','',strip);
+  letterStrip(unit,[...target.keys()],l=>scrollTo(0,target.get(l).getBoundingClientRect().top+scrollY-$('tools').offsetHeight));
+}
+function letterStrip(host,list,jump){
+  const strip=el('div','',...list.map(l=>el('span','',l))),r=el('div','',strip);
   r.id='rail';r.setAttribute('aria-hidden','true');
   let now=-1;
   const go=e=>{
     const box=strip.getBoundingClientRect(),i=Math.max(0,Math.min(list.length-1,Math.floor((e.clientY-box.top)/box.height*list.length)));
     if(i===now)return;now=i;
-    scrollTo(0,list[i][1].getBoundingClientRect().top+scrollY-$('tools').offsetHeight);
+    jump(list[i]);
   };
   strip.onpointerdown=e=>{now=-1;strip.setPointerCapture(e.pointerId);go(e)};
   strip.onpointermove=e=>{if(strip.hasPointerCapture(e.pointerId))go(e)};
-  unit.append(r);
+  host.append(r);
 }
+/* Kiste mit Covern zum Durchblättern. Gezeichnet werden immer nur die paar Cover rund um die aktuelle Stelle. */
+const FLIP=74; // so viele Pixel Scrollen je Cover
+let crate=null;
+function crateOf(list,tabOf,letters){
+  const root=el('div','crate'),plank=el('div','plank'),label=el('div','label'),tab=el('div','tab'),box=el('div','box',tab,el('i','wall'),el('i','wall'),plank),cards=new Map();
+  plank.append(label);root.append(box);
+  let wide=0,gap=12.5,now=-1,timer=0,touching=false,frame=0;
+  root.style.height=`calc(var(--h,560px) + ${(list.length-1)*FLIP}px)`;
+  const start=()=>root.getBoundingClientRect().top+scrollY-$('tools').offsetHeight;
+  const go=(i,smooth)=>scrollTo({top:start()+i*FLIP,behavior:smooth&&!calm()?'smooth':'instant'});
+  const make=i=>{
+    const a=list[i],b=el('button','card',jewel(a,a.mid||a.img));
+    if(isReal(a)){b.classList.add('real');b.firstChild.append(el('span','dot'))}
+    b.dataset.id=a.id;b.setAttribute('aria-label',a.name+', '+a.artist+note(a));paint(b,a);wantTint(a);
+    b.onclick=()=>i===now?open_(a,b):go(i,true);
+    b.onfocus=()=>{if(i!==now&&b.matches(':focus-visible'))go(i)};
+    return b;
+  };
+  const draw=()=>{
+    frame=0;if(!root.isConnected)return;
+    const raw=Math.max(0,Math.min(list.length-1,(scrollY-start())/FLIP)),whole=Math.floor(raw),t=Math.max(0,Math.min(1,(raw-whole-.2)/.6)),pos=whole+t*t*(3-2*t),front=Math.round(pos);
+    const from=Math.max(0,Math.floor(pos)-1),to=Math.min(list.length-1,Math.floor(pos)+7);
+    for(const [i,n] of cards)if(i<from||i>to){n.remove();cards.delete(i)}
+    for(let i=from;i<=to;i++){
+      let n=cards.get(i);if(!n){n=make(i);cards.set(i,n);plank.before(n)}
+      const d=i-pos,back=Math.max(0,d),tip=Math.max(0,-d);
+      n.style.zIndex=2000-i%1000+(i<front?500:0);
+      n.style.transform=tip?`perspective(1800px) translateY(${tip*26}px) rotateX(${-84*tip}deg)`:`translateY(${-back*(gap+wide*.026)}px) scale(${1-back*.026})`;
+      n.style.opacity=tip>.82?(1-tip)/.18:d>6?7-d:1;
+      n.style.setProperty('--dim',Math.min(.6,back*.085+tip*.35));n.tabIndex=i===front?0:-1;
+    }
+    if(front!==now){
+      now=front;const a=list[now],text=tabOf(a);
+      label.replaceChildren(el('b','',a.name),el('span','',a.artist),el('small','',(now+1).toLocaleString('de-DE')+' von '+list.length.toLocaleString('de-DE')));
+      tab.textContent=text;tab.hidden=!text;
+    }
+  };
+  // Nach dem Loslassen rastet das nächste Cover ein
+  const settle=()=>{clearTimeout(timer);timer=setTimeout(()=>{
+    if(touching||!root.isConnected||document.querySelector('dialog[open]'))return;
+    const p=(scrollY-start())/FLIP,i=Math.round(p);
+    if(p>.05&&p<list.length-1&&Math.abs(p-i)>.03)go(i,true);
+  },170)};
+  const size=()=>{
+    // Boden 84, Reiter 30, dazwischen sechs gestaffelte Cover. Bleibt Platz, schauen sie weiter heraus.
+    const room=Math.max(352,innerHeight-$('tools').offsetHeight-96),w=Math.max(150,Math.min(box.clientWidth-(letters?76:64),room-189,380));
+    gap=Math.max(12.5,Math.min(28,(room-w-114)/6));
+    root.style.setProperty('--h',w+114+gap*6+'px');
+    wide=w;box.style.setProperty('--w',w+'px');tab.style.top='1px';draw();
+  };
+  if(letters){const all=[...new Set(list.map(letter))];if(all.length>5)letterStrip(box,all,l=>go(list.findIndex(a=>letter(a)===l)))}
+  return {root,size,go,list,scroll(){frame||=requestAnimationFrame(draw);settle()},touch(on){touching=on;if(!on)settle()}};
+}
+addEventListener('scroll',()=>crate?.scroll(),{passive:true});
+addEventListener('touchstart',()=>crate?.touch(true),{passive:true});
+for(const t of ['touchend','touchcancel'])addEventListener(t,e=>{if(!e.touches.length)crate?.touch(false)},{passive:true});
+addEventListener('resize',()=>crate?.size());
 function fillBoxes(){
   const v=$('box').value;
   $('box').replaceChildren(new Option('Alle Fächer',''),...(Object.keys(cds).length?[new Option('Nur echte CDs',REAL)]:[]),...allTags().map(n=>new Option(n,n)));
@@ -1420,12 +1531,12 @@ function drawPile(){
       note.append(b);
     }
     parts.push(el('div','heap',note,el('div','stack',...shown.map(a=>{
-      const b=el('button',isLp(a)?'lp':'',el('b','',a.artist),el('span','',a.name));b.dataset.id=a.id;paint(b,a);wantTint(a);b.onclick=()=>open_(a);swipe(b,()=>takeOff(a));return b;
+      const b=lying(a,'',el('b','',a.artist),el('span','',a.name));b.onclick=()=>open_(a,b);swipe(b,()=>takeOff(a));return b;
     }))));
   }
   if(today){
     const b=el('button',list.length?'day':'day alone',jewel(today,today.mid||today.img),el('span','',el('small','','CD des Tages'),el('b','',today.name),el('span','',today.artist)));
-    b.dataset.id=today.id;b.setAttribute('aria-label','CD des Tages: '+today.artist+', '+today.name);paint(b,today);wantTint(today);b.onclick=()=>open_(today);
+    b.dataset.id=today.id;b.setAttribute('aria-label','CD des Tages: '+today.artist+', '+today.name);paint(b,today);wantTint(today);b.onclick=()=>open_(today,b);
     parts.push(b);
   }
   box.replaceChildren(...parts);
@@ -1498,7 +1609,7 @@ function announce({head,name,extra='',img,lp,undo}){
   const under=$('addbtn').getBoundingClientRect().bottom;box.style.top=under>0?under+10+'px':'';box.hidden=false;
   wait(extra?8000:5000);
 }
-let drawnWidth=0;
+let drawnWidth=0,order=[]; // order: Alben in der gezeigten Reihenfolge, zum Weiterwischen
 // Titel und Knöpfe oben. Aus Familienregal und Ausgeblendetem führt „Mein Regal“ zurück.
 function drawHead(wishes){
   const away=!!guest||showHidden;
@@ -1522,10 +1633,13 @@ function render(){
   $('count').textContent=albums.length?(filtered?list.length+' von ':'')+amount(total)+(showHidden?' ausgeblendet':''):'';
   $('reset').hidden=!!list.length||!filtered;
   drawnWidth=$('shelf').clientWidth;
-  drawPicks(list);drawPile();
+  drawPicks(list);drawPile();order=list;crate=null;
   if(!list.length){$('shelf').replaceChildren();if(albums.length)if(!busy)say(filtered?'Dazu steht nichts im Regal.':showHidden?'Du hast nichts ausgeblendet.':'Dein Regal ist noch leer.');return}
   if(/^(Dazu|Du hast nichts|Dein Regal)/.test($('status').textContent))say('');
 
+  if(look==='kiste'&&!covers){
+    crate=crateOf(list,a=>groupOf(a)||(letters?letter(a):''),letters);$('shelf').replaceChildren(crate.root);crate.size();return;
+  }
   const cols=drawnWidth>=760?2:1,width=(drawnWidth-16*(cols+1))/cols,per=Math.max(2,Math.floor(width/(kindNow()==='lp'?150:112)));
   const groups=new Map();
   for(const a of list){const g=groupOf(a);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(a)}
@@ -1587,7 +1701,7 @@ function drawWishes(){
   $('count').textContent=every.length?every.length+(every.length===1?' Wunsch':' Wünsche'):'';
   if(every.length&&!list.length)say('Dazu steht nichts auf der Liste.');else if(/^(Dazu|Du hast nichts|Dein Regal)/.test($('status').textContent))say('');
   drawWishBar(every.length);
-  drawnWidth=$('shelf').clientWidth;
+  drawnWidth=$('shelf').clientWidth;order=list;crate=null;
   if(!list.length)return $('shelf').replaceChildren();
   const cols=drawnWidth>=760?2:1,per=Math.max(2,Math.floor((drawnWidth-16*(cols+1))/cols/150)),unit=el('div','unit front wishes'),bays=[];
   for(let i=0;i<list.length;i+=per)bays.push(bay(el('div','fronts',...list.slice(i,i+per).map(wishFront))));
@@ -1690,8 +1804,85 @@ function select(label,options,value,onchange){
   const s=el('select');s.append(...options.map(([t,v])=>new Option(t,v)));s.value=value;s.onchange=()=>onchange(s.value);
   return [el('label','',el('span','t',label),s),s];
 }
-function open_(a){
-  const dlg=$('case');if(dlg.open)return;
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Kopie der CD, die zwischen ihrem Platz und dem Fenster fliegt. at: Platz der Hülle im Fenster
+function ghost(a,at){
+  if(calm()||!HTMLElement.prototype.showPopover)return null;
+  const g=el('div','stage fly',body(a,a.mid||a.img));g.popover='manual';paint(g,a);
+  Object.assign(g.style,{left:at.left+'px',top:at.top+'px',width:at.width+'px'});
+  document.body.append(g);g.showPopover();return g;
+}
+// Lage der CD an ihrem Platz: von vorn, hochkant oder liegend
+function pose(node,at){
+  const face=node.querySelector('.jewel'),n=(face||node).getBoundingClientRect(),flat=!face&&n.width>n.height;
+  const x=n.left+n.width/2-at.left-at.width/2,y=n.top+n.height/2-at.top-at.height/2;
+  return {move:`translate(${x}px,${y}px) scale(${face?n.width/at.width:(flat?n.width:n.height)/at.height/1.1})${flat?' rotate(-90deg)':''}`,turn:face?'rotateY(0deg)':'rotateY(87deg)'};
+}
+function fly(g,p,back,done){
+  const go={duration:back?430:640,easing:back?'cubic-bezier(.5,.05,.4,1)':'cubic-bezier(.3,.7,.25,1)',fill:'both',direction:back?'reverse':'normal'};
+  if(back)go.easing='cubic-bezier(.6,0,.5,.95)';
+  g.firstChild.animate([{transform:p.turn},{transform:'rotateY(24deg)'}],go);
+  g.animate([{transform:p.move},{transform:'none'}],go).finished.catch(()=>{}).then(()=>{done();g.remove()});
+}
+let away=null; // der leere Platz im Regal, solange die CD offen ist
+const vacate=n=>{if(away)away.style.visibility='';away=n||null;if(away)away.style.visibility='hidden'};
+const onView=n=>{const r=(n.querySelector('.jewel')||n).getBoundingClientRect();return r.width>0&&r.bottom>$('tools').getBoundingClientRect().bottom+20&&r.top<innerHeight-60};
+const placeOf=id=>[...document.querySelectorAll(['#shelf','#picks','#pile'].map(s=>s+' [data-id="'+CSS.escape(id)+'"]').join())];
+// Beim Schließen fliegt die CD zurück an ihren Platz, falls der zu sehen ist
+let landing=null;
+$('case').close=function(){
+  const stage=this.querySelector('.stage');landing=null;
+  if(this.open&&stage){const at=stage.getBoundingClientRect(),g=at.bottom>40&&ghost(this.album,at);if(g)landing={g,at}}
+  HTMLDialogElement.prototype.close.call(this);
+};
+$('case').addEventListener('cancel',e=>{e.preventDefault();$('case').close()});
+function land(a,moved){
+  vacate();const l=landing;landing=null;
+  // In der Kiste zählt nur das vorderste Cover als Platz
+  const seat=()=>placeOf(a.id).find(n=>onView(n)&&!(n.matches('.card')&&n.tabIndex));
+  let node=seat();
+  if(!node&&moved){
+    const i=crate?crate.list.findIndex(x=>x.id===a.id):-1;
+    if(i>=0){crate.go(i);crate.size()}else placeOf(a.id)[0]?.scrollIntoView({block:'center',behavior:'instant'});
+    node=seat();
+  }
+  if(!l)return;
+  if(!node){l.g.animate([{},{opacity:0,transform:'translateY(60px) scale(.9)'}],{duration:200,fill:'both'}).finished.catch(()=>{}).then(()=>l.g.remove());return}
+  const p=pose(node,l.at);node.style.visibility='hidden';
+  fly(l.g,p,true,()=>node.style.visibility='');
+}
+// Nächste oder vorige CD in der gezeigten Reihenfolge
+function step(d){
+  const dlg=$('case'),i=order.findIndex(x=>x.id===dlg.album?.id),next=i<0?null:order[i+d];
+  if(!next||dlg.moving)return false;
+  dlg.moving=true;dlg.leave();
+  const parts=()=>[...dlg.children].filter(n=>!n.matches('.grip,.close')),slide=(from,to,ease)=>parts().map(n=>n.animate([from,to],{duration:calm()?1:170,easing:ease,fill:'backwards'}));
+  Promise.all(slide({},{transform:`translateX(${-d*90}px)`,opacity:0},'ease-in').map(x=>x.finished.catch(()=>{}))).then(()=>{
+    dlg.moving=false;if(!dlg.open)return;
+    open_(next,null,true);slide({transform:`translateX(${d*90}px)`,opacity:0},{},'ease-out');
+  });
+  return true;
+}
+{
+  const dlg=$('case');let x=0,y=0,dx=0,on=0;
+  const stage=()=>dlg.querySelector('.stage');
+  dlg.addEventListener('touchstart',e=>{const t=e.touches[0];on=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24&&!e.target.closest('input,select')?1:0;x=t.clientX;y=t.clientY;dx=0},{passive:true});
+  dlg.addEventListener('touchmove',e=>{
+    if(!on)return;const t=e.touches[0];dx=t.clientX-x;
+    if(on===1){if(Math.abs(t.clientY-y)>10&&Math.abs(t.clientY-y)>Math.abs(dx)){on=0;return}if(Math.abs(dx)<14)return;on=2}
+    e.preventDefault();stage().style.transform=`translateX(${dx*.6}px)`;
+  },{passive:false});
+  for(const t of ['touchend','touchcancel'])dlg.addEventListener(t,e=>{
+    if(on!==2){on=0;return}on=0;
+    if(t==='touchend'&&Math.abs(dx)>56&&step(dx<0?1:-1))return;
+    const s=stage(),was=s.style.transform;s.style.transform='';s.animate([{transform:was},{transform:'none'}],{duration:200,easing:'ease-out'});
+  });
+  dlg.addEventListener('keydown',e=>{if(!e.target.closest('input,select')&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))step(e.key==='ArrowRight'?1:-1)});
+}
+// from: das Element, aus dem die CD kommt. next: im offenen Fenster weitergeblättert
+function open_(a,from,next=false){
+  const dlg=$('case');if(dlg.open&&!next)return;
+  dlg.album=a;dlg.moved=next;
   const web='https://open.spotify.com/';
   paint(dlg,a);
 
@@ -1826,9 +2017,17 @@ function open_(a){
   more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden)};
   if(guest||a.away)more.hidden=pileBtn.hidden=true;
   if(a.wish){pileBtn.hidden=true;keep=guest&&!ownLink()?giftBox(a):null}
-  dlg.onclose=()=>{if(!a.wish)add();render()};
+  dlg.leave=()=>{if(!a.wish)add()};
+  dlg.onclose=()=>{dlg.leave();vacate();render();land(a,dlg.moved)};
   dlg.replaceChildren(el('div','grip'),close,stage,el('div','head',el('div','',title,el('p','artist',a.artist+(a.from?' (aus dem Regal von '+a.from+')':a.wish?' (als '+thing(a.lp)+')':''))),pileBtn,more),menu,...(listen?[listen]:[]),...(keep?[keep]:[]),list);
-  dlg.showModal();dlg.focus();dlg.scrollTop=0;
+  if(next){stage.classList.add('landed');vacate(placeOf(a.id).find(onView))}
+  else dlg.showModal();
+  dlg.focus();dlg.scrollTop=0;
+  if(!from||!onView(from))return;
+  dlg.style.animation='none';const at=stage.getBoundingClientRect();dlg.style.animation='';
+  const p=pose(from,at),g=ghost(a,at);if(!g)return;
+  stage.classList.add('wait');vacate(from);
+  fly(g,p,false,()=>stage.classList.replace('wait','landed'));
 }
 
 // Schneidet die Mitte quadratisch aus und legt das Bild online ab, damit alle Geräte es sehen
@@ -1968,14 +2167,15 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
 
 /* ===== Aussehen ===== */
 const LOOKS={
-  holz:'Holzregal',
-  wand:'Wandbord',
+  holz:'Holz',
+  wand:'Wand',
   stapel:'Stapel',
-  farbe:'Farbwand',
+  farbe:'Farbe',
+  kiste:'Kiste',
 };
 function drawLook(){
   const look=opts.look in LOOKS?opts.look:'holz';
-  document.documentElement.dataset.look=look;
+  document.documentElement.dataset.look=look==='kiste'?'holz':look; // gleiche Möbel, nur anders geblättert
   return look;
 }
 function sample(look){
@@ -1986,6 +2186,7 @@ function sample(look){
     wand:()=>rect(0,0,140,90,'#e4e9eb')+up(9,28,8,1,16,10)+rect(10,37,120,3,'#fff')+rect(10,40,120,2,'#b4bec2')+up(52,28,8,1,16,7,2)+rect(10,80,120,3,'#fff')+rect(10,83,120,2,'#b4bec2'),
     stapel:()=>rect(0,0,140,90,'#e4e9eb')+Array.from({length:8},(_,i)=>rect(18+[2,0,-2,0][i%4],9+i*9.4,104,8.4,c[(i*3+1)%8])).join(''),
     farbe:()=>Array.from({length:14},(_,i)=>rect(i*10,0,10.2,44,c[(i*3+i%2)%8])).join('')+Array.from({length:3},(_,i)=>rect(i*47,47,46,43,c[(i*3+2)%8])+`<circle cx="${i*47+23}" cy="68" r="11" fill="${c[(i*3+5)%8]}"/>`).join(''),
+    kiste:()=>rect(0,0,140,90,'#e4e9eb')+[4,3,2,1,0].map(i=>rect(38+i*2,12+(4-i)*5,64-i*4,60,c[(i*3+1)%8])).join('')+'<circle cx="70" cy="52" r="15" fill="#e9e2d0"/>'+rect(24,40,6,44,'#8a5a35')+rect(110,40,6,44,'#8a5a35')+rect(20,66,100,20,'#a06b40')+rect(50,71,40,10,'#f3eddc'),
   }[look]();
   const t=document.createElement('template');
   t.innerHTML=`<svg viewBox="0 0 140 90" aria-hidden="true">${inside}</svg>`;
@@ -2028,7 +2229,7 @@ function openSettings(message=''){
     parts.push(el('h3','','Regal'),el('div','list',likes,line('Ausgeblendete Alben',gone?String(gone):'Keine',away(()=>{resetView();showHidden=true;render()})),store.get('tok')?save:null),ask,
       el('h3','','Teilen und Geräte'),el('div','list',line('Familie',known?known+(known===1?' Regal':' Regale'):'',away(()=>openFamily())),line('Geräte verbinden',code?'Verbunden':'',away(()=>openSync()))),
       el('h3','','Daten'),el('div','list',line('Daten sichern','',saveFile,false),line('Sicherung laden','',()=>$('file').click(),false),
-        line('App aktualisieren','Version 9.1',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
+        line('App aktualisieren','Version 10.0',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
   }
   sheet('settings','Einstellungen',note,...parts,$('ghmsg'));dlg.scrollTop=y;
 }

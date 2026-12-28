@@ -3,7 +3,7 @@
 // Achtung: Andere Apps auf derselben Adresse teilen sich den Speicher. Daher eigene Namen und nichts Fremdes löschen.
 const APP = 'cd-app', COVERS = 'cd-covers', MAX_COVERS = 3000;
 const FILES = ['./', 'manifest.json', 'platte.png', 'assets/archivo.woff2', 'assets/jost.woff2', 'assets/bodoni.woff2', 'assets/courier.woff2',
-  'assets/eiche.webp', 'assets/eiche-hoch.webp', 'assets/nussbaum.webp', 'assets/nussbaum-hoch.webp', 'assets/qr.mjs', 'assets/barcode.js', 'assets/barcode.wasm'];
+  'assets/eiche.webp', 'assets/eiche-hoch.webp', 'assets/nussbaum.webp', 'assets/nussbaum-hoch.webp', 'assets/putz.webp', 'assets/qr.mjs', 'assets/barcode.js', 'assets/barcode.wasm'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

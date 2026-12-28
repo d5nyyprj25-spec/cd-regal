@@ -3,7 +3,7 @@
 Private Web-App, die deine Spotify-Alben als CDs in einem Holzregal zeigt: https://d5nyyprj25-spec.github.io/cd-regal/
 
 - `index.html`: die ganze App (Aussehen und Code), ohne Build-Schritt
-- `assets/`: Schriften (Lizenz in `schriften-LICENSE.txt`) und Holzmaserung (hell: Eiche, dunkel: Nussbaum)
+- `assets/`: Schriften (Lizenz in `schriften-LICENSE.txt`) Holzmaserung (hell: Eiche, dunkel: Nussbaum) und Putz für die Wand
 - `assets/barcode.*`: Barcode-Leser (zxing-wasm, Lizenz daneben), wird erst beim Scannen geladen
 - `worker/cd-regal.js`: Code des Cloudflare-Workers
 - `assets/qr.mjs`: erzeugt den QR-Code zum Verbinden ([uqr](https://github.com/unjs/uqr), Lizenz daneben)
@@ -29,7 +29,7 @@ Die Wunschliste ist eine eigene Ansicht. Ihr Link (`?wunsch=…`) ist unabhängi
 ## Zum Stöbern
 
 - **Rückblick** (Knopf oben): meistgehörte Alben, Künstler, Genres und Jahrzehnte. Antippen filtert das Regal
-- **Einstellungen** (Zahnrad oben): Aussehen (Holzregal, Wandbord, Stapel oder Farbwand), Hell oder Dunkel je Gerät, gelikte Songs, Ausgeblendetes, Familie, Geräte verbinden und Sicherung
+- **Einstellungen** (Zahnrad oben): Aussehen (Holz, Wand, Stapel, Farbe oder Kiste zum Durchblättern), Hell oder Dunkel je Gerät, gelikte Songs, Ausgeblendetes, Familie, Geräte verbinden und Sicherung
 - **CD des Tages**: steht vorne auf dem Regal, am liebsten eine, die zwei Monate nicht lief
 - **Regale vergleichen**: im Familienregal nach „Nur bei …“ und „Beide“ filtern, Alben von dort auf den eigenen Merkstapel legen
 - **Nach Jahrzehnt**: Jahre kommen von Spotify und lassen sich in den Album-Einstellungen berichtigen
