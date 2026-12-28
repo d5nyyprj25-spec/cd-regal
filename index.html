@@ -5,8 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CD-Regal">
-<meta name="theme-color" content="#d9dedf" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#1b1f21" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#d9dedf">
+<script>
+// Hell oder dunkel, vor dem ersten Zeichnen. Ohne eigene Wahl entscheidet das Gerät.
+const darkMode=matchMedia('(prefers-color-scheme:dark)');
+function drawTheme(){
+  let t;try{t=JSON.parse(localStorage.getItem('prefs'))?.theme}catch{}
+  const dark=t==='dark'||t!=='light'&&darkMode.matches;
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.querySelector('[name=theme-color]').content=dark?'#1b1f21':'#d9dedf';
+}
+drawTheme();darkMode.addEventListener('change',drawTheme);
+</script>
 <title>CD-Regal</title>
 <link rel="apple-touch-icon" href="platte.png">
 <link rel="icon" href="platte.png">
@@ -20,18 +30,19 @@
 
 /* ---------- Farben: Wand, Karten und Holz ---------- */
 :root{
-  color-scheme:light dark;
+  color-scheme:light;
   --wall:#d9dedf;--card:#f4f6f6;--fill:#c8d0d1;--ink:#1a2022;--soft:#505b5e;--on:#f4f6f6;
   --play:#1ed760;--play-ink:#08240f;
   --sign:#2b1a08;--wood:url(assets/eiche.webp);--wood-up:url(assets/eiche-hoch.webp);--wood-base:#c4975f;
   --shade:#2b160699;--carve:#3b2208;--lit:#ffe9c788;
   --side:16px;--spine:252px;--lp:290px;
 }
-@media(prefers-color-scheme:dark){:root{
+[data-theme=dark]{
+  color-scheme:dark;
   --wall:#1b1f21;--card:#262b2e;--fill:#353c3f;--ink:#eef1f1;--soft:#a3adb0;--on:#1b1f21;
   --sign:#fbeeda;--wood:url(assets/nussbaum.webp);--wood-up:url(assets/nussbaum-hoch.webp);--wood-base:#543726;
   --shade:#0b050399;--carve:#f0d9c4;--lit:#d9a87a55;
-}}
+}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -40,6 +51,7 @@ body:has(dialog[open]){overflow:hidden}
 .wrap{max-width:1080px;margin:0 auto;padding-inline:16px}
 button,input,select,.btn{font:inherit;min-height:48px;border:0;border-radius:10px;padding:10px 16px;background:var(--fill);color:var(--ink)}
 button,select,.btn{cursor:pointer}
+select{-webkit-appearance:none;appearance:none;padding-right:40px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f8b8f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}
 input[type=search]{-webkit-appearance:none;appearance:none}
 input::placeholder{color:var(--soft);opacity:1}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -55,6 +67,8 @@ header{display:flex;align-items:center;gap:8px;padding-top:calc(env(safe-area-in
 h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.02em}
 header div{flex:1;min-width:0}
 h1{overflow-wrap:anywhere}
+header:has(#home:not([hidden])) h1{font-size:26px}
+@media(max-width:374px){header:has(#home:not([hidden])) h1{font-size:19px}#home{padding-inline:12px}}
 #count{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 #tools{position:sticky;top:0;z-index:3;background:var(--wall)}
 #tools .wrap{padding-block:calc(env(safe-area-inset-top)*.6 + 8px) 10px}
@@ -62,13 +76,16 @@ h1{overflow-wrap:anywhere}
 #q{flex:1;min-width:0}
 #filter.active::after{content:"";position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#d8432f;box-shadow:0 0 0 2px var(--fill)}
 #filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-#filters select{width:100%;min-width:0;text-overflow:ellipsis}
-#filters #sort,#filters #likes{grid-column:1/-1}
+#filters select{width:100%;min-width:0}
+#filters #sort,#box[hidden]+#lang{grid-column:1/-1}
+@media(max-width:374px){#filters select{padding-left:12px;padding-right:30px;background-position:right 9px center}}
+@media(min-width:760px){#filters{grid-template-columns:repeat(3,1fr)}#filters #sort,#box[hidden]+#lang{grid-column:auto}#filters:has(#box[hidden]){grid-template-columns:1fr 1fr}}
 #status:not(:empty){margin:6px 0 14px;color:var(--soft);font-size:15px}
 #pull{height:0;overflow:hidden;text-align:center;font-size:22px}
-#setup{max-width:560px;padding-block:8px 24px}
+#setup{max-width:480px;padding-block:8px 24px}
 #setup p{margin:0 0 16px;font-size:18px;max-width:34ch}
-#setup div{display:flex;flex-wrap:wrap;gap:10px}
+#setup div{display:grid;gap:10px}
+#reset{width:100%;margin-bottom:16px}
 
 /* ---------- Möbel ---------- */
 #shelf{max-width:1080px;margin:0 auto}
@@ -177,12 +194,13 @@ h1{overflow-wrap:anywhere}
 .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--fill)}
 .seg button{flex:1;min-width:0;min-height:44px;padding:6px 8px;background:none;border-radius:9px;font-weight:600;white-space:nowrap}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--on)}
-#kinds{padding-bottom:16px}#kinds .seg{max-width:460px}
+#kinds{padding-bottom:16px}
 #scan .seg{margin:14px 0}
 #wishbar{padding-block:2px 18px}
 #wishbar p{margin:0 0 12px;color:var(--soft);max-width:60ch}
 #wishbar>div{display:flex;flex-wrap:wrap;gap:8px}
-#wishbar input{flex:1 1 150px;min-width:0}
+#wishbar>div>*{flex:1 1 150px;min-width:0}
+@media(min-width:760px){#wishbar{display:flex;align-items:center;justify-content:space-between;gap:24px}#wishbar p{margin:0}#wishbar>div{flex:none}#wishbar>div>*{flex:none}}
 
 /* ---------- Stimmungen ---------- */
 #picks{max-width:1080px;margin:0 auto 30px}
@@ -207,7 +225,7 @@ h1{overflow-wrap:anywhere}
 /* Merkstapel: liegende CDs oben auf dem Möbel */
 #compare{padding-block:2px 16px}
 #pile{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:6px 26px 0;display:flex;align-items:flex-end;gap:16px}
-#pile .stack{gap:1px;grid-template-columns:minmax(0,1fr)}
+#pile .stack{gap:1px;grid-template-columns:minmax(0,1fr);min-height:104px;align-content:end}
 #pile .stack button{min-height:34px;padding:0 16px;font-size:14px;gap:10px;text-align:left}
 #pile .stack button:nth-child(3n+1){margin-left:5px;margin-right:-5px}
 #pile .stack button:nth-child(3n){margin-left:-4px;margin-right:4px}
@@ -218,10 +236,16 @@ h1{overflow-wrap:anywhere}
 #pile p{margin:0 0 6px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft)}
 #pile p button{min-height:44px;padding:6px 12px;font-size:14px}
 /* CD des Tages: steht mit der Vorderseite auf dem Regal */
-.day{flex:none;display:flex;flex-direction:column-reverse;gap:8px;min-height:0;padding:0;background:none;border-radius:3px;text-align:left}
-.day .jewel{flex:none;width:112px}
+.day{flex:none;display:flex;flex-direction:column-reverse;gap:6px;min-height:0;padding:0;background:none;border-radius:3px;text-align:left}
+.day .jewel{flex:none;width:118px}
 .day small{font-size:14px;color:var(--soft)}
 .day:not(.alone) b,.day:not(.alone) span span{display:none}
+.day:not(.alone) small{display:flex;align-items:center;min-height:44px}
+@media(min-width:760px){
+  #pile{justify-content:space-between}#pile .heap{flex:0 1 480px}
+  .day:not(.alone){flex:0 1 480px;min-width:0;flex-direction:row;align-items:center;gap:16px}
+  .day:not(.alone) :is(b,span span){display:block}.day:not(.alone) small{display:block;min-height:0}
+}
 .day.alone{flex:1;min-width:0;flex-direction:row;align-items:center;gap:16px}
 .day.alone>span:last-child{min-width:0;padding-bottom:8px}
 .day b,.day span span,.day small{display:block;overflow-wrap:anywhere}
@@ -236,8 +260,28 @@ dialog h3{margin:0 0 6px;font-size:18px}
 .form label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
 .form input{width:100%;min-width:0;font-size:16px}
 .note:empty{display:none}
-.opt{display:flex;align-items:center;gap:12px;min-height:48px}
-.opt input{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--ink)}
+/* Liste aus Zeilen: Schalter, Auswahl, Aufklappen */
+.list{border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--fill) 55%,var(--card))}
+.list>*+*{border-top:1px solid color-mix(in srgb,var(--soft) 24%,transparent)}
+.list>:is(button,label),.list summary{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 16px;border-radius:0;background:none;color:var(--ink);font-size:16px;line-height:1.3;text-align:left;cursor:pointer}
+.list :focus-visible{outline-offset:-3px}
+.list .t{flex:1 1 auto;min-width:0}
+.list small{flex:0 1 auto;color:var(--soft);font-size:15px;text-align:right}
+.list .go{flex:none;width:9px;height:9px;margin:0 3px 0 -2px;border:solid var(--soft);border-width:2.4px 2.4px 0 0;transform:rotate(45deg);transition:transform .2s}
+.list summary{list-style:none}.list summary::-webkit-details-marker{display:none}
+.list [open]>summary .go{transform:rotate(135deg)}
+.list details>:not(summary){margin:2px 16px 16px}
+.list label>select,.list label>input:not(.away){flex:1 1 40%;width:auto;min-width:0;min-height:44px;margin:-4px -12px -4px 0;padding-left:0;background-color:transparent;color:var(--soft);font-size:16px;text-align:right;text-align-last:right}
+.list label{position:relative}.list label:focus-within:has(.away){outline:3px solid var(--ink);outline-offset:-3px}
+.list label>select{flex:1 0 auto;max-width:65%;padding-right:32px;background-position:right 10px center}
+.list label>input:not(.away){padding-right:12px;border-radius:8px}
+.switch::after{content:"";flex:none;width:50px;height:30px;border-radius:99px;background:radial-gradient(circle closest-side,#fff 88%,#fff0) 3px 50%/24px 24px no-repeat,color-mix(in srgb,var(--soft) 50%,var(--card));transition:background-position .2s,background-color .2s}
+.switch[aria-checked=true]::after{background-position:23px 50%;background-color:#1a9a4c}
+#settings h2{padding-right:52px}#settings h3{margin:24px 0 8px;font-size:16px}
+#settings h2+.note:empty+h3{margin-top:14px}
+#settings .note{margin:12px 0 0;font-weight:600}
+#settings .form{margin:12px 0 0}#settings .form p{margin:0}
+#settings .seg{margin-top:14px}#settings .seg button{flex:1 0 auto}
 #family h2{margin-bottom:16px}
 #family .note,#scan .note,#sync .note{margin:0 0 14px;color:var(--ink);font-weight:600}
 .cam{position:relative;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:4/3;margin-bottom:14px}
@@ -262,7 +306,7 @@ label.btn{position:relative;font-size:16px;color:var(--ink)}label.btn:focus-with
 .result{padding:16px;border-radius:12px;background:var(--fill)}.result b{display:block;font-size:19px;line-height:1.25}#scan .result p{margin:6px 0 0}
 /* Rückblick: ruhige Kacheln. Die eine Farbe der Diagramme kommt vom Cover des meistgehörten Albums. */
 #stats{--bar:var(--ink);--tone:.52;max-height:94dvh;background:var(--wall)}
-@media(prefers-color-scheme:dark){#stats{--tone:.74}}
+[data-theme=dark] #stats{--tone:.74}
 @supports(color:oklch(from red l c h)){#stats{--bar:oklch(from var(--c) var(--tone) min(c,.13) h)}}
 .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .bento>*{min-width:0;padding:16px;border-radius:16px;background:var(--card)}
@@ -303,7 +347,7 @@ label.btn{position:relative;font-size:16px;color:var(--ink)}label.btn:focus-with
 }
 @keyframes up{from{transform:scaleY(0)}}@keyframes along{from{transform:scaleX(0)}}
 @media(max-width:374px){.ring{display:none}h1{font-size:24px}header{gap:6px}}
-@media(min-width:760px){#stats{max-width:940px;padding-inline:28px}.bento{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bento>:is(.wide,:not(.big)){grid-column:span 2}.bento .best{grid-row:span 2;align-content:center}.best .jewel{max-width:210px}.bento>*{padding:20px}}
+@media(min-width:760px){#stats{max-width:940px;padding-inline:28px}.bento{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bento>:is(.wide,:not(.big)){grid-column:span 2}.bento .best{grid-row:span 2;align-content:center}.best .jewel{max-width:210px}.bento>*{padding:20px}.bento>.full{grid-column:1/-1}}
 .hits img{width:48px;height:48px;border-radius:4px;flex:none}
 .hits span{min-width:0}.hits b{display:block}
 
@@ -329,10 +373,7 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 #added small{margin-top:3px;font-size:14px;line-height:1.3;opacity:.8}
 #added button{flex:none;min-height:44px;padding:6px 10px;background:none;color:inherit;font-size:15px;font-weight:700}
 @keyframes drop{from{transform:translateY(-130%)}}@keyframes pop{from{transform:scale(0)}}
-footer{padding-top:40px}
-footer>div{display:flex;flex-wrap:wrap;gap:8px}
-footer button{font-size:15px}
-#ghmsg{margin:12px 0 0;color:var(--soft);font-size:14px}
+#ghmsg{margin:20px 0 0;color:var(--soft);font-size:15px;text-align:center}
 #ver{background:none;color:var(--soft);font-size:14px;padding-inline:0;margin-top:8px}
 
 /* ---------- Aussehen: alles außer „Holzregal“ kommt ohne Möbel aus ---------- */
@@ -349,7 +390,7 @@ footer button{font-size:15px}
 :root:not([data-look=holz]) #pile{margin-bottom:22px}
 /* Wandbord: schmale Bretter direkt an der Wand */
 [data-look=wand]{--shelf:linear-gradient(#fff,#e3e8ea)}
-@media(prefers-color-scheme:dark){[data-look=wand]{--shelf:linear-gradient(#5b6468,#414a4e)}}
+[data-look=wand][data-theme=dark]{--shelf:linear-gradient(#5b6468,#414a4e)}
 [data-look=wand] .board{height:8px;margin-inline:-6px;padding:0;border-radius:1px;background:var(--shelf)!important;box-shadow:0 1px 0 #0003,0 9px 12px -3px #0005}
 [data-look=wand] .rack .bay{padding-bottom:22px}
 [data-look=wand] .front .bay{padding-bottom:8px}
@@ -389,17 +430,14 @@ footer button{font-size:15px}
 [data-look=farbe] .fronts .jewel::before,[data-look=farbe] .fronts .jewel::after{display:none}
 [data-look=farbe] .mix{aspect-ratio:1;border-radius:0}
 /* Auswahl */
-#looks,#sync{--c:var(--card)}
+#settings,#sync{--c:var(--card)}
 #sync h2{padding-right:52px}#sync p{margin:6px 0 18px;color:var(--soft)}
 #sync .qr{display:block;width:min(70%,240px);margin:4px auto 0;border-radius:12px;background:#fff}
 #sync .code{font:600 19px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);text-align:center;max-width:16ch;margin:12px auto 16px;user-select:all;-webkit-user-select:all}
-#looks h2{padding-right:52px;margin-bottom:18px}
-.looks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.looks button{display:block;padding:8px 8px 10px;text-align:left;border-radius:12px}
-.looks button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
-.looks svg{display:block;width:100%;border-radius:7px;margin-bottom:8px}
-.looks b,.looks span{display:block}.looks span{font-size:14px;line-height:1.3;color:var(--soft)}
-#lookbtn{grid-column:1/-1}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.looks button{min-height:0;padding:0;background:none;font-size:13px;line-height:1.2;text-align:center}
+.looks svg{display:block;width:100%;margin-bottom:7px;border-radius:8px}
+.looks [aria-pressed=true]{font-weight:700}.looks [aria-pressed=true] svg{outline:3px solid var(--ink);outline-offset:2px}
 
 /* ---------- Geöffnete CD ---------- */
 dialog{width:100%;max-width:520px;max-height:92dvh;margin:auto auto 0;padding:0 20px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;color:var(--ink);overflow:hidden auto;overflow-wrap:anywhere;overscroll-behavior:contain;
@@ -410,8 +448,9 @@ dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheet{from{transform:translateY(100%)}}
 @media(min-width:760px){dialog{margin:auto;border-radius:22px}@keyframes sheet{from{transform:translateY(40px);opacity:0}}}
 .keep{width:100%;margin-top:10px}
-.grip{width:40px;height:5px;border-radius:9px;background:#fff;opacity:.6;margin:10px auto 18px;box-shadow:0 0 0 1px #0003}
-.close{position:absolute;z-index:2;top:12px;right:12px;width:44px;min-height:44px;border-radius:50%;background:#0006;color:#fff}
+.grip{width:40px;height:5px;border-radius:9px;background:var(--ink);opacity:.28;margin:10px auto 18px}
+.close{position:absolute;z-index:2;top:12px;right:12px;width:44px;min-height:44px;border-radius:50%;background:var(--fill)}
+#case>.close{background:#0006;color:#fff}#case>.grip{background:#fff;opacity:.6;box-shadow:0 0 0 1px #0003}
 .stage{position:relative;width:min(66%,280px);margin:0 0 24px 5%}
 .stage .jewel{box-shadow:0 0 0 .5px #fff5,0 16px 30px #0008}
 .disc{position:absolute;top:3%;right:2%;height:94%;aspect-ratio:1;border-radius:50%;box-shadow:0 6px 16px #0007;
@@ -427,12 +466,9 @@ dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
 dialog h2{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
 dialog .artist{margin:4px 0 18px;font-size:18px}
 dialog .meta{margin:8px 0 18px;color:var(--soft);font-size:15px}
-.menu{display:grid;gap:10px;padding:16px;margin-bottom:16px;border-radius:12px;background:color-mix(in srgb,var(--fill) 45%,var(--card))}
-.menu h3{margin:4px 0 -4px;font-size:14px;font-weight:400;color:var(--soft)}
-.menu .meta{margin:0}
-.menu label:not(.btn){display:grid;gap:4px;font-size:14px;color:var(--soft)}
-.menu .note{margin:0;font-weight:600;color:var(--ink)}.menu .hits{margin:0}.menu .hits:empty{display:none}
-.menu select,.menu input{width:100%;min-width:0;font-size:16px;color:var(--ink)}
+.menu{display:grid;gap:12px;margin-bottom:16px}
+.menu .meta,.menu .note{margin:0}.menu .note{font-weight:600}.menu .hits{margin:0}.menu .hits:empty{display:none}
+.menu .mine{width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips:empty{display:none}
 .chip{min-height:40px;padding:6px 14px;font-size:15px}
@@ -454,7 +490,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
   <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
   <symbol id="i-mix" viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.3 4-3M13.5 10c1-1.7 2.2-3 4-3H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
-  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c.5-3.7 3-5.5 6.500-5.5s6 1.800 6.500 5.5M15.5 4.800a3.5 3.5 0 0 1 0 6.400M18 14.5c2 .7 3.200 2.400 3.5 5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></symbol>
   <symbol id="i-stats" viewBox="0 0 24 24"><path stroke-width="3.4" d="M5 19v-6M12 19V5M19 19v-9"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -468,7 +504,7 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
   <div><h1 id="title">CD-Regal</h1><span id="count"></span></div>
   <button id="home" hidden>Mein Regal</button>
   <button id="statsbtn" class="square" aria-label="Rückblick" title="Rückblick" aria-haspopup="dialog" hidden><svg class="ic"><use href="#i-stats"/></svg></button>
-  <button id="familybtn" class="square" aria-label="Familie und Teilen" aria-haspopup="dialog" hidden><svg class="ic"><use href="#i-people"/></svg></button>
+  <button id="setbtn" class="square" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog" hidden><svg class="ic"><use href="#i-gear"/></svg></button>
   <button id="addbtn" class="square" aria-label="Echte CD eintragen" aria-haspopup="dialog" hidden><svg class="ic"><use href="#i-plus"/></svg></button>
 </header>
 <section id="setup" class="wrap">
@@ -484,8 +520,6 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
     <select id="sort" aria-label="Sortierung"><option value="az">Sortiert von A bis Z</option><option value="genre">Nach Genre</option><option value="decade">Nach Jahrzehnt</option><option value="new">Neu hinzugefügt</option><option value="often">Oft gehört</option><option value="old">Lange nicht gehört</option></select>
     <select id="box" aria-label="Fach"></select>
     <select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select>
-    <select id="likes" aria-label="Welche Alben ins Regal kommen"><option value="0">Nur gespeicherte Alben</option><option value="1">Dazu Alben ab 1 gelikten Song</option><option value="3">Dazu Alben ab 3 gelikten Songs</option><option value="5">Dazu Alben ab 5 gelikten Songs</option><option value="8">Dazu Alben ab 8 gelikten Songs</option></select>
-    <button id="lookbtn"></button>
   </div>
 </div></div>
 <div id="pull" aria-hidden="true">↓</div>
@@ -503,15 +537,11 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
   <button data-v="wish" aria-pressed="false">Wünsche</button>
   <button id="moodbtn" aria-haspopup="dialog" aria-pressed="false">Stimmung</button>
 </nav>
-<footer class="wrap">
-  <div id="foot" hidden><button id="syncbtn">Geräte verbinden</button><button id="hidden">Ausgeblendete</button><button id="save">Daten sichern</button><button id="restore">Sicherung laden</button><input type="file" id="file" accept=".json" hidden></div>
-  <p id="ghmsg" role="status"></p>
-  <button id="ver">Version 8.2, App aktualisieren</button>
-</footer>
+<input type="file" id="file" accept=".json" hidden>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
 <dialog id="family" tabindex="-1" aria-labelledby="family-title"></dialog>
-<dialog id="looks" tabindex="-1" aria-labelledby="looks-title"></dialog>
+<dialog id="settings" tabindex="-1" aria-labelledby="settings-title"><p id="ghmsg" role="status"></p></dialog>
 <dialog id="sync" tabindex="-1" aria-labelledby="sync-title"></dialog>
 <dialog id="stats" tabindex="-1" aria-labelledby="stats-title"></dialog>
 <dialog id="scan" tabindex="-1" aria-labelledby="scan-title"></dialog>
@@ -941,7 +971,7 @@ function openSync(message='',typed=''){
       if(!sure){sure=true;kill.textContent='Wirklich ungültig machen?';return}
       run(kill,async()=>{await codeCall('/code','DELETE','Bearer '+used);dropCode(used);openSync('Der Code ist ungültig. Es kann eine Minute dauern, bis das überall gilt.')});
     };
-    parts.push(el('p','','Öffne die App auf dem anderen Gerät, tippe dort auf „Ich habe einen Code“ und scanne diesen QR-Code oder gib den Code ein. Ist dort schon ein Regal zu sehen, geht es ganz unten über „Geräte verbinden“.'),pic,el('p','code',pretty(used)),
+    parts.push(el('p','','Öffne die App auf dem anderen Gerät, tippe dort auf „Ich habe einen Code“ und scanne diesen QR-Code oder gib den Code ein. Ist dort schon ein Regal zu sehen, geht es in den Einstellungen über „Geräte verbinden“.'),pic,el('p','code',pretty(used)),
       el('div','form',copy),el('p','','Bewahre den Code gut auf: Wer ihn kennt, kann dein Regal sehen und ändern. An dein Spotify-Konto kommt man damit nicht.'),el('div','form',leave,kill));
   }else{
     if(tok){
@@ -951,7 +981,7 @@ function openSync(message='',typed=''){
         store.set('owner',d.code);store.set('open',d.open?d.code:null);setCode(d.code);sync();await pushLibrary();openSync('Dein Code ist fertig.');
       });
       parts.push(el('p','','Mit einem Code siehst du dein Regal auch auf anderen Geräten. Dort brauchst du keine Spotify-Anmeldung. Deine Albumliste liegt dafür im Online-Speicher.'),el('div','form',make),el('h3','','Ich habe schon einen Code'));
-    }else parts.push(el('p','','Den Code findest du auf deinem anderen Gerät ganz unten unter „Geräte verbinden“.'));
+    }else parts.push(el('p','','Den Code findest du auf deinem anderen Gerät in den Einstellungen unter „Geräte verbinden“.'));
     const input=el('input'),go=el('button',tok?'':'main','Verbinden'),scan=el('button','','QR-Code scannen'),cam=el('div','cam square-cam');
     input.value=typed;input.placeholder='Code eingeben';input.setAttribute('aria-label','Code');input.autocomplete='off';input.spellcheck=false;input.autocapitalize='characters';cam.hidden=true;
     const join=text=>run(go,async()=>{
@@ -978,7 +1008,7 @@ function openSync(message='',typed=''){
   }
   sheet('sync','Geräte verbinden',note,...parts).onclose=()=>{stopSync();$('sync').replaceChildren();redraw()};
 }
-$('syncbtn').onclick=$('hascode').onclick=()=>openSync();
+$('hascode').onclick=()=>openSync();
 
 /* ===== Einordnen: Fächer, Sprache, Genre, Hörspiele ===== */
 const AUDIO=/h(ö|oe)rspiel|h(ö|oe)rbuch|\bfolge \d|bibi (&|und) tina|bibi blocksberg|benjamin blümchen|die drei (\?\?\?|!!!)|tkkg|sherlock holmes(?!.*(soundtrack|score|motion picture))/i;
@@ -1149,7 +1179,7 @@ function openMoods(){
   const close=el('button','square close',icon('close')),title=el('h2','','Wonach ist dir?');
   close.setAttribute('aria-label','Schließen');close.onclick=()=>dlg.close();title.id='moods-title';
   const rows=Object.entries(MOODS).map(([m,[c,i]])=>{
-    const n=base.filter(a=>moodsOf(a).includes(m)).length,b=el('button','',m,el('span','',amount(n)));
+    const n=base.filter(a=>moodsOf(a).includes(m)).length,b=el('button','',m,n?el('span','',amount(n)):null);
     b.style.setProperty('--c',c);b.style.setProperty('--i',i);b.onclick=()=>setMood(m);return b;
   });
   const any=el('button','main any','Egal, zieh mir welche');any.onclick=()=>setMood('*');
@@ -1448,21 +1478,27 @@ function announce({head,name,extra='',img,lp,undo}){
   wait(extra?8000:5000);
 }
 let drawnWidth=0;
+// Titel und Knöpfe oben. Aus Familienregal und Ausgeblendetem führt „Mein Regal“ zurück.
+function drawHead(wishes){
+  const away=!!guest||showHidden;
+  $('title').textContent=guest?(wishes?'Wünsche von ':'Regal von ')+guest.name:wishes?'Wünsche':showHidden?'Ausgeblendet':'CD-Regal';
+  $('home').hidden=!away;$('statsbtn').hidden=away;$('setbtn').hidden=showHidden;
+  $('addbtn').hidden=demo||away||!store.get('tok');
+}
 function render(){
   const look=drawLook();
   arrange();mixed=!wishing()&&albums.some(a=>hasLp(a)&&!isHidden(a));
   const wishes=wishing();
-  $('filter').hidden=$('hidden').hidden=wishes;$('addbtn').setAttribute('aria-label',wishes?'Wunsch eintragen':'Eintragen, was du wirklich besitzt');
+  $('filter').hidden=wishes;drawHead(wishes);$('addbtn').setAttribute('aria-label',wishes?'Wunsch eintragen':'Eintragen, was du wirklich besitzt');
   $('wishbar').hidden=!wishes;
   if(wishes)return drawWishes();
-  drawKinds();drawCompare();fillBoxes();$('likes').value=String(opts.likes??3);guessLangs();
+  drawKinds();drawCompare();fillBoxes();guessLangs();
   const sort=$('sort').value,covers=view==='covers',groupOf={genre,decade}[sort]||(()=>''),letters=sort==='az';
   const filtered=!!(only||$('q').value||$('box').value||$('lang').value||feeling&&feeling!=='*'||versus);
   $('filter').classList.toggle('active',sort!=='az'||!!$('box').value||!!$('lang').value);
   const list=matches(showHidden).sort((a,b)=>(SORT[sort]?.(a,b)||0)||byName(a,b));
   const total=albums.filter(a=>isHidden(a)===showHidden&&ofKind(a)).length;
   $('count').textContent=albums.length?(filtered?list.length+' von ':'')+amount(total)+(showHidden?' ausgeblendet':''):'';
-  $('hidden').textContent=showHidden?'Zurück zum Regal':'Ausgeblendete ('+albums.filter(isHidden).length+')';
   $('reset').hidden=!!list.length||!filtered;
   drawnWidth=$('shelf').clientWidth;
   drawPicks(list);drawPile();
@@ -1584,7 +1620,7 @@ async function sendLink(title,url,tell){
 }
 // Knöpfe hinter den drei Punkten eines eigenen Wunsches
 function wishMenu(a,dlg){
-  const got=el('button','main'),off=el('button','','Von der Wunschliste nehmen'),before=wish[a.id];
+  const got=el('button','main'),off=line('Von der Wunschliste nehmen','',null,false),before=wish[a.id];
   const [form]=select('Gewünscht als',[['CD',''],['Schallplatte','1']],a.lp?'1':'',v=>{a.lp=!!v;wish[a.id]={...wish[a.id],lp:a.lp};changed('wish');label()});
   const label=()=>got.textContent='Habe ich jetzt als '+thing(a.lp);label();
   const back=()=>{wish[a.id]=before;changed('wish')};
@@ -1596,7 +1632,7 @@ function wishMenu(a,dlg){
     toast('Steht jetzt im Regal: '+a.name,()=>{if(had===undefined)delete own[box][a.id];else own[box][a.id]=had;changed(box);back();redraw()});
   };
   off.onclick=()=>{delete wish[a.id];changed('wish');dlg.close();toast('Von der Wunschliste genommen: '+a.name,()=>{back();redraw()})};
-  return el('div','menu',form,got,off);
+  return el('div','menu',got,el('div','list',form,off));
 }
 // Reicht zum Anzeigen, Titel und Jahr lädt die App später nach
 function knowAlbum(a){
@@ -1631,7 +1667,7 @@ function giftBox(a){
 /* ===== Geöffnete CD ===== */
 function select(label,options,value,onchange){
   const s=el('select');s.append(...options.map(([t,v])=>new Option(t,v)));s.value=value;s.onchange=()=>onchange(s.value);
-  return [el('label','',label,s),s];
+  return [el('label','',el('span','t',label),s),s];
 }
 function open_(a){
   const dlg=$('case');if(dlg.open)return;
@@ -1651,21 +1687,21 @@ function open_(a){
     chips.replaceChildren(...mine.map(n=>chip(n,true)),...allTags().filter(n=>!mine.includes(n)).map(n=>chip(n,false)));
     names.replaceChildren(...allTags().map(n=>new Option(n)));
   };
-  const save=list=>{if(list.length)fach[a.id]=list;else delete fach[a.id];changed('fach');drawChips()};
+  const save=list=>{if(list.length)fach[a.id]=list;else delete fach[a.id];changed('fach');drawChips();tagText()};
   const add=()=>{const n=input.value.trim();input.value='';if(n&&!tags(a.id).includes(n))save([...tags(a.id),n])};
   ok.onclick=add;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
   drawChips();
 
   // Genre und Sprache
-  const cur=genre(a),mine=el('input');mine.placeholder='Eigenes Genre';mine.setAttribute('aria-label','Eigenes Genre');mine.hidden=true;
+  const cur=genre(a),mine=el('input');mine.className='mine';mine.placeholder='Eigenes Genre';mine.setAttribute('aria-label','Eigenes Genre');mine.hidden=true;
   const setGenre=v=>{if(v){myg[a.id]=v;changed('myg')}};
   const [genreRow]=select('Genre',[...[...new Set([cur,...GENRES])].map(g=>[g,g]),['Anderes …','*']],cur,v=>{mine.hidden=v!=='*';if(v==='*')mine.focus();else setGenre(v)});
   mine.onchange=()=>setGenre(mine.value.trim());
   guessLangs();
-  const [langRow]=select('Sprache des Künstlers',[['Deutsch','de'],['Englisch','en'],['Andere oder unklar','?']],langOf(a),v=>{langs[a.artist]=v;changed('langs')});
+  const [langRow]=select('Sprache',[['Deutsch','de'],['Englisch','en'],['Andere','?']],langOf(a),v=>{langs[a.artist]=v;changed('langs')});
 
   // Neuauflagen tragen bei Spotify oft das Jahr der Neuauflage
-  const year=el('input'),yearRow=el('label','','Erscheinungsjahr',year);
+  const year=el('input'),yearRow=el('label','',el('span','t','Erscheinungsjahr'),year);
   year.inputMode='numeric';year.maxLength=4;year.value=yearOf(a)||'';year.placeholder='z. B. 1984';
   year.onchange=()=>{
     const y=+year.value;
@@ -1675,7 +1711,7 @@ function open_(a){
   };
 
   // Ausblenden
-  const hideBtn=(text,key,val)=>{const b=el('button','',text);b.onclick=()=>{if(key===null){delete cds[a.id];delete lps[a.id];delete stack[a.id];changed('cds','lps','stack')}else{hide[key]=val;changed('hide')}dlg.close()};return b};
+  const hideBtn=(text,key,val)=>{const b=line(text,'',null,false);b.onclick=()=>{if(key===null){delete cds[a.id];delete lps[a.id];delete stack[a.id];changed('cds','lps','stack')}else{hide[key]=val;changed('hide')}dlg.close()};return b};
   const hideRow=isHidden(a)?[hideBtn('Wieder ins Regal stellen',a.id,false)]:[hideBtn('Album ausblenden',a.id,true),hideBtn('Alles von '+a.artist+' ausblenden','artist:'+a.artist,true)];
 
   // Stimmung, höchstens zwei
@@ -1684,18 +1720,16 @@ function open_(a){
     const now=moodsOf(a);
     feel.replaceChildren(...Object.keys(MOODS).map((m,i)=>{
       const on=now.includes(m),c=el('button',on?'chip on':'chip',m);c.setAttribute('aria-pressed',on);
-      c.onclick=()=>{mood[a.id]=on?now.filter(x=>x!==m):[...now,m].slice(-2);changed('mood');drawFeel();feel.children[i].focus()};
+      c.onclick=()=>{mood[a.id]=on?now.filter(x=>x!==m):[...now,m].slice(-2);changed('mood');drawFeel();feelText();feel.children[i].focus()};
       return c;
     }));
   };
   if(!guest)drawFeel();
+  const fold=(text,value,...kids)=>{const v=el('small','',value()),d=el('details','',el('summary','',el('span','t',text),v,el('span','go')),...kids);return [d,()=>v.textContent=value()]};
+  const [feelRow,feelText]=fold('Stimmung',()=>moodsOf(a).join(', ')||'Keine',feel),[tagRow,tagText]=fold('Fächer',()=>tags(a.id).join(', ')||'Keine',chips,el('div','addrow',input,ok,names));
 
   // Merkstapel und echte CD
-  const toggle=(name,on,off)=>{
-    const b=el('button'),draw=()=>b.textContent=a.id in own[name]?off:on;
-    b.onclick=()=>{if(a.id in own[name])delete own[name][a.id];else own[name][a.id]=Date.now();changed(name);draw()};
-    draw();return b;
-  };
+  const toggle=(name,text)=>flip(text,()=>a.id in own[name],()=>{if(a.id in own[name])delete own[name][a.id];else own[name][a.id]=Date.now();changed(name)});
   const pileBtn=el('button','square pilebtn'),drawPileBtn=()=>{
     const on=a.id in stack;
     pileBtn.replaceChildren(icon(on?'piled':'pile'));pileBtn.setAttribute('aria-pressed',on);
@@ -1704,19 +1738,18 @@ function open_(a){
   pileBtn.onclick=()=>{if(a.id in stack)delete stack[a.id];else stack[a.id]=Date.now();changed('stack');drawPileBtn()};
   drawPileBtn();
   // Eine von Hand eingetragene CD oder Platte lässt sich umtragen, falls sie falsch gelandet ist
-  const swap=el('button','',a.id in cds?'Ist eine Schallplatte':'Ist eine CD');
+  const swap=line(a.id in cds?'Ist doch eine Schallplatte':'Ist doch eine CD','',null,false);
   swap.onclick=()=>{const from=boxOf(!(a.id in cds)),to=boxOf(a.id in cds);own[to][a.id]=own[from][a.id];delete own[from][a.id];changed('cds','lps');dlg.close()};
-  const real=a.manual?[swap,hideBtn('Eintrag löschen',null)]:[toggle('cds','Habe ich als echte CD','Doch keine echte CD'),toggle('lps','Habe ich als Schallplatte','Doch keine Schallplatte')];
-  const wishBtn=el('button'),drawWish=()=>wishBtn.textContent=a.id in wish?'Von der Wunschliste nehmen':'Auf die Wunschliste';
-  wishBtn.onclick=()=>{if(a.id in wish){delete wish[a.id];changed('wish')}else addWish(a.id,a,a.id in cds||!(a.id in lps)&&!!prefs.lp);drawWish()};drawWish();
+  const real=a.manual?[swap]:[toggle('cds','Habe ich als CD'),toggle('lps','Habe ich als Schallplatte')];
+  const wishBtn=flip('Auf der Wunschliste',()=>a.id in wish,()=>{if(a.id in wish){delete wish[a.id];changed('wish')}else addWish(a.id,a,a.id in cds||!(a.id in lps)&&!!prefs.lp)});
 
   // CDs ohne Spotify: Cover selbst fotografieren oder das Album später bei Spotify zuordnen
   const extra=[];
   if(a.manual&&!guest&&!a.away){
-    const photo=el('label','btn'),file=el('input','away'),find=el('button','','Bei Spotify suchen'),info=el('p','note'),hits=el('div','hits');
+    const photo=el('label'),file=el('input','away'),find=line('Bei Spotify suchen','',null),info=el('p','note'),hits=el('div','hits');
     info.setAttribute('role','status');file.type='file';file.accept='image/*';
     const run=async(b,job)=>{b.disabled=true;try{await job()}catch(e){info.textContent=e.message}b.disabled=false};
-    const label=()=>photo.replaceChildren(a.img?'Cover neu fotografieren':'Cover fotografieren',file);label();
+    const label=()=>photo.replaceChildren(el('span','t',a.img?'Cover neu fotografieren':'Cover fotografieren'),el('span','go'),file);label();
     file.onchange=()=>{const f=file.files[0];file.value='';if(f)run(file,async()=>{
       info.textContent='Bild wird gespeichert …';
       const url=await savePhoto(f);
@@ -1735,7 +1768,7 @@ function open_(a){
         b.onclick=()=>{const undo=linkCd(a.id,d);dlg.close();toast('Mit Spotify verknüpft: '+d.name,()=>{undo();redraw()})};return b;
       }));
     });
-    extra.push(photo,find,info,hits);
+    extra.push(el('div','list',photo,find),info,hits);
   }
 
   const day=!guest&&a.added?new Date(a.added).toLocaleDateString('de-DE'):'';
@@ -1768,7 +1801,7 @@ function open_(a){
       Object.assign(a,{tracks:cdinfo[a.id].tracks,ids:cdinfo[a.id].ids});fill();
     }).catch(()=>{});
   }
-  const menu=a.wish&&!guest?wishMenu(a,dlg):el('div','menu',el('p','meta',meta),...extra,...real,wishBtn,el('h3','','Stimmung, höchstens zwei'),feel,genreRow,mine,yearRow,langRow,el('h3','','Fächer'),chips,el('div','addrow',input,ok,names),...hideRow);menu.hidden=true;
+  const menu=a.wish&&!guest?wishMenu(a,dlg):el('div','menu',el('div','list',...real,wishBtn),...extra,el('div','list',feelRow,genreRow,yearRow,langRow,tagRow),mine,el('div','list',...hideRow,a.manual?hideBtn('Eintrag löschen',null):null),el('p','meta',meta));menu.hidden=true;
   more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden)};
   if(guest||a.away)more.hidden=pileBtn.hidden=true;
   if(a.wish){pileBtn.hidden=true;keep=guest&&!ownLink()?giftBox(a):null}
@@ -1851,6 +1884,9 @@ function openStats(first){
   if(people.length)cards.push(card(lead.length||noGenre?'':'wide','Künstler',el('div','rows who',...people.map(([name,list])=>
     show(el('button','',art(list[0]),el('span','',name),el('small','',num(list.length))),name,list,a=>a.artist===name)))));
 
+  // Ab zwei Spalten: eine einzelne letzte Karte geht über die ganze Breite
+  const small=cards.filter(c=>!c.classList.contains('best')&&!c.classList.contains('big'));
+  if(small.length&&small.length%2===0)small.at(-1).classList.add('full');
   const dlg=sheet('stats','Rückblick',el('div','bento',...cards));
   dlg.classList.toggle('grow',!!first);
   if(one)paint(dlg,one);else dlg.style.removeProperty('--c');
@@ -1867,22 +1903,19 @@ $('statsbtn').onclick=async()=>{
 /* ===== Bedienung ===== */
 function show(){
   $('setup').hidden=true;$('tools').hidden=$('nav').hidden=false;
-  $('foot').hidden=$('familybtn').hidden=demo||!!guest;$('statsbtn').hidden=!!guest;$('addbtn').hidden=demo||!!guest||!store.get('tok');$('home').hidden=!guest;
+  drawHead(wishing());
   $('nav').hidden=!!guest?.wish;$('nav').querySelector('[data-v=wish]').hidden=!!guest;
 }
-$('likes').onchange=()=>{opts.likes=+$('likes').value;changed('opts');render()};
 function remember(){if(view!=='wish')prefs.view=view;if(!guest)prefs.sort=$('sort').value;store.set('prefs',prefs)}
 $('q').oninput=render;
 $('box').onchange=$('lang').onchange=render;
 $('sort').onchange=()=>{remember();render();if($('sort').value==='genre')loadGenres();if(needYears()&&store.get('tok'))refresh(true)};
 $('filter').onclick=()=>{const f=$('filters');f.hidden=!f.hidden;$('filter').setAttribute('aria-expanded',!f.hidden)};
 $('reset').onclick=()=>{versus='';only=null;$('q').value=$('box').value=$('lang').value='';setMood('')};
-$('hidden').onclick=()=>{feeling='';showHidden=!showHidden;render();scrollTo(0,0)};
-$('ver').onclick=async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()};
 const viewButtons=document.querySelectorAll('nav [data-v]');
 function setView(v){view=v;viewButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 viewButtons.forEach(b=>b.onclick=()=>{setView(b.dataset.v);remember();render();scrollTo(0,0)});
-for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('looks'),$('sync'),$('stats')]){
+for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('settings'),$('sync'),$('stats')]){
   dlg.onclick=e=>{
     if(e.target!==dlg)return;
     const r=dlg.getBoundingClientRect();
@@ -1905,7 +1938,7 @@ function drag(node,canStart,move,end){
 drag(document,e=>!document.querySelector('dialog[open]')&&!guest&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
   d=>{$('pull').style.height=Math.min(d/2,60)+'px';$('pull').textContent=d>110?'↻':'↓'},
   d=>{$('pull').style.height='0';if(d>110)refresh(true)});
-for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('looks'),$('sync'),$('stats')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
+for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('settings'),$('sync'),$('stats')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
   d=>dlg.style.transform='translateY('+d+'px)',
   d=>{dlg.style.transform='';if(d>110)dlg.close()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
@@ -1914,14 +1947,14 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
 
 /* ===== Aussehen ===== */
 const LOOKS={
-  holz:['Holzregal','Eiche oder Nussbaum'],
-  wand:['Wandbord','Schmale Bretter, viel Luft'],
-  stapel:['Stapel','Liegende CDs, gut lesbar'],
-  farbe:['Farbwand','Nur Farben und Cover'],
+  holz:'Holzregal',
+  wand:'Wandbord',
+  stapel:'Stapel',
+  farbe:'Farbwand',
 };
 function drawLook(){
   const look=opts.look in LOOKS?opts.look:'holz';
-  document.documentElement.dataset.look=look;$('lookbtn').textContent='Aussehen: '+LOOKS[look][0];
+  document.documentElement.dataset.look=look;
   return look;
 }
 function sample(look){
@@ -1937,14 +1970,48 @@ function sample(look){
   t.innerHTML=`<svg viewBox="0 0 140 90" aria-hidden="true">${inside}</svg>`;
   return t.content.firstChild;
 }
-function openLooks(){
-  const now=drawLook();
-  sheet('looks','Aussehen',el('div','looks',...Object.entries(LOOKS).map(([k,[name,text]])=>{
-    const b=el('button','',sample(k),el('b','',name),el('span','',text));b.setAttribute('aria-pressed',k===now);
-    b.onclick=()=>{opts.look=k;changed('opts');$('looks').close();render();scrollTo(0,0)};return b;
-  })));
+// Bausteine für Listen in Fenstern
+const line=(text,value,run,go=true)=>{const b=el('button','',el('span','t',text),value?el('small','',value):null,go?el('span','go'):null);b.onclick=run;return b};
+function flip(text,on,run){
+  const b=el('button','switch',el('span','t',text)),draw=()=>b.setAttribute('aria-checked',!!on());
+  b.setAttribute('role','switch');b.onclick=()=>{run();draw()};draw();return b;
 }
-$('lookbtn').onclick=openLooks;
+function openSettings(message=''){
+  const dlg=$('settings'),note=el('p','note',message),y=dlg.open?dlg.scrollTop:0,away=job=>()=>{dlg.close();job()};
+  note.setAttribute('role','status');
+  const pressed=(box,i)=>[...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  const keys=Object.keys(LOOKS),looks=el('div','looks',...keys.map((k,i)=>{
+    const b=el('button','',sample(k),LOOKS[k]);b.onclick=()=>{opts.look=k;changed('opts');pressed(looks,i);render();scrollTo(0,0)};return b;
+  }));
+  pressed(looks,keys.indexOf(drawLook()));
+  const themes=['','light','dark'],mode=el('div','seg',...['Automatisch','Hell','Dunkel'].map((t,i)=>{
+    const b=el('button','',t);b.onclick=()=>{prefs.theme=themes[i];store.set('prefs',prefs);drawTheme();pressed(mode,i)};return b;
+  }));
+  pressed(mode,Math.max(0,themes.indexOf(prefs.theme||'')));
+  const parts=[el('h3','','Aussehen'),looks,mode];
+  if(!demo&&!guest){
+    const [likes,pick]=select('Alben mit gelikten Songs',[['Keine',0],['Ab 1 Song',1],['Ab 3 Songs',3],['Ab 5 Songs',5],['Ab 8 Songs',8]],String(opts.likes??3),v=>{opts.likes=+v;changed('opts');render()});
+    pick.id='likes';
+    const ask=el('div','form'),gone=albums.filter(isHidden).length;ask.hidden=true;
+    const save=flip('Gescannte Alben auch bei Spotify speichern',canSave,()=>{
+      ask.hidden=true;
+      if(canSave()){prefs.save=false;store.set('prefs',prefs);return}
+      prefs.save=true;
+      if(canSave()){store.set('prefs',prefs);return}
+      prefs.save=false;
+      const go=el('button','main','Mit Spotify neu verbinden');
+      go.onclick=()=>{prefs.save=true;store.set('prefs',prefs);store.set('reopen','settings');login()};
+      ask.replaceChildren(el('p','','Dafür brauchst du einmal die Erlaubnis von Spotify. Danach geht es hier weiter.'),go);ask.hidden=false;
+    });
+    const known=Object.keys(friends).length;
+    parts.push(el('h3','','Regal'),el('div','list',likes,line('Ausgeblendete Alben',gone?String(gone):'Keine',away(()=>{resetView();showHidden=true;render()})),store.get('tok')?save:null),ask,
+      el('h3','','Teilen und Geräte'),el('div','list',line('Familie',known?known+(known===1?' Regal':' Regale'):'',away(()=>openFamily())),line('Geräte verbinden',code?'Verbunden':'',away(()=>openSync()))),
+      el('h3','','Daten'),el('div','list',line('Daten sichern','',saveFile,false),line('Sicherung laden','',()=>$('file').click(),false),
+        line('App aktualisieren','Version 9.0',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
+  }
+  sheet('settings','Einstellungen',note,...parts,$('ghmsg'));dlg.scrollTop=y;
+}
+$('setbtn').onclick=()=>openSettings();
 
 /* ===== Familie: eigenes Regal teilen, andere ansehen ===== */
 async function shareCall(method,query,body,path='/share'){
@@ -1987,25 +2054,25 @@ async function visit(token,wishes=false){
     if($('tools').hidden){goHome();say(e.message)}else openFamily(e.message);
     return;
   }
-  resetView();$('title').textContent=(wishes?'Wünsche von ':'Regal von ')+guest.name;
+  resetView();
   for(const o of $('sort').options)o.hidden=o.disabled=['new','often','old'].includes(o.value)||o.value==='decade'&&!guest.albums.some(a=>a.y);
   if($('sort').selectedOptions[0]?.disabled)$('sort').value='az';
-  $('box').hidden=$('likes').hidden=true;
+  $('box').hidden=true;
   say('');show();render();
 }
 function goHome(){
-  guest=null;resetView();$('title').textContent='CD-Regal';say('');
+  guest=null;resetView();say('');
   for(const o of $('sort').options)o.hidden=o.disabled=false;
   $('sort').value=prefs.sort||'az';if($('sort').selectedIndex<0)$('sort').value='az';
-  $('box').hidden=$('likes').hidden=false;
+  $('box').hidden=false;
   if(!linked()&&!library.length){
     $('shelf').replaceChildren();$('picks').replaceChildren();$('count').textContent='';
-    for(const id of ['tools','nav','foot','home','statsbtn','familybtn','addbtn'])$(id).hidden=true;
-    $('setup').hidden=false;return;
+    for(const id of ['tools','nav','home','statsbtn','setbtn','addbtn'])$(id).hidden=true;
+    $('title').textContent='CD-Regal';$('setup').hidden=false;return;
   }
   show();render();if(linked()&&!loading)refresh();
 }
-$('home').onclick=goHome;
+$('home').onclick=()=>{if(guest)goHome();else{resetView();render()}};
 
 function sheet(id,heading,...kids){
   const dlg=$(id),close=el('button','square close',icon('close')),title=el('h2','',heading);
@@ -2057,7 +2124,6 @@ function openFamily(message=''){
     el('h3','','Mein Regal'),el('p','','Wer den Link hat, sieht deine Alben. Hörverlauf und Ausgeblendetes bleiben privat.'),
     el('div','form',el('label','','Dein Name',name),...mine));
 }
-$('familybtn').onclick=()=>openFamily();
 
 /* ===== Echte CDs eintragen: Barcode oder Suche ===== */
 let reader=null;
@@ -2275,24 +2341,13 @@ const scans=store.get('scans')||[];
 function openScan(message='',wishes=false){
   let lp=!!prefs.lp;
   const note=el('p','note'),hits=el('div','hits'),cam=el('div','cam'),manual=el('div','form'),rows=el('div','scans');
-  const one=el('button','main','Eine CD scannen'),many=el('button','','Viele hintereinander scannen'),have=el('button','','Habe ich die schon?'),stop=el('button','','Scannen beenden');
-  const photo=el('label','btn','Foto vom Barcode machen'),file=el('input'),q=el('input'),go=el('button','','Suchen');
+  const one=el('button','main','Eine CD scannen'),many=line('Viele hintereinander scannen','',null),have=line('Habe ich die schon?','',null),stop=el('button','','Scannen beenden');
+  const photo=el('label','',el('span','t','Foto vom Barcode machen'),el('span','go')),file=el('input'),q=el('input'),go=el('button','','Suchen');
   note.setAttribute('role','status');cam.hidden=manual.hidden=stop.hidden=true;
   file.type='file';file.accept='image/*';file.setAttribute('capture','environment');file.className='away';photo.append(file);
-  q.type='search';q.placeholder='Name oder Barcode-Nr.';q.setAttribute('aria-label','Album oder Barcode-Nummer suchen');q.enterKeyHint='search';
+  q.type='search';q.placeholder='Name oder Nummer';q.setAttribute('aria-label','Album oder Barcode-Nummer suchen');q.enterKeyHint='search';
   let stream=null,live=true,session=0,series=false,working=false,running=false,hint=0;
-  const sent=new Set(),box=el('input'),also=el('label','opt',box,'Auch in meiner Spotify-Bibliothek speichern'),ask=el('div','form');
-  box.type='checkbox';box.checked=canSave();ask.hidden=true;
-  box.onchange=()=>{
-    ask.hidden=true;
-    if(!box.checked){prefs.save=false;store.set('prefs',prefs);return}
-    prefs.save=true;
-    if(canSave()){store.set('prefs',prefs);return}
-    prefs.save=false;box.checked=false;
-    const go=el('button','main','Mit Spotify neu verbinden');
-    go.onclick=()=>{prefs.save=true;store.set('prefs',prefs);store.set('reopen','scan');login()};
-    ask.replaceChildren(el('p','','Dafür brauchst du einmal die Erlaubnis von Spotify. Danach geht es hier weiter.'),go);ask.hidden=false;
-  };
+  const sent=new Set();
   const short=e=>e.message.replace(/\.$/,'');
   const guard=async job=>{if(working)return;working=true;try{await job()}catch(e){note.textContent=e.message}working=false};
   const clear=()=>{hits.replaceChildren();manual.hidden=true};
@@ -2523,10 +2578,10 @@ function openScan(message='',wishes=false){
       b.onclick=()=>{lp=v;prefs.lp=v;store.set('prefs',prefs);names();seg.children[+v].focus()};return b;
     }));
   };
-  names();many.hidden=have.hidden=also.hidden=wishes;
+  names();many.hidden=have.hidden=wishes;
   const field=el('div','addrow',q,go);
   const dlg=sheet('scan',wishes?'Wunsch eintragen':'Eintragen',seg,el('p','',wishes?'Such den Namen, oder scanne im Laden den Barcode.':'Der Barcode ist meist auf der Rückseite.'),cam,note,hits,manual,
-    el('div','form',...(wishes?[field,one,stop,photo]:[one,many,have,stop,photo,field])),rows,also,ask);
+    el('div','form',...(wishes?[field,one]:[one,field]),stop,el('div','list',...(wishes?[]:[many,have]),photo)),rows);
   drawRows();if(list.some(x=>x.state==='wait'))work();
   if(message)note.textContent=message;
   dlg.onclose=()=>{live=false;halt();saveLater();dlg.replaceChildren();redraw();publish()};
@@ -2534,11 +2589,10 @@ function openScan(message='',wishes=false){
 $('addbtn').onclick=()=>openScan('',view==='wish');
 
 /* ===== Sicherung als Datei ===== */
-$('save').onclick=()=>{
+function saveFile(){
   const l=el('a'),url=URL.createObjectURL(new Blob([JSON.stringify({...own,last})],{type:'application/json'}));
   l.href=url;l.download='cd-regal-sicherung.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-};
-$('restore').onclick=()=>$('file').click();
+}
 $('file').onchange=async()=>{
   try{
     const d=JSON.parse(await $('file').files[0].text());
@@ -2547,8 +2601,8 @@ $('file').onchange=async()=>{
     for(const [k,v] of Object.entries(d.last||{}))if(typeof v==='number')last[k]=Math.max(last[k]||0,v);
     for(const n in own)if(n!=='fach')Object.assign(own[n],d[n]||{});
     store.set('last',last);for(const n in own)store.set(n,own[n]);
-    changed('fach');render();say('Sicherung geladen.');
-  }catch{say('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}
+    changed('fach');render();openSettings('Sicherung geladen.');
+  }catch{openSettings('Die Datei konnte nicht gelesen werden. Wähle cd-regal-sicherung.json.')}
   $('file').value='';
 };
 
@@ -2612,7 +2666,7 @@ $('demo').onclick=()=>{demo=true;for(const i of [2,7,11,16,21])lps['demo'+i]=1;l
       localStorage.removeItem('reopen');
       const allowed=canSave();
       if(!allowed){prefs.save=false;store.set('prefs',prefs)}
-      openScan(allowed?'Fertig. Neue CDs landen jetzt auch bei Spotify.':'Spotify hat das Speichern nicht erlaubt. CDs kommen weiter nur ins Regal.');
+      openSettings(allowed?'Fertig. Neue Alben landen jetzt auch bei Spotify.':'Spotify hat das Speichern nicht erlaubt. CDs kommen weiter nur ins Regal.');
     }
   }catch(e){failed(e)}
 })();

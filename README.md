@@ -29,7 +29,7 @@ Die Wunschliste ist eine eigene Ansicht. Ihr Link (`?wunsch=…`) ist unabhängi
 ## Zum Stöbern
 
 - **Rückblick** (Knopf oben): meistgehörte Alben, Künstler, Genres und Jahrzehnte. Antippen filtert das Regal
-- **Aussehen**: Holzregal, Wandbord, Stapel oder Farbwand, jeweils mit Rücken- und Cover-Ansicht
+- **Einstellungen** (Zahnrad oben): Aussehen (Holzregal, Wandbord, Stapel oder Farbwand), Hell oder Dunkel je Gerät, gelikte Songs, Ausgeblendetes, Familie, Geräte verbinden und Sicherung
 - **CD des Tages**: steht vorne auf dem Regal, am liebsten eine, die zwei Monate nicht lief
 - **Regale vergleichen**: im Familienregal nach „Nur bei …“ und „Beide“ filtern, Alben von dort auf den eigenen Merkstapel legen
 - **Nach Jahrzehnt**: Jahre kommen von Spotify und lassen sich in den Album-Einstellungen berichtigen
@@ -40,7 +40,7 @@ Geräte mit demselben Spotify-Konto gleichen sich von selbst ab. Mit einem Code 
 
 ## Dienste
 
-- **Spotify**: Alben, Likes, Hörverlauf und Albumsuche. Gelesen wird immer, geschrieben nur, wenn beim Scannen „Auch in meiner Spotify-Bibliothek speichern“ eingeschaltet ist.
+- **Spotify**: Alben, Likes, Hörverlauf und Albumsuche. Gelesen wird immer, geschrieben nur, wenn in den Einstellungen „Gescannte Alben auch bei Spotify speichern“ eingeschaltet ist.
 - **Deezer**: Genres und Tempo, daraus werden die Stimmungen grob geschätzt. Läuft in einem abgeschotteten Rahmen ohne Zugriff auf die Spotify-Anmeldung.
 - **MusicBrainz**: Name zu Barcodes, die Spotify nicht kennt. Übertragen wird nur der Barcode.
 - **Cloudflare-Worker** `cd-regal`: gleicht die eigenen Angaben zwischen Geräten ab und stellt geteilte Regale bereit.
