@@ -36,7 +36,7 @@ const cors = {
   'Access-Control-Max-Age': '86400',
 };
 const reply = (body, status = 200) =>
-  new Response(body, { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  new Response(body, { status, headers: { ...cors, 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
 const fail = (status, error) => reply(JSON.stringify({ error }), status);
 
 async function jsonBody(request, max) {
@@ -191,6 +191,8 @@ async function addCover(request, env, id) {
 
 async function handle(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  // Riesige Anfragen gar nicht erst einlesen. Die genauen Grenzen prüft jeder Weg selbst.
+  if (+request.headers.get('Content-Length') > MAX_LIBRARY * 4) return fail(413, 'zu gross');
   const url = new URL(request.url);
 
   const token = url.pathname.match(/^\/shared\/([0-9a-f]{32})$/)?.[1];
@@ -221,13 +223,14 @@ async function handle(request, env) {
     if (!id) return fail(403, 'Code unbekannt');
   } else {
     let who = await whoIs(auth, env);
-    if (who.error?.status === 503 && url.pathname === '/code' && request.method === 'POST') who = await openAccount(env);
+    if (who.error?.status === 503 && !env.ALLOWED && url.pathname === '/code' && request.method === 'POST') who = await openAccount(env);
     if (who.error) return who.error;
     id = who.id;
   }
 
-  // Optional: Variable ALLOWED = Spotify-Benutzernamen, mit Komma getrennt
-  if (env.ALLOWED && !env.ALLOWED.split(',').map(x => x.trim()).includes(id)) return fail(403, 'nicht freigeschaltet');
+  // Optional: Variable ALLOWED = Spotify-Benutzernamen, mit Komma getrennt. Alle anderen kommen dann nicht herein.
+  // Codes ohne Konto gelten weiter, neue entstehen mit ALLOWED nicht mehr.
+  if (env.ALLOWED && !isOpen(id) && !env.ALLOWED.split(',').map(x => x.trim()).includes(id)) return fail(403, 'nicht freigeschaltet');
 
   if (url.pathname === '/code' || url.pathname.startsWith('/code/')) return codes(request, env, id, code, url.pathname);
   if (url.pathname === '/cover') return addCover(request, env, id);

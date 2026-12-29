@@ -46,4 +46,4 @@ Geräte mit demselben Spotify-Konto gleichen sich von selbst ab. Mit einem Code 
 - **MusicBrainz**: Name zu Barcodes, die Spotify nicht kennt. Übertragen wird nur der Barcode.
 - **Cloudflare-Worker** `cd-regal`: gleicht die eigenen Angaben zwischen Geräten ab und stellt geteilte Regale bereit.
 
-Wichtig: Den Worker immer vor der App veröffentlichen. Fassungen vor App-Version 8 überschreiben bei unbekannten Wegen wie `/wish` den eigenen Datenstand. Er braucht die KV-Bindung `REGAL`, das Secret `DISCOGS` und die D1-Bindung `DB` (Tabelle steht oben im Worker-Code).
+Wichtig: Den Worker immer vor der App veröffentlichen. Fassungen vor App-Version 8 überschreiben bei unbekannten Wegen wie `/wish` den eigenen Datenstand. Er braucht die KV-Bindung `REGAL`, das Secret `DISCOGS` und die D1-Bindung `DB` (Tabelle steht oben im Worker-Code). Mit der Variable `ALLOWED` (Spotify-Benutzernamen, mit Komma getrennt) dürfen nur diese Konten den Online-Speicher und den Discogs-Schlüssel nutzen. Ohne sie kommt jeder mit einem Spotify-Konto hinein.

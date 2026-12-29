@@ -36,6 +36,7 @@ drawTheme();darkMode.addEventListener('change',drawTheme);
   --sign:#2b1a08;--wood:url(assets/eiche.webp);--wood-up:url(assets/eiche-hoch.webp);--wood-base:#c4975f;
   --shade:#2b160699;--carve:#3b2208;--lit:#ffe9c788;
   --side:16px;--spine:252px;--lp:290px;
+  --sticker:radial-gradient(circle,#0000 52%,#1a2022 54% 62%,#0000 64%),#ffd23c;
 }
 [data-theme=dark]{
   color-scheme:dark;
@@ -64,9 +65,8 @@ svg.ic{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke
 
 /* ---------- Kopf ---------- */
 header{display:flex;align-items:center;gap:8px;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:0}
-h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.02em}
+h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;overflow-wrap:anywhere}
 header div{flex:1;min-width:0}
-h1{overflow-wrap:anywhere}
 header:has(#home:not([hidden])) h1{font-size:26px}
 @media(max-width:374px){header:has(#home:not([hidden])) h1{font-size:19px}#home{padding-inline:12px}}
 #count{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -124,7 +124,7 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 .cd.split span{margin-top:auto}
 /* Aufkleber für echte CDs */
 .cd.real{padding-top:28px}
-.cd.real::before,.jewel>.dot{content:"";position:absolute;z-index:1;border-radius:50%;background:radial-gradient(circle,#0000 52%,#1a2022 54% 62%,#0000 64%),#ffd23c;box-shadow:0 1px 2px #0008}
+.cd.real::before,.jewel>.dot{content:"";position:absolute;z-index:1;border-radius:50%;background:var(--sticker);box-shadow:0 1px 2px #0008}
 .cd.real::before{top:10px;left:50%;width:14px;height:14px;margin-left:-7px}
 .cover.real .jewel>.dot{top:6px;right:6px;width:20px;height:20px}
 /* Bedruckter Einleger hinter klarem Kunststoff: rundum schaut die Schale hervor, mal schwarz, mal durchsichtig */
@@ -147,7 +147,6 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 .long b{font-size:inherit;letter-spacing:0}
 .cd.lean{transform:rotate(-5deg);transform-origin:0 100%;margin-left:22px}
 @media(hover:hover){.cd:hover{transform:translateY(-10px)}}
-.cd.out{transform:translateY(-26px)}
 /* Schallplatten: höher, schmaler, Pappe statt Kunststoff */
 .rack .bay{display:flex;flex-direction:column;justify-content:flex-end}
 .row.tall{height:calc(var(--lp) + 30px)}
@@ -165,7 +164,7 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 #rail span{width:var(--side);margin-left:auto;text-align:center;font-size:11px;line-height:1;font-weight:750;color:var(--carve);text-shadow:0 1px 0 var(--lit)}
 
 /* ---------- CDs von vorn ---------- */
-.fronts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:12px;padding:20px 12px 0}
+.fronts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:12px;align-items:end;padding:20px 12px 0}
 .unit.front{padding-bottom:18px}.unit.front::before{bottom:18px}
 .front .bay{contain-intrinsic-size:auto 200px;display:flex;flex-direction:column;justify-content:flex-end}
 .front .bay .board{position:absolute;left:0;right:0;bottom:46px}
@@ -181,7 +180,6 @@ header:has(#home:not([hidden])) h1{font-size:26px}
   --tab:linear-gradient(#ffffff59,#ffffff26);box-shadow:inset 0 0 0 1px #ffffff59,inset 0 1px 1px #ffffff80,inset 0 -2px 1px #0007,inset -2px 0 1px #0004}
 
 /* Plattenhülle: quadratisch, ohne Scharnier, mit weichem Knick am Rücken */
-.fronts{align-items:end}
 .jewel.sleeve{aspect-ratio:1;border-radius:1px;background:var(--c);box-shadow:0 0 0 .5px #0006,0 5px 4px -1px #000b,0 10px 14px #0009}
 .jewel.sleeve .art{inset:0;width:100%;height:100%}
 .jewel.sleeve::before{inset:0 96.5% 0 0;border-radius:0;background:linear-gradient(90deg,#ffffff4d,#0000 45%,#0005)}
@@ -211,10 +209,10 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 #picks .bay{content-visibility:visible}
 #picks .board{margin-inline:0}
 .mix{aspect-ratio:142/125;width:100%;min-height:0;padding:0;align-self:start;display:grid;place-content:center;justify-items:center;gap:6px;border-radius:3px;background:#0005;color:#fff;font-size:13px;font-weight:650;box-shadow:inset 0 0 0 1.5px #ffffff59}
-#moods,#family,#scan{--c:var(--card)}
+#moods,#family,#scan,#settings,#sync{--c:var(--card)}
 #stats{--c:var(--soft)}
-#moods h2,#family h2,#scan h2,#stats h2{padding-right:52px}
-#moods p,#family p,#scan p{margin:6px 0 18px;color:var(--soft)}
+dialog:not(#case) h2{padding-right:52px}
+#moods p,#family p,#scan p,#sync p{margin:6px 0 18px;color:var(--soft)}
 /* Ein Stapel liegender CDs */
 .stack{display:grid;gap:2px}
 .stack button{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 22px;border-radius:2px;--tray:#16191a;
@@ -283,7 +281,7 @@ dialog h3{margin:0 0 6px;font-size:18px}
 .list label>input:not(.away){padding-right:12px;border-radius:8px}
 .switch::after{content:"";flex:none;width:50px;height:30px;border-radius:99px;background:radial-gradient(circle closest-side,#fff 88%,#fff0) 3px 50%/24px 24px no-repeat,color-mix(in srgb,var(--soft) 50%,var(--card));transition:background-position .2s,background-color .2s}
 .switch[aria-checked=true]::after{background-position:23px 50%;background-color:#1a9a4c}
-#settings h2{padding-right:52px}#settings h3{margin:24px 0 8px;font-size:16px}
+#settings h3{margin:24px 0 8px;font-size:16px}
 #settings h2+.note:empty+h3{margin-top:14px}
 #settings .note{margin:12px 0 0;font-weight:600}
 #settings .form{margin:12px 0 0}#settings .form p{margin:0}
@@ -292,9 +290,8 @@ dialog h3{margin:0 0 6px;font-size:18px}
 #family .note,#scan .note,#sync .note{margin:0 0 14px;color:var(--ink);font-weight:600}
 .cam{position:relative;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:4/3;margin-bottom:14px}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
-.square-cam::after{inset:10% 22%!important}
 .cam:not(.square-cam){aspect-ratio:auto}.cam:not(.square-cam) video{height:auto;max-height:56vh;object-fit:contain}
-.square-cam::after{content:"";position:absolute;inset:30% 9%;border-radius:8px;box-shadow:0 0 0 2px #fff,0 0 0 400px #0007}
+.square-cam::after{content:"";position:absolute;inset:10% 22%;border-radius:8px;box-shadow:0 0 0 2px #fff,0 0 0 400px #0007}
 .cam.hit:not(.square-cam)::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 6px #3ddc84}
 .torch{position:absolute;z-index:1;right:10px;bottom:10px;background:#0009;color:#fff}.torch[aria-pressed=true]{background:#fff;color:#111}
 .away{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;pointer-events:none}
@@ -329,7 +326,7 @@ label.btn{position:relative;font-size:16px;color:var(--ink)}label.btn:focus-with
 .after{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
 .after button{min-height:0;aspect-ratio:1}
 .after :is(img,i){display:block;width:100%;height:100%;object-fit:cover;border-radius:5px;background:var(--c)}
-.big b{display:block;font-size:38px;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big b{display:block;font-size:38px;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
 .big span{display:block;margin-top:6px;font-size:15px;line-height:1.3;color:var(--soft)}
 .big.has{display:flex;align-items:center;justify-content:space-between;gap:8px}
 /* Anteil echter CDs als CD in Aufkleberfarbe */
@@ -344,7 +341,6 @@ label.btn{position:relative;font-size:16px;color:var(--ink)}label.btn:focus-with
 .bento .rows small{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 .bento .rows>button>i{grid-column:1/-1;height:6px;min-width:4px;border-radius:0 3px 3px 0;background:var(--bar)}
 .bento .who span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;font-size:14px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
-.big b{white-space:nowrap;overflow-wrap:normal}
 .bento .rows.who button{grid-template-columns:34px minmax(0,1fr) auto;align-items:center}
 .bento .who :is(img,button>i){display:block;width:34px;height:34px;min-width:0;object-fit:cover;border-radius:4px;grid-column:auto;background:var(--c)}
 @media(prefers-reduced-motion:no-preference){
@@ -380,11 +376,10 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 #added button{flex:none;min-height:44px;padding:6px 10px;background:none;color:inherit;font-size:15px;font-weight:700}
 @keyframes drop{from{transform:translateY(-130%)}}@keyframes pop{from{transform:scale(0)}}
 #ghmsg{margin:20px 0 0;color:var(--soft);font-size:15px;text-align:center}
-#ver{background:none;color:var(--soft);font-size:14px;padding-inline:0;margin-top:8px}
 
 /* ---------- Aussehen: alles außer „Holzregal“ kommt ohne Möbel aus ---------- */
 :root:not([data-look=holz]){--sign:var(--ink);--carve:var(--soft);--lit:#0000}
-:root:not([data-look=holz]) .unit::before,:root:not([data-look=holz]) .unit::after,:root:not([data-look=holz]) .bay::before,:root:not([data-look=holz]) .board::before{display:none}
+:root:not([data-look=holz]) .unit::before,:root:not([data-look=holz]) .unit::after,:root:not([data-look=holz]) .bay::before,:root:not([data-look=holz]) .bay::after,:root:not([data-look=holz]) .board::before{display:none}
 :root:not([data-look=holz]) :is(.unit,.bay){background:none;box-shadow:none}
 :root:not([data-look=holz]) .unit{padding-top:0;padding-bottom:0}
 :root:not([data-look=holz]) .sign{background:var(--wall);box-shadow:none;margin-bottom:6px}
@@ -395,11 +390,9 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 :root:not([data-look=holz]) .mix{background:var(--fill);color:var(--ink);box-shadow:none}
 :root:not([data-look=holz]) #pile{margin-bottom:22px}
 /* Wandbord: schmale Bretter direkt an der Wand */
-[data-look=wand]{--putz:url(assets/putz.webp)}
-[data-look=wand] body,[data-look=wand] #tools{background:var(--putz) 0 0/320px 320px var(--wall)}
-[data-look=wand] .bay{background:radial-gradient(50% 50% at 50% 50%,var(--glow),#0000)!important}
 [data-look=wand]{--glow:#ffffff8c}[data-look=wand][data-theme=dark]{--glow:#ffe2b01f}
-[data-look=wand] .bay::after{display:none}
+[data-look=wand] body,[data-look=wand] #tools{background:url(assets/putz.webp) 0 0/320px 320px var(--wall)}
+[data-look=wand] .bay{background:radial-gradient(50% 50% at 50% 50%,var(--glow),#0000)!important}
 [data-look=wand] .board{height:26px;margin-inline:-9px;padding:0;border-radius:1px 1px 2px 2px;box-shadow:0 1px 1px #0006,0 5px 6px -2px #0006,0 26px 26px -10px #0007}
 [data-look=wand] .board::before{display:block;border-radius:inherit;background:linear-gradient(90deg,#ffffff40,#0000 2px calc(100% - 2px),#0006),linear-gradient(#0000004d,#0000001a 5px,#0000 8px,var(--lit) 9px,#fff4 10px,#0000 12px,#0000 18px,#00000059)}
 [data-look=wand] .rack .bay{padding-bottom:34px}
@@ -410,7 +403,6 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 /* Stapel: CDs liegen, die Titel sind ohne Kopfdrehen lesbar */
 [data-look=stapel] .rack{row-gap:30px;align-items:end}
 [data-look=stapel] .rack .bay{padding:0 5px}
-[data-look=stapel] .bay::after{display:none}
 /* Die Türme stehen auf einer Holzplatte */
 [data-look=stapel] .rack .board{height:36px;margin:-9px -21px 0;padding:0;box-shadow:0 14px 18px -8px #0008}
 [data-look=stapel] .rack .board::before{display:block;background:linear-gradient(#0000 0 20px,var(--lit) 21px,#fff3 22px,#0000 24px,#0006),radial-gradient(closest-side,#0009,#0000) 50% -9px/96% 30px no-repeat}
@@ -428,18 +420,15 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 .tower .stack :is(b,span){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 .tower .stack b{flex:0 0 auto;max-width:52%}.tower .stack span{flex:0 1 auto;min-width:0}
 .tower .stack button.real{padding-right:42px}
-.tower .stack button.real::before{content:"";position:absolute;right:18px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#0000 52%,#1a2022 54% 62%,#0000 64%),#ffd23c;box-shadow:0 1px 2px #0008}
+.tower .stack button.real::before{content:"";position:absolute;right:18px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--sticker);box-shadow:0 1px 2px #0008}
 [data-look=stapel] .front .cover b{margin-top:13px}
 /* Farbwand: nur Farbstreifen oder Cover, ohne Lücken und ohne Glanz */
-[data-look=farbe] .board{display:none}
-[data-look=farbe] .bay::after{display:none}
-[data-look=farbe] .row{margin-bottom:0}
+[data-look=farbe] .board,[data-look=farbe] .cd::after{display:none}
+[data-look=farbe] .row{margin-bottom:0;padding:0}
 [data-look=farbe] .rack .bay{padding-bottom:14px}
-[data-look=farbe] .row{padding:0}
 [data-look=farbe] .cd{flex:1 1 23px;min-width:0;max-width:27px;margin:0;border-radius:0;box-shadow:none;background:var(--c)!important}
 [data-look=farbe] .cd.fat{flex-basis:41px;max-width:45px}
 [data-look=farbe] .cd.lean{transform:none}
-[data-look=farbe] .cd::after{display:none}
 [data-look=farbe] .sep{margin-right:0;width:5px}
 [data-look=farbe] .sep:first-child{width:0}
 [data-look=farbe] .fronts{gap:3px;padding:0 0 3px}
@@ -469,9 +458,7 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 .box #rail{z-index:3001;bottom:112px}.box #rail div{position:static;height:calc(100% - 16px);margin:8px 0}
 .box #rail span{color:var(--soft);text-shadow:none}
 @media(min-width:760px){.box #rail{right:20px}}
-/* Auswahl */
-#settings,#sync{--c:var(--card)}
-#sync h2{padding-right:52px}#sync p{margin:6px 0 18px;color:var(--soft)}
+/* Geräte verbinden, Auswahl des Aussehens */
 #sync .qr{display:block;width:min(70%,240px);margin:4px auto 0;border-radius:12px;background:#fff}
 #sync .code{font:600 19px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);text-align:center;max-width:16ch;margin:12px auto 16px;user-select:all;-webkit-user-select:all}
 .looks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
@@ -522,8 +509,8 @@ dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
   background:radial-gradient(circle closest-side,#0000 2.4%,var(--c) 2.8% 33%,#0a0b0c 33.6% 37%,#0000 37.4%),conic-gradient(from 20deg,#fff0 0 8%,#ffffff2e 12%,#fff0 17% 50%,#fff0 58%,#ffffff2e 62%,#fff0 67%),repeating-radial-gradient(circle closest-side,#17191b 0 1.1%,#0b0c0d 1.5% 2.1%);
   -webkit-mask:radial-gradient(circle closest-side,#0000 2.4%,#000 2.8%);mask:radial-gradient(circle closest-side,#0000 2.4%,#000 2.8%)}
 @keyframes slide{from{transform:translateX(0) translateZ(-4px) rotate(-190deg)}}
-.head{display:flex;align-items:flex-start;gap:12px}
-.head{gap:8px}.head div{flex:1;min-width:0}
+.head{display:flex;align-items:flex-start;gap:8px}
+.head div{flex:1;min-width:0}
 .pilebtn[aria-pressed=true]{background:var(--ink);color:var(--card)}
 dialog h2{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
 dialog .artist{margin:4px 0 18px;font-size:18px}
@@ -534,7 +521,6 @@ dialog .meta{margin:8px 0 18px;color:var(--soft);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips:empty{display:none}
 .chip{min-height:40px;padding:6px 14px;font-size:15px}
-.chip{border-radius:10px}span.chip{display:inline-flex;align-items:center}
 .chip.on{background:var(--ink);color:var(--on);font-weight:650}
 .addrow{display:flex;gap:8px}
 .addrow input{flex:1}.addrow button{flex:none}
@@ -621,6 +607,8 @@ const say=t=>$('status').textContent=t;
 const sleep=ms=>new Promise(f=>setTimeout(f,ms));
 function el(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e}
 function icon(name){const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS(s.namespaceURI,'use');s.setAttribute('class','ic');s.setAttribute('aria-hidden','true');u.setAttribute('href','#i-'+name);s.append(u);return s}
+// Sperrt den Knopf, bis die Aufgabe fertig ist. fail bekommt die Meldung, falls etwas schiefgeht.
+async function attempt(b,job,fail){b.disabled=true;try{await job()}catch(e){fail(e.message)}b.disabled=false}
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
 
 let library=[]; // alles aus Spotify
@@ -640,7 +628,6 @@ const {fach,hide,langs,myg,mood,stack,cds,friends,opts,years,lps,wish,wishers}=o
 const boxOf=lp=>lp?'lps':'cds', thing=lp=>lp?'Schallplatte':'CD';
 // Hörverlauf und Zwischenspeicher
 const last=store.get('last')||{}, score=store.get('score')||{}, genres=store.get('genres3')||{}, tempo=store.get('tempo')||{}, cdinfo=store.get('cdinfo')||{}, tints=store.get('tints3')||{};
-for(const k of ['gh','gist','cid','tints','tints2'])localStorage.removeItem(k);
 
 /* ===== Spotify: Anmeldung und Abruf ===== */
 class LoginError extends Error{}
@@ -655,11 +642,11 @@ async function login(){
   location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CLIENT_ID,response_type:'code',redirect_uri:redirect,state,scope:'user-library-read user-top-read user-read-recently-played'+(prefs.save?' '+WRITE:''),code_challenge_method:'S256',code_challenge:challenge});
 }
 $('login').onclick=login;
-// Schreiben darf die App nur, wenn der Schalter an ist und Spotify es erlaubt hat
 // Mit einem Code gleicht das Gerät ohne Spotify ab. Beides zusammen geht auch.
 let code=store.get('code')||'';
 const linked=()=>!!(code||store.get('tok'));
 const pass=async()=>'Bearer '+(code||await access());
+// Schreiben darf die App nur, wenn der Schalter an ist und Spotify es erlaubt hat
 const canSave=()=>!!prefs.save&&(store.get('tok')?.scope||'').split(' ').includes(WRITE);
 async function request(url,options,what){
   try{return await fetch(url,options)}catch{throw Error(what+' ist gerade nicht erreichbar.')}
@@ -864,7 +851,7 @@ function failed(e){
   say(e.message+(library.length&&!(e instanceof LoginError)?' Du siehst den zuletzt geladenen Stand.':''));
 }
 let loading=false;
-// Von allein fragt die App höchstens alle zehn Minuten nach, beim Herunterziehen sofort
+// Von allein fragt die App höchstens einmal in der Stunde nach, beim Herunterziehen sofort
 async function refresh(now){
   if(loading||demo)return;
   loading=true;let fine=false;
@@ -911,11 +898,12 @@ function merge(remote){
   }
   store.set('stamp',Math.max(remote.stamp||0,store.get('stamp')||0));
 }
+const mergeLast=theirs=>{for(const k in theirs||{})last[k]=Math.max(last[k]||0,theirs[k])};
 async function syncNow(){
   if(demo||!linked())return;
   const text=await cloud(),remote=JSON.parse(text||'{}');
   if(remote.fach)merge(remote);
-  for(const k in remote.last||{})last[k]=Math.max(last[k]||0,remote.last[k]);
+  mergeLast(remote.last);
   store.set('last',last);
   const content=JSON.stringify({...own,last,stamp:store.get('stamp')||0});
   if(content!==text)await cloud('PUT',content);
@@ -988,7 +976,7 @@ async function linkCode(){
     const theirs=JSON.parse(await r.text()||'{}');
     await sync();
     for(const name in own){for(const k in theirs[name]||{})if(!(k in own[name]))own[name][k]=theirs[name][k];store.set(name,own[name])}
-    for(const k in theirs.last||{})last[k]=Math.max(last[k]||0,theirs.last[k]);
+    mergeLast(theirs.last);
     const stamp=Math.max(Date.now(),(theirs.stamp||0)+1,(store.get('stamp')||0)+1),data=JSON.stringify({...own,last,stamp});
     const d=await codeCall('/code/link','POST','Bearer '+used,JSON.stringify({token,data}));
     if(!d.same)throw Error('anderes Konto');
@@ -1021,7 +1009,7 @@ function openSync(message='',typed=''){
   const note=el('p','note',message),tok=store.get('tok'),parts=[];note.setAttribute('role','status');
   let live=true,stream=null;
   stopSync=()=>{live=false;stream?.getTracks().forEach(t=>t.stop())};
-  const run=async(b,job)=>{b.disabled=true;note.textContent='Einen Moment …';try{await job()}catch(e){note.textContent=e.message}b.disabled=false};
+  const run=(b,job)=>{note.textContent='Einen Moment …';return attempt(b,job,t=>note.textContent=t)};
   if(code){
     const pic=el('img','qr'),copy=el('button','main','Code kopieren'),leave=el('button','','Dieses Gerät trennen'),kill=el('button','','Code für alle ungültig machen'),used=code;
     pic.alt='QR-Code mit deinem Code';
@@ -1236,18 +1224,15 @@ function setMood(m){
   render();scrollTo(0,0);
 }
 function openMoods(){
-  const dlg=$('moods'),feel=feeling;if(dlg.open)return;
+  const feel=feeling;if($('moods').open)return;
   feeling='';const base=matches(false);feeling=feel; // Anzahl ohne die gerade gewählte Stimmung
-  const close=el('button','square close',icon('close')),title=el('h2','','Wonach ist dir?');
-  close.setAttribute('aria-label','Schließen');close.onclick=()=>dlg.close();title.id='moods-title';
   const rows=Object.entries(MOODS).map(([m,[c,i]])=>{
     const n=base.filter(a=>moodsOf(a).includes(m)).length,b=el('button','',m,n?el('span','',amount(n)):null);
     b.style.setProperty('--c',c);b.style.setProperty('--i',i);b.onclick=()=>setMood(m);return b;
   });
   const any=el('button','main any','Egal, zieh mir welche');any.onclick=()=>setMood('*');
   const missing=!guest&&base.some(a=>!mood[a.id]&&!a.demo&&!(a.id in genres));
-  dlg.replaceChildren(el('div','grip'),close,title,el('p','',missing?'Such dir eine Stimmung aus. Beim ersten Mal werden die CDs nach und nach zugeordnet.':'Such dir eine Stimmung aus, du bekommst fünf CDs.'),el('div','stack',...rows),any);
-  dlg.showModal();dlg.focus();dlg.scrollTop=0;
+  sheet('moods','Wonach ist dir?',el('p','',missing?'Such dir eine Stimmung aus. Beim ersten Mal werden die CDs nach und nach zugeordnet.':'Such dir eine Stimmung aus, du bekommst fünf CDs.'),el('div','stack',...rows),any).scrollTop=0;
 }
 $('moodbtn').onclick=openMoods;
 
@@ -1289,6 +1274,7 @@ function pump(){
         const x=c.getContext('2d');x.drawImage(i,0,0,32,32);
         tints[a.id]=palette(x.getImageData(0,0,32,32).data);
         for(const n of document.querySelectorAll('[data-id="'+CSS.escape(a.id)+'"]'))paint(n,a);
+        if($('case').open&&$('case').album.id===a.id)paint($('case'),a);
         if(!a.demo){clearTimeout(saveTints);saveTints=setTimeout(()=>store.set('tints3',tints),500)}
       }catch{}
       next();
@@ -1336,12 +1322,14 @@ function drawCompare(){
 }
 const ownCopy=a=>guest?.mine?.get(a.id)||guest?.mine?.get(sameKey(a));
 const REAL='\u0000cd'; // Filter „nur echte CDs“
+// Passt ein Album zu den Wörtern im Suchfeld?
+function searched(){
+  const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  return a=>{const text=(a.artist+' '+a.name).toLowerCase();return words.every(w=>text.includes(w))};
+}
 function matches(hidden){
-  const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),f=$('box').value,l=$('lang').value;
-  return albums.filter(a=>{
-    const text=(a.artist+' '+a.name).toLowerCase();
-    return isHidden(a)===hidden&&ofKind(a)&&(!only||only.test(a))&&words.every(w=>text.includes(w))&&(!f||(f===REAL?a.id in cds:tags(a.id).includes(f)))&&(!l||langOf(a)===l)&&(!feeling||feeling==='*'||moodsOf(a).includes(feeling))&&(!versus||(versus==='both')===!!ownCopy(a));
-  });
+  const typed=searched(),f=$('box').value,l=$('lang').value;
+  return albums.filter(a=>isHidden(a)===hidden&&ofKind(a)&&(!only||only.test(a))&&typed(a)&&(!f||(f===REAL?a.id in cds:tags(a.id).includes(f)))&&(!l||langOf(a)===l)&&(!feeling||feeling==='*'||moodsOf(a).includes(feeling))&&(!versus||(versus==='both')===!!ownCopy(a)));
 }
 const isReal=a=>!guest&&a.id in cds;
 // Zusatz für Vorleseprogramme
@@ -1617,6 +1605,8 @@ function drawHead(wishes){
   $('home').hidden=!away;$('statsbtn').hidden=away;$('setbtn').hidden=showHidden;
   $('addbtn').hidden=demo||away||!store.get('tok');
 }
+// Nimmt den Hinweis auf ein leeres Regal zurück, sobald wieder etwas zu sehen ist
+function sayFound(){if(/^(Dazu|Du hast nichts|Dein Regal)/.test($('status').textContent))say('')}
 function render(){
   const look=drawLook();
   arrange();mixed=!wishing()&&albums.some(a=>hasLp(a)&&!isHidden(a));
@@ -1635,7 +1625,7 @@ function render(){
   drawnWidth=$('shelf').clientWidth;
   drawPicks(list);drawPile();order=list;crate=null;
   if(!list.length){$('shelf').replaceChildren();if(albums.length)if(!busy)say(filtered?'Dazu steht nichts im Regal.':showHidden?'Du hast nichts ausgeblendet.':'Dein Regal ist noch leer.');return}
-  if(/^(Dazu|Du hast nichts|Dein Regal)/.test($('status').textContent))say('');
+  sayFound();
 
   if(look==='kiste'&&!covers){
     crate=crateOf(list,a=>groupOf(a)||(letters?letter(a):''),letters);$('shelf').replaceChildren(crate.root);crate.size();return;
@@ -1696,10 +1686,9 @@ function wishFront(a){
 function drawWishes(){
   for(const id of ['compare','kinds','picks','pile'])$(id).hidden=true;
   $('filters').hidden=$('reset').hidden=true;$('filter').setAttribute('aria-expanded',false);$('moodbtn').setAttribute('aria-pressed',false);
-  const every=guest?albums:wishList(),words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-  const list=every.filter(a=>words.every(w=>(a.artist+' '+a.name).toLowerCase().includes(w)));
+  const every=guest?albums:wishList(),list=every.filter(searched());
   $('count').textContent=every.length?every.length+(every.length===1?' Wunsch':' Wünsche'):'';
-  if(every.length&&!list.length)say('Dazu steht nichts auf der Liste.');else if(/^(Dazu|Du hast nichts|Dein Regal)/.test($('status').textContent))say('');
+  if(every.length&&!list.length)say('Dazu steht nichts auf der Liste.');else sayFound();
   drawWishBar(every.length);
   drawnWidth=$('shelf').clientWidth;order=list;crate=null;
   if(!list.length)return $('shelf').replaceChildren();
@@ -1718,7 +1707,7 @@ function drawWishBar(n,message=''){
     if(n&&!ownLink()&&!looking()){const go=el('button','main','Nachsehen');go.onclick=()=>{look_();render()};row.append(go)}
     return;
   }
-  const run=async(b,job)=>{b.disabled=true;try{await job()}catch(e){drawWishBar(n,e.message)}b.disabled=false};
+  const run=(b,job)=>attempt(b,job,t=>drawWishBar(n,t));
   if(!n&&!opts.wished){text.textContent='Noch keine Wünsche. Tippe oben auf das Plus, oder öffne ein Album und tippe auf die drei Punkte.';return}
   if(demo||!linked()){text.textContent='';return}
   if(opts.wished){
@@ -1819,8 +1808,7 @@ function pose(node,at){
   return {move:`translate(${x}px,${y}px) scale(${face?n.width/at.width:(flat?n.width:n.height)/at.height/1.1})${flat?' rotate(-90deg)':''}`,turn:face?'rotateY(0deg)':'rotateY(87deg)'};
 }
 function fly(g,p,back,done){
-  const go={duration:back?430:640,easing:back?'cubic-bezier(.5,.05,.4,1)':'cubic-bezier(.3,.7,.25,1)',fill:'both',direction:back?'reverse':'normal'};
-  if(back)go.easing='cubic-bezier(.6,0,.5,.95)';
+  const go={duration:back?430:640,easing:back?'cubic-bezier(.6,0,.5,.95)':'cubic-bezier(.3,.7,.25,1)',fill:'both',direction:back?'reverse':'normal'};
   g.firstChild.animate([{transform:p.turn},{transform:'rotateY(24deg)'}],go);
   g.animate([{transform:p.move},{transform:'none'}],go).finished.catch(()=>{}).then(()=>{done();g.remove()});
 }
@@ -1886,7 +1874,6 @@ function open_(a,from,next=false){
   const web='https://open.spotify.com/';
   paint(dlg,a);
 
-  const close=el('button','square close',icon('close'));close.setAttribute('aria-label','Schließen');close.onclick=()=>dlg.close();
   const stage=el('div','stage',body(a,a.img));
   const title=el('h2','',a.name);title.id='case-title';
   const more=el('button','square',icon('more'));more.setAttribute('aria-label','Einstellungen zu diesem Album');more.setAttribute('aria-expanded','false');
@@ -1960,7 +1947,7 @@ function open_(a,from,next=false){
   if(a.manual&&!guest&&!a.away){
     const photo=el('label'),file=el('input','away'),find=line('Bei Spotify suchen','',null),info=el('p','note'),hits=el('div','hits');
     info.setAttribute('role','status');file.type='file';file.accept='image/*';
-    const run=async(b,job)=>{b.disabled=true;try{await job()}catch(e){info.textContent=e.message}b.disabled=false};
+    const run=(b,job)=>attempt(b,job,t=>info.textContent=t);
     const label=()=>photo.replaceChildren(el('span','t',a.img?'Cover neu fotografieren':'Cover fotografieren'),el('span','go'),file);label();
     file.onchange=()=>{const f=file.files[0];file.value='';if(f)run(file,async()=>{
       info.textContent='Bild wird gespeichert …';
@@ -1974,11 +1961,9 @@ function open_(a,from,next=false){
       info.textContent='Suche …';hits.replaceChildren();
       const found=await search(((isVarious(a.artist)?'':a.artist+' ')+(bare(a.name).trim()||a.name)).trim());
       info.textContent=found.length?'Welche ist es?':'Bei Spotify nicht gefunden.';
-      hits.replaceChildren(...found.map(d=>{
-        const pic=el('img');pic.src=d.images.at(-1)?.url||'';pic.alt='';
-        const b=el('button','',pic,el('span','',el('b','',d.name),d.artists[0]?.name||''));
-        b.onclick=()=>{const undo=linkCd(a.id,d);dlg.close();toast('Mit Spotify verknüpft: '+d.name,()=>{undo();redraw()})};return b;
-      }));
+      hits.replaceChildren(...found.map(d=>hitButton(d.images.at(-1)?.url,d.name,d.artists[0]?.name||'',()=>{
+        const undo=linkCd(a.id,d);dlg.close();toast('Mit Spotify verknüpft: '+d.name,()=>{undo();redraw()});
+      })));
     });
     extra.push(el('div','list',photo,find),info,hits);
   }
@@ -2019,7 +2004,7 @@ function open_(a,from,next=false){
   if(a.wish){pileBtn.hidden=true;keep=guest&&!ownLink()?giftBox(a):null}
   dlg.leave=()=>{if(!a.wish)add()};
   dlg.onclose=()=>{dlg.leave();vacate();render();land(a,dlg.moved)};
-  dlg.replaceChildren(el('div','grip'),close,stage,el('div','head',el('div','',title,el('p','artist',a.artist+(a.from?' (aus dem Regal von '+a.from+')':a.wish?' (als '+thing(a.lp)+')':''))),pileBtn,more),menu,...(listen?[listen]:[]),...(keep?[keep]:[]),list);
+  dlg.replaceChildren(el('div','grip'),closer(dlg),stage,el('div','head',el('div','',title,el('p','artist',a.artist+(a.from?' (aus dem Regal von '+a.from+')':a.wish?' (als '+thing(a.lp)+')':''))),pileBtn,more),menu,...(listen?[listen]:[]),...(keep?[keep]:[]),list);
   if(next){stage.classList.add('landed');vacate(placeOf(a.id).find(onView))}
   else dlg.showModal();
   dlg.focus();dlg.scrollTop=0;
@@ -2127,6 +2112,7 @@ function show(){
   $('nav').hidden=!!guest?.wish;$('nav').querySelector('[data-v=wish]').hidden=!!guest;
 }
 function remember(){if(view!=='wish')prefs.view=view;if(!guest)prefs.sort=$('sort').value;store.set('prefs',prefs)}
+function restoreSort(){$('sort').value=prefs.sort||'az';if($('sort').selectedIndex<0)$('sort').value='az'}
 $('q').oninput=render;
 $('box').onchange=$('lang').onchange=render;
 $('sort').onchange=()=>{remember();render();if($('sort').value==='genre')loadGenres();if(needYears()&&store.get('tok'))refresh(true)};
@@ -2135,13 +2121,6 @@ $('reset').onclick=()=>{versus='';only=null;$('q').value=$('box').value=$('lang'
 const viewButtons=document.querySelectorAll('nav [data-v]');
 function setView(v){view=v;viewButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 viewButtons.forEach(b=>b.onclick=()=>{setView(b.dataset.v);remember();render();scrollTo(0,0)});
-for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('settings'),$('sync'),$('stats')]){
-  dlg.onclick=e=>{
-    if(e.target!==dlg)return;
-    const r=dlg.getBoundingClientRect();
-    if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)dlg.close();
-  };
-}
 // Nach unten ziehen: auf der Seite neu laden, in der geöffneten CD schließen
 function drag(node,canStart,move,end){
   let x,y,d=0,on=false;
@@ -2158,21 +2137,23 @@ function drag(node,canStart,move,end){
 drag(document,e=>!document.querySelector('dialog[open]')&&!guest&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
   d=>{$('pull').style.height=Math.min(d/2,60)+'px';$('pull').textContent=d>110?'↻':'↓'},
   d=>{$('pull').style.height='0';if(d>110)refresh(true)});
-for(const dlg of [$('case'),$('moods'),$('family'),$('scan'),$('settings'),$('sync'),$('stats')])drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
-  d=>dlg.style.transform='translateY('+d+'px)',
-  d=>{dlg.style.transform='';if(d>110)dlg.close()});
+// Alle Fenster schließen beim Tippen daneben und beim Herunterziehen
+for(const dlg of document.querySelectorAll('dialog')){
+  dlg.onclick=e=>{
+    if(e.target!==dlg)return;
+    const r=dlg.getBoundingClientRect();
+    if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)dlg.close();
+  };
+  drag(dlg,e=>dlg.scrollTop<=0&&!e.target.closest('input,select'),
+    d=>dlg.style.transform='translateY('+d+'px)',
+    d=>{dlg.style.transform='';if(d>110)dlg.close()});
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 addEventListener('online',()=>{if(!linked())return;say('');sync();refresh()});
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 
 /* ===== Aussehen ===== */
-const LOOKS={
-  holz:'Holz',
-  wand:'Wand',
-  stapel:'Stapel',
-  farbe:'Farbe',
-  kiste:'Kiste',
-};
+const LOOKS={holz:'Holz',wand:'Wand',stapel:'Stapel',farbe:'Farbe',kiste:'Kiste'};
 function drawLook(){
   const look=opts.look in LOOKS?opts.look:'holz';
   document.documentElement.dataset.look=look==='kiste'?'holz':look; // gleiche Möbel, nur anders geblättert
@@ -2192,7 +2173,11 @@ function sample(look){
   t.innerHTML=`<svg viewBox="0 0 140 90" aria-hidden="true">${inside}</svg>`;
   return t.content.firstChild;
 }
-// Bausteine für Listen in Fenstern
+// Bausteine für Fenster
+function hitButton(src,name,by,run){
+  const pic=el('img'),b=el('button','',pic,el('span','',el('b','',name),by));
+  pic.src=src||'';pic.alt='';b.onclick=run;return b;
+}
 const line=(text,value,run,go=true)=>{const b=el('button','',el('span','t',text),value?el('small','',value):null,go?el('span','go'):null);b.onclick=run;return b};
 function flip(text,on,run){
   const b=el('button','switch',el('span','t',text)),draw=()=>b.setAttribute('aria-checked',!!on());
@@ -2229,7 +2214,7 @@ function openSettings(message=''){
     parts.push(el('h3','','Regal'),el('div','list',likes,line('Ausgeblendete Alben',gone?String(gone):'Keine',away(()=>{resetView();showHidden=true;render()})),store.get('tok')?save:null),ask,
       el('h3','','Teilen und Geräte'),el('div','list',line('Familie',known?known+(known===1?' Regal':' Regale'):'',away(()=>openFamily())),line('Geräte verbinden',code?'Verbunden':'',away(()=>openSync()))),
       el('h3','','Daten'),el('div','list',line('Daten sichern','',saveFile,false),line('Sicherung laden','',()=>$('file').click(),false),
-        line('App aktualisieren','Version 10.1',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
+        line('App aktualisieren','Version 10.2',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
   }
   const guide=part=>()=>location.href='anleitung/'+part;
   parts.push(el('h3','','Hilfe'),el('div','list',line('Anleitung','',guide('')),line('Auf dem iPhone installieren','',guide('#iphone')),line('Auf Android installieren','',guide('#android'))));
@@ -2287,7 +2272,7 @@ async function visit(token,wishes=false){
 function goHome(){
   guest=null;resetView();say('');
   for(const o of $('sort').options)o.hidden=o.disabled=false;
-  $('sort').value=prefs.sort||'az';if($('sort').selectedIndex<0)$('sort').value='az';
+  restoreSort();
   $('box').hidden=false;
   if(!linked()&&!library.length){
     $('shelf').replaceChildren();$('picks').replaceChildren();$('count').textContent='';
@@ -2298,34 +2283,29 @@ function goHome(){
 }
 $('home').onclick=()=>{if(guest)goHome();else{resetView();render()}};
 
+function closer(dlg){const b=el('button','square close',icon('close'));b.setAttribute('aria-label','Schließen');b.onclick=()=>dlg.close();return b}
 function sheet(id,heading,...kids){
-  const dlg=$(id),close=el('button','square close',icon('close')),title=el('h2','',heading);
-  close.setAttribute('aria-label','Schließen');close.onclick=()=>dlg.close();title.id=id+'-title';
-  dlg.replaceChildren(el('div','grip'),close,title,...kids);
+  const dlg=$(id),title=el('h2','',heading);title.id=id+'-title';
+  dlg.replaceChildren(el('div','grip'),closer(dlg),title,...kids);
   if(!dlg.open){dlg.showModal();dlg.focus()}
   return dlg;
 }
 function openFamily(message=''){
   const note=el('p','note',message);note.setAttribute('role','status');
-  const rows=Object.entries(friends).sort((a,b)=>a[1].localeCompare(b[1],'de')).map(([t,n])=>{
-    const go=el('button','','Regal von '+n),del=el('button','square',icon('close'));
-    go.onclick=()=>{$('family').close();visit(t)};
-    del.setAttribute('aria-label','Regal von '+n+' aus der Liste nehmen');del.onclick=()=>{delete friends[t];changed('friends');openFamily()};
+  const known=(box,what,wishes)=>Object.entries(own[box]).sort((a,b)=>a[1].localeCompare(b[1],'de')).map(([t,n])=>{
+    const go=el('button','',what+' von '+n),del=el('button','square',icon('close'));
+    go.onclick=()=>{$('family').close();visit(t,wishes)};
+    del.setAttribute('aria-label',what+' von '+n+' aus der Liste nehmen');del.onclick=()=>{delete own[box][t];changed(box);openFamily()};
     return el('div','',go,del);
   });
-  rows.push(...Object.entries(wishers).sort((a,b)=>a[1].localeCompare(b[1],'de')).map(([t,n])=>{
-    const go=el('button','','Wünsche von '+n),del=el('button','square',icon('close'));
-    go.onclick=()=>{$('family').close();visit(t,true)};
-    del.setAttribute('aria-label','Wünsche von '+n+' aus der Liste nehmen');del.onclick=()=>{delete wishers[t];changed('wishers');openFamily()};
-    return el('div','',go,del);
-  }));
+  const rows=[...known('friends','Regal',false),...known('wishers','Wünsche',true)];
   const paste=el('input'),open=el('button','','Öffnen');
   paste.placeholder='Link einfügen';paste.setAttribute('aria-label','Link zu einem Regal');paste.autocomplete='off';
   open.onclick=()=>{const t=paste.value.match(/[0-9a-f]{32}/)?.[0];if(!t){note.textContent='In dem Text steckt kein Link zu einem Regal.';return}$('family').close();visit(t,/wunsch=/.test(paste.value))};
 
   const name=el('input');name.value=opts.name||'';name.placeholder='z. B. Papa';name.maxLength=40;name.autocomplete='off';
   const link=()=>redirect+'?regal='+opts.shared;
-  const run=async(b,job)=>{b.disabled=true;try{await job()}catch(e){openFamily(e.message)}b.disabled=false};
+  const run=(b,job)=>attempt(b,job,openFamily);
   const mine=[];
   if(opts.shared){
     const send=el('button','main','Link verschicken'),off=el('button','','Teilen beenden');
@@ -2527,9 +2507,9 @@ async function startCamera(cam,formats,alive,busy,found,broken){
       if(busy()||!video.videoWidth||document.hidden)continue;
       const w=video.videoWidth,h=video.videoHeight;
       // Das ganze Bild in voller Auflösung, wie in der Bücher-App. Dazwischen verkleinert oder in der Mitte nachgeschärft.
-      const step=qr?0:[0,1,3,0,2,3][turn++%6],area=[0,0,w,h];
+      const step=qr?0:[0,1,3,0,2,3][turn++%6];
       try{
-        const text=await readFrame(zx,video,area,formats,step);
+        const text=await readFrame(zx,video,[0,0,w,h],formats,step);
         if(!text||!alive()||busy())continue;
         // Nachgeschärft zählt erst, wenn zweimal dasselbe herauskommt
         if(step%3&&maybe!==text){maybe=text;continue}
@@ -2613,10 +2593,7 @@ function openScan(message='',wishes=false){
   const done=async d=>{const x=await register(d);finish(x.what,x)};
   // Treffer zur Auswahl, darunter das Eintragen von Hand
   const offer=(found,{artist='',name='',img,tracks,lp:asLp}={},take=done,byHand=()=>{})=>{
-    hits.replaceChildren(...found.map(d=>{
-      const pic=el('img');pic.src=d.images.at(-1)?.url||'';pic.alt='';
-      const b=el('button','',pic,el('span','',el('b','',d.name),d.artists[0]?.name||''));b.onclick=()=>guard(()=>take(d));return b;
-    }));
+    hits.replaceChildren(...found.map(d=>hitButton(d.images.at(-1)?.url,d.name,d.artists[0]?.name||'',()=>guard(()=>take(d)))));
     const a=el('input'),n=el('input'),ok=el('button','','Nur mit Namen eintragen');
     a.value=artist;n.value=name;a.placeholder='Künstler';n.placeholder='Album';a.setAttribute('aria-label','Künstler');n.setAttribute('aria-label','Album');
     const enter=(artist,name,more={})=>{
@@ -2637,15 +2614,10 @@ function openScan(message='',wishes=false){
     const lookAround=async text=>{
       const found=(await deezer('search/album',{q:text,limit:6})).data||[];
       if(!found.length)return false;
-      hits.replaceChildren(...found.map(d=>{
-        const pic=el('img');pic.src=d.cover_small||'';pic.alt='';
-        const b=el('button','',pic,el('span','',el('b','',d.title),(d.artist?.name||'')+' (nicht zum Abspielen)'));
-        b.onclick=()=>guard(async()=>{
-          const full=await deezer('album/'+d.id).catch(()=>null);
-          enter(d.artist?.name||'Unbekannt',d.title,{img:d.cover_big||d.cover_medium,tracks:(full?.tracks?.data||[]).slice(0,40).map(t=>t.title)});
-        });
-        return b;
-      }));
+      hits.replaceChildren(...found.map(d=>hitButton(d.cover_small,d.title,(d.artist?.name||'')+' (nicht zum Abspielen)',()=>guard(async()=>{
+        const full=await deezer('album/'+d.id).catch(()=>null);
+        enter(d.artist?.name||'Unbekannt',d.title,{img:d.cover_big||d.cover_medium,tracks:(full?.tracks?.data||[]).slice(0,40).map(t=>t.title)});
+      }))));
       return true;
     };
     const typed=()=>(a.value+' '+n.value).trim()||q.value.replace(/^[\d\s-]+$/,'').trim();
@@ -2655,9 +2627,7 @@ function openScan(message='',wishes=false){
     });
     if(tracks?.length||img){
       // Das Verzeichnis hat Cover und Titel gleich mitgeliefert
-      const pic=el('img');pic.src=img||'';pic.alt='';
-      const b=el('button','',pic,el('span','',el('b','',name),(artist||'Verschiedene')+' (von Discogs, nicht zum Abspielen)'));
-      b.onclick=()=>guard(async()=>enter(artist||'Verschiedene',name,{img,tracks:(tracks||[]).slice(0,60)}));hits.append(b);
+      hits.append(hitButton(img,name,(artist||'Verschiedene')+' (von Discogs, nicht zum Abspielen)',()=>guard(async()=>enter(artist||'Verschiedene',name,{img,tracks:(tracks||[]).slice(0,60)}))));
     }
     manual.replaceChildren(el('h3','','Nicht dabei?'),a,n,other,ok);manual.hidden=false;
   };
@@ -2727,6 +2697,7 @@ function openScan(message='',wishes=false){
     }));
   };
   const settle=(x,what,again,undo)=>{Object.assign(x,{state:'ok',tried:false,what,again,undo});keep();drawRows()};
+  const unclear=(x,f)=>{Object.assign(x,{tried:false,state:f.hits?.length||f.tracks?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name,img:f.img,tracks:f.tracks});keep();drawRows()};
   const choose=x=>guard(async()=>{
     clear();note.textContent='Einen Moment …';
     // Ohne Namen noch einmal nachsehen, vielleicht hat vorhin nur ein Verzeichnis nicht geantwortet
@@ -2734,7 +2705,7 @@ function openScan(message='',wishes=false){
       const f=await findBarcode(x.code,null,false,x.lp);
       if(f.limit)throw f.limit;
       if(f.album){const y=await register(f.album,true,x.lp);note.textContent='Eingetragen: '+y.what+'.';settle(x,y.what,y.again,y.undo);return}
-      Object.assign(x,{state:f.hits?.length||f.tracks?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name,img:f.img,tracks:f.tracks});keep();drawRows();
+      unclear(x,f);
     }
     const found=x.hits||(x.name?await search(x.name+' '+x.artist):[]);
     note.textContent=found.length||x.tracks?.length?'Welche ist es?':'Trag Künstler und Album ein oder such die CD unten.';
@@ -2748,7 +2719,7 @@ function openScan(message='',wishes=false){
         const f=await findBarcode(x.code,x,false,x.lp);
         if(f.album){const y=await register(f.album,true,x.lp);settle(x,y.what,y.again,y.undo)}
         else if(f.limit){Object.assign(x,{tried:true,artist:f.artist,name:f.name,img:f.img,tracks:f.tracks});keep();drawRows();note.textContent=f.limit.message+' Du kannst trotzdem weiterscannen.'}
-        else{Object.assign(x,{tried:false,state:f.hits?.length||f.tracks?.length?'pick':'none',hits:f.hits,artist:f.artist,name:f.name,img:f.img,tracks:f.tracks});keep();drawRows()}
+        else{unclear(x,f)}
       }catch(e){note.textContent=short(e)+'. Die gescannten Barcodes sind gemerkt, die Suche geht beim nächsten Öffnen weiter.';break}
     }
     running=false;
@@ -2855,18 +2826,17 @@ $('demo').onclick=()=>{demo=true;for(const i of [2,7,11,16,21])lps['demo'+i]=1;l
 
 /* ===== Start ===== */
 (async()=>{
-  if(prefs.sort)$('sort').value=prefs.sort;
-  if($('sort').selectedIndex<0)$('sort').value='az';
+  restoreSort();
   setView(view);
   try{
-    const back=new URLSearchParams(location.search),code=back.get('code');
-    if(code||back.get('error')){
-      const valid=back.get('state')===store.get('state');
+    const back=new URLSearchParams(location.search),answer=back.get('code'); // nicht „code“, so heißt der Geräte-Code
+    if(answer||back.get('error')){
+      // Ohne selbst begonnene Anmeldung zählt die Antwort nicht. Sonst könnte ein fremder Link hier abmelden.
+      const state=store.get('state'),valid=!!state&&back.get('state')===state;
       history.replaceState(null,'',redirect);localStorage.removeItem('state');
-      if(code&&valid){
-        await token({grant_type:'authorization_code',code,redirect_uri:redirect,code_verifier:store.get('verifier')});
+      if(answer&&valid){
+        await token({grant_type:'authorization_code',code:answer,redirect_uri:redirect,code_verifier:store.get('verifier')});
         for(const k of ['verifier','checked','topAt','part-albums','part-tracks'])localStorage.removeItem(k);
-        if(!code){localStorage.removeItem('base');localStorage.removeItem('baseStamp')}
         store.set('owner',null);store.set('spot',true);
       }else if(!store.get('tok'))throw Error('Die Verbindung mit Spotify wurde abgebrochen.');
     }
