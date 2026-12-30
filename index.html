@@ -75,7 +75,7 @@ h1{margin:0;font-size:27px;line-height:1.1;font-weight:750;letter-spacing:-.02em
 header .square{width:44px;min-height:44px;border-radius:50%;background:none}
 #home{margin-left:-12px}#setbtn,#searchbtn:last-child{margin-right:-10px}
 #q{flex:1;min-width:0;border-radius:99px;padding-inline:20px}
-header.finding :is(#heading,#home,#viewbtn,#setbtn){display:none}
+header.finding :is(#heading,#home,#viewbtn,#sharebtn,#setbtn){display:none}
 /* Zeile darunter: was gezeigt wird und wie es sortiert ist */
 #row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:8px}
 #filter{display:flex;align-items:center;gap:5px;min-height:44px;padding:0;background:none;color:var(--soft);font-weight:550;white-space:nowrap}
@@ -209,11 +209,10 @@ header.finding :is(#heading,#home,#viewbtn,#setbtn){display:none}
 .seg button{flex:1;min-width:0;min-height:44px;padding:6px 8px;background:none;border-radius:9px;font-weight:600;white-space:nowrap}
 .seg [aria-pressed=true]{background:var(--lift);box-shadow:0 1px 3px #0003}
 #scan .seg{margin:14px 0}
-#wishbar{padding-block:2px 18px}
-#wishbar p{margin:0 0 12px;color:var(--soft);max-width:60ch}
-#wishbar>div{display:flex;flex-wrap:wrap;gap:8px}
-#wishbar>div>*{flex:1 1 130px;min-width:0}#wishbar>div>button{flex-grow:0;flex-basis:auto;white-space:nowrap}
-@media(min-width:760px){#wishbar{display:flex;align-items:center;justify-content:space-between;gap:24px}#wishbar p{margin:0}#wishbar>div{flex:none}#wishbar>div>*{flex:none}}
+.unit.front.wishes{padding-top:12px}
+#wishbar{padding-block:2px 16px;color:var(--soft)}
+#wishbar p{margin:0;max-width:60ch}#wishbar .main{margin-top:12px}
+
 
 /* ---------- Stimmungen ---------- */
 #picks{max-width:1080px;margin:0 auto 30px}
@@ -221,10 +220,10 @@ header.finding :is(#heading,#home,#viewbtn,#setbtn){display:none}
 .pickhead h2{flex:1;min-width:0;margin:0;font-size:22px;line-height:1.2;font-weight:800}
 #picks .bay{content-visibility:visible}
 .mix{aspect-ratio:1;width:100%;min-height:0;padding:0;align-self:start;display:grid;place-content:center;justify-items:center;gap:6px;border-radius:9px;font-size:13px;font-weight:650}
-#moods,#scan,#settings,#sync{--c:var(--card)}
+#moods,#scan,#settings,#share,#sync{--c:var(--card)}
 #stats{--c:var(--soft)}
 dialog:not(#case) h2{padding-right:52px}
-#moods p,#scan p,#sync p{margin:6px 0 18px;color:var(--soft)}
+#moods p,#scan p,#share p,#sync p{margin:6px 0 18px;color:var(--soft)}
 /* Ein Stapel liegender CDs */
 .stack{display:grid;gap:2px}
 .stack button{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 22px;border-radius:2px;--tray:#16191a;
@@ -243,7 +242,7 @@ dialog:not(#case) h2{padding-right:52px}
 
 /* ---------- Entdecken ---------- */
 #find,#family{max-width:1080px;margin:0 auto;padding:4px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
-#find h2,#family h2{margin:0;font-size:19px;line-height:1.3;font-weight:700}
+#find h2{margin:0;font-size:19px;line-height:1.3;font-weight:700}
 .title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}.title span{font-size:15px;color:var(--soft)}
 #find p{margin:0;color:var(--soft)}
 .day{display:flex;align-items:center;gap:18px;width:100%;padding:16px;border-radius:20px;text-align:left;background:color-mix(in srgb,var(--c) 22%,var(--card))}
@@ -298,9 +297,11 @@ dialog h3{margin:0 0 6px;font-size:18px}
 #settings .note{margin:12px 0 0;font-weight:600}
 #settings .form{margin:12px 0 0}#settings .form p{margin:0}
 #settings .seg{margin-top:14px}#settings .seg button{flex:1 0 auto}
-#family{max-width:560px}#family section{padding:18px;border-radius:20px;background:var(--card)}#family h2{margin-bottom:12px}#family .form,#family .rows{margin:0}#family p{margin:-4px 0 14px;color:var(--soft)}#family>.note{margin:0;color:var(--ink);font-weight:600}
-#family .rows>div+div{border-top:1px solid color-mix(in srgb,var(--soft) 24%,transparent)}#family .rows{gap:0}#family .rows button{background:none;padding-inline:0;border-radius:6px}#family .rows .who{display:flex;align-items:center;gap:12px;min-height:60px}
-.face{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--fill);font-weight:700}
+#family{max-width:560px;gap:14px}#family .note{margin:0;font-weight:600}#family .list{background:var(--card)}
+.known{display:flex;align-items:center}.known .person{flex:1;min-width:0}.known .square{flex:none;margin-right:4px;background:none;color:var(--soft)}.known .square .ic{width:18px;height:18px}
+.person{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 16px;border-radius:0;background:none;text-align:left}
+#share .main{width:100%;margin-top:16px}
+.face{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--fill);font-weight:700}.face .ic{width:18px;height:18px}
 #scan .note,#sync .note{margin:0 0 14px;color:var(--ink);font-weight:600}
 .cam{position:relative;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:4/3;margin-bottom:14px}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
@@ -547,6 +548,7 @@ ol+.meta{margin:14px 0 0}
   <symbol id="i-find" viewBox="0 0 24 24"><path d="M12 3.500l2 6.500 6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2z"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/></symbol>
   <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.200"/><circle cx="16.500" cy="10" r="2.600"/><path d="M2.500 19c.6-3.400 2.700-5 5.500-5s4.900 1.600 5.500 5M15.500 14.800c3-.3 5 1.200 5.800 4.200"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-4 4 4M7 10.500H5.500V21h13V10.500H17"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></symbol>
@@ -559,6 +561,7 @@ ol+.meta{margin:14px 0 0}
   <input id="q" type="search" placeholder="Künstler oder Album" aria-label="Suchen" autocomplete="off" enterkeyhint="search" hidden>
   <button id="searchbtn" class="square" aria-label="Suchen" title="Suchen" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
   <button id="viewbtn" class="square" hidden></button>
+  <button id="sharebtn" class="square" aria-label="Wunschliste teilen" title="Wunschliste teilen" aria-haspopup="dialog" hidden><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></button>
   <button id="setbtn" class="square" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog" hidden><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
 </header></div>
 <section id="setup" class="wrap">
@@ -578,7 +581,7 @@ ol+.meta{margin:14px 0 0}
 <div id="pull" aria-hidden="true">↓</div>
 <div class="wrap"><p id="status" role="status"></p><button id="reset" hidden>Suche und Filter zurücksetzen</button></div>
 <section id="compare" class="wrap chips" aria-label="Regale vergleichen" hidden></section>
-<section id="wishbar" class="wrap" aria-label="Wunschliste teilen" hidden></section>
+<section id="wishbar" class="wrap" hidden></section>
 <section id="picks" aria-label="Vorschläge" hidden></section>
 <section id="find" aria-label="Entdecken" hidden></section>
 <section id="family" aria-label="Familie" hidden></section>
@@ -594,6 +597,7 @@ ol+.meta{margin:14px 0 0}
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
 <dialog id="settings" tabindex="-1" aria-labelledby="settings-title"><p id="ghmsg" role="status"></p></dialog>
 <dialog id="sync" tabindex="-1" aria-labelledby="sync-title"></dialog>
+<dialog id="share" tabindex="-1" aria-labelledby="share-title"></dialog>
 <dialog id="stats" tabindex="-1" aria-labelledby="stats-title"></dialog>
 <dialog id="scan" tabindex="-1" aria-labelledby="scan-title"></dialog>
 
@@ -1633,6 +1637,7 @@ function drawHead(page=pageNow()){
   const away=!!guest||showHidden,shelf=page==='shelf',rack=view!=='covers';
   $('title').textContent=guest?(guest.wish?'Wünsche von ':'Regal von ')+guest.name:showHidden?'Ausgeblendet':{shelf:'Regal',find:'Entdecken',wish:'Wünsche',family:'Familie'}[page];
   $('home').hidden=!away;$('setbtn').hidden=showHidden;$('viewbtn').hidden=!shelf;$('searchbtn').hidden=!shelf&&page!=='wish';
+  $('sharebtn').hidden=page!=='wish'||away||demo||!linked()||!opts.wished&&!wishList().length;
   $('viewbtn').replaceChildren(icon(rack?'covers':'rack'));$('viewbtn').title=rack?'Cover zeigen':'Rücken zeigen';$('viewbtn').setAttribute('aria-label',$('viewbtn').title);
   const tab=guest?'family':shelf?'rack':page;
   for(const b of tabs){b.setAttribute('aria-pressed',b.dataset.v===tab);b.hidden=demo&&b.dataset.v==='family'}
@@ -1652,7 +1657,7 @@ function render(){
     $('filter').setAttribute('aria-expanded',false);sayFound();crate=null;
     if(page==='wish')return drawWishes();
     $('shelf').replaceChildren();$('count').textContent='';
-    if(page==='find')drawFind();else if(!$('family').childElementCount)drawFamily();
+    if(page==='find')drawFind();else if(!$('family').querySelector('.note'))drawFamily(); // eine Meldung bleibt stehen
     return;
   }
   drawKinds();drawCompare();fillBoxes();guessLangs();
@@ -1736,36 +1741,36 @@ function drawWishes(){
   unit.style.setProperty('--per',per);
   $('shelf').replaceChildren(unit);
 }
-function drawWishBar(n,message=''){
-  const box=$('wishbar'),text=el('p','',message),row=el('div');text.setAttribute('role','status');
-  box.replaceChildren(text,row);
-  if(guest){
-    text.textContent=!n?'Auf dieser Liste steht gerade nichts.':ownLink()?'So sehen andere deine Wunschliste. Ob jemand etwas reserviert hat, verrät dir die App nicht.':
-      looking()?'Tippe auf einen Wunsch, um ihn als Geschenk zu reservieren. Wer ihn sich wünscht, erfährt davon nichts.':'Möchtest du etwas schenken? Sieh nach, was schon vergeben ist.';
-    if(n&&!ownLink()&&!looking()){const go=el('button','main','Nachsehen');go.onclick=()=>{look_();render()};row.append(go)}
-    return;
-  }
-  const run=(b,job)=>attempt(b,job,t=>drawWishBar(n,t));
-  if(!n&&!opts.wished){text.textContent='Noch keine Wünsche. Tippe unten auf das Plus, oder öffne ein Album und tippe auf die drei Punkte.';return}
-  if(demo||!linked()){text.textContent='';return}
-  if(opts.wished){
-    const send=el('button','main','Link verschicken'),off=el('button','','Teilen beenden');
-    text.textContent=message||'Wer den Link hat, sieht deine Wunschliste und kann Geschenke reservieren. Was vergeben ist, bleibt für dich geheim.';
-    send.onclick=()=>run(send,()=>sendLink('Meine Wunschliste',redirect+'?wunsch='+opts.wished,t=>drawWishBar(n,t)));
-    off.onclick=()=>run(off,async()=>{await shareCall('DELETE','','','/wish');delete opts.wished;store.set('wishSum',null);changed('opts');drawWishBar(n,'Der Link ist abgeschaltet. Es kann eine Minute dauern, bis er überall ungültig ist.')});
-    row.append(send,off);
-  }else{
-    const on=el('button','main','Wunschliste teilen'),name=el('input');
-    name.placeholder='Dein Name';name.setAttribute('aria-label','Dein Name');name.maxLength=40;name.autocomplete='off';
-    text.textContent=message||'Zeig anderen, was du dir wünschst. Sie brauchen dafür nur den Link.';
-    on.onclick=()=>run(on,async()=>{
-      if(!opts.name&&name.value.trim())opts.name=name.value.trim();
-      const text=wishText(),d=await shareCall('PUT','?neu=1',text,'/wish');
-      opts.wished=d.token;store.set('wishSum',String(hash(text)));changed('opts');drawWishBar(n,'Deine Wunschliste ist geteilt. Verschick jetzt den Link.');
-    });
-    if(!opts.name)row.append(name);
-    row.append(on);
-  }
+// Hinweis über der Wunschliste, meistens gibt es keinen
+function drawWishBar(n){
+  const box=$('wishbar'),looks=guest&&(ownLink()||looking());let go;
+  const text=guest?!n?'Auf dieser Liste steht gerade nichts.':ownLink()?'So sehen andere deine Wunschliste. Ob jemand etwas reserviert hat, verrät dir die App nicht.':
+      looks?'Tippe auf einen Wunsch, um ihn als Geschenk zu reservieren. Wer ihn sich wünscht, erfährt davon nichts.':'Möchtest du etwas schenken? Sieh nach, was schon vergeben ist.'
+    :n?'':'Noch keine Wünsche. Tippe unten auf das Plus, oder öffne ein Album und tippe auf die drei Punkte.';
+  if(guest&&n&&!looks){go=el('button','main','Nachsehen');go.onclick=()=>{look_();render()}}
+  box.hidden=!text;box.replaceChildren(el('p','',text),...(go?[go]:[]));
+}
+$('sharebtn').onclick=()=>openShare(true);
+// Fenster zum Teilen, für die Wunschliste (wishes) oder das eigene Regal
+function openShare(wishes,message=''){
+  const [key,sum,path,what]=wishes?['wished','wishSum','/wish','Wunschliste']:['shared','shareSum','/share','Regal'],note=el('p','note',message),name=el('input'),kids=[];
+  const again=t=>openShare(wishes,t),run=(b,job)=>attempt(b,job,again),link=()=>redirect+(wishes?'?wunsch=':'?regal=')+opts[key];
+  note.setAttribute('role','status');
+  name.value=opts.name||'';name.placeholder='z. B. Papa';name.maxLength=40;name.autocomplete='off';
+  name.onchange=()=>{opts.name=name.value.trim();changed('opts');publish();publishWishes()};
+  const rows=el('div','list',el('label','',el('span','t','Dein Name'),name)),go=el('button','main',opts[key]?'Link verschicken':'Link erstellen');
+  if(opts[key]){
+    const off=line('Teilen beenden','',()=>run(off,async()=>{
+      await shareCall('DELETE','',undefined,path);delete opts[key];store.set(sum,null);changed('opts');redraw();again('Der Link ist abgeschaltet. Es kann eine Minute dauern, bis er überall ungültig ist.');
+    }),false);
+    rows.append(off);go.onclick=()=>run(go,()=>sendLink(wishes?'Meine Wunschliste':'CD-Regal',link(),again));
+  }else go.onclick=()=>run(go,async()=>{
+    opts.name=name.value.trim();arrange();
+    const text=wishes?wishText():snapshot(),d=await shareCall('PUT','?neu=1',text,path);
+    opts[key]=d.token;store.set(sum,String(hash(text)));changed('opts');redraw();again((wishes?'Deine ':'Dein ')+what+' ist geteilt. Verschick jetzt den Link.');
+  });
+  if(message)kids.push(note);
+  sheet('share',what+' teilen',el('p','',wishes?'Wer den Link hat, sieht deine Wünsche und kann Geschenke reservieren. Was vergeben ist, bleibt für dich geheim.':'Wer den Link hat, sieht deine Alben. Hörverlauf und Ausgeblendetes bleiben privat.'),...kids,rows,go);
 }
 const wishText=()=>JSON.stringify({name:opts.name||'',albums:wishList().map(({ids,added,wish,...a})=>a)});
 // Läuft nach jedem Abgleich, damit nie ein veralteter Stand online geht
@@ -2307,7 +2312,7 @@ function openSettings(message=''){
     parts.push(el('h3','','Regal'),el('div','list',likes,line('Ausgeblendete Alben',gone?String(gone):'Keine',away(()=>{resetView();showHidden=true;render()})),store.get('tok')?save:null),ask,
       el('h3','','Geräte'),el('div','list',line('Geräte verbinden',code?'Verbunden':'',away(()=>openSync()))),
       el('h3','','Daten'),el('div','list',line('Daten sichern','',saveFile,false),line('Sicherung laden','',()=>$('file').click(),false),
-        line('App aktualisieren','Version 11.0',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
+        line('App aktualisieren','Version 11.1',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
   }
   const guide=part=>()=>location.href='anleitung/'+part;
   parts.push(el('h3','','Hilfe'),el('div','list',line('Anleitung','',guide('')),line('Auf dem iPhone installieren','',guide('#iphone')),line('Auf Android installieren','',guide('#android'))));
@@ -2369,7 +2374,7 @@ function goHome(){
   $('box').hidden=false;
   if(!linked()&&!library.length){
     started=false;$('shelf').replaceChildren();$('picks').replaceChildren();$('count').textContent='';
-    for(const id of ['row','filters','compare','wishbar','nav','home','searchbtn','viewbtn','setbtn'])$(id).hidden=true;
+    for(const id of ['row','filters','compare','wishbar','nav','home','searchbtn','viewbtn','sharebtn','setbtn'])$(id).hidden=true;
     $('title').textContent='CD-Regal';$('setup').hidden=false;return;
   }
   show();render();if(linked()&&!loading)refresh();
@@ -2390,40 +2395,23 @@ function openFamily(message=''){
 function drawFamily(message=''){
   const note=el('p','note',message);note.setAttribute('role','status');
   const known=(box,what,wishes)=>Object.entries(own[box]).sort((a,b)=>a[1].localeCompare(b[1],'de')).map(([t,n])=>{
-    const go=el('button','who',el('span','face',(n.trim()[0]||'?').toUpperCase()),what+' von '+n),del=el('button','square',icon('close'));
+    const title=what+' von '+n,go=el('button','person',el('span','face',(n.trim()[0]||'?').toUpperCase()),title),del=el('button','square',icon('close'));
     go.onclick=()=>visit(t,wishes);
-    del.setAttribute('aria-label',what+' von '+n+' aus der Liste nehmen');del.onclick=()=>{delete own[box][t];changed(box);openFamily()};
-    return el('div','',go,del);
+    del.setAttribute('aria-label',title+' aus der Liste nehmen');
+    del.onclick=()=>{delete own[box][t];changed(box);drawFamily();toast('Aus der Liste genommen: '+title,()=>{own[box][t]=n;changed(box);if(view==='family')drawFamily()})};
+    return el('div','known',go,del);
   });
-  const rows=[...known('friends','Regal',false),...known('wishers','Wünsche',true)];
-  const paste=el('input'),open=el('button','','Öffnen');
-  paste.placeholder='Link einfügen';paste.setAttribute('aria-label','Link zu einem Regal');paste.autocomplete='off';
-  open.onclick=()=>{const t=paste.value.match(/[0-9a-f]{32}/)?.[0];if(!t)return drawFamily('In dem Text steckt kein Link zu einem Regal.');visit(t,/wunsch=/.test(paste.value))};
-
-  const name=el('input');name.value=opts.name||'';name.placeholder='z. B. Papa';name.maxLength=40;name.autocomplete='off';
-  const link=()=>redirect+'?regal='+opts.shared;
-  const run=(b,job)=>attempt(b,job,openFamily);
-  const mine=[];
-  if(opts.shared){
-    const send=el('button','main','Link verschicken'),off=el('button','','Teilen beenden');
-    send.onclick=()=>run(send,()=>sendLink('CD-Regal',link(),openFamily));
-    off.onclick=()=>run(off,async()=>{await shareCall('DELETE','');delete opts.shared;store.set('shareSum',null);changed('opts');openFamily('Der Link ist abgeschaltet. Es kann eine Minute dauern, bis er überall ungültig ist.')});
-    mine.push(send,off);
-  }else{
-    const on=el('button','main','Mein Regal teilen');
-    on.onclick=()=>run(on,async()=>{
-      opts.name=name.value.trim();arrange();
-      const text=snapshot(),d=await shareCall('PUT','?neu=1',text);
-      opts.shared=d.token;store.set('shareSum',String(hash(text)));changed('opts');openFamily('Dein Regal ist geteilt. Verschick jetzt den Link.');
-    });
-    mine.push(on);
-  }
-  name.onchange=()=>{opts.name=name.value.trim();changed('opts');publish()};
-  const section=(title,...kids)=>el('section','',el('h2','',title),...kids);
+  const add=el('button','person',el('span','face',icon('plus')),'Regal hinzufügen');add.onclick=()=>openAddShelf();
   $('family').replaceChildren(...(message?[note]:[]),
-    ...(rows.length?[section('Regale und Wünsche',el('div','rows',...rows))]:[]),
-    section('Ein Regal ansehen',el('div','form',el('div','addrow',paste,open))),
-    ...(linked()?[section('Mein Regal',el('p','','Wer den Link hat, sieht deine Alben. Hörverlauf und Ausgeblendetes bleiben privat.'),el('div','form',el('label','','Dein Name',name),...mine))]:[]));
+    el('div','list',...known('friends','Regal',false),...known('wishers','Wünsche',true),add),
+    ...(linked()?[el('div','list',line('Mein Regal teilen',opts.shared?'Geteilt':'',()=>openShare(false)))]:[]));
+}
+function openAddShelf(){
+  const paste=el('input'),open=el('button','main','Öffnen'),note=el('p','note');note.setAttribute('role','status');
+  paste.placeholder='Link einfügen';paste.setAttribute('aria-label','Link zu einem Regal oder einer Wunschliste');paste.autocomplete='off';
+  open.onclick=()=>{const t=paste.value.match(/[0-9a-f]{32}/)?.[0];if(!t){note.textContent='In dem Text steckt kein Link zu einem Regal.';return}$('share').close();visit(t,/wunsch=/.test(paste.value))};
+  paste.onkeydown=e=>{if(e.key==='Enter')open.click()};
+  sheet('share','Regal hinzufügen',el('p','','Füge den Link ein, den du bekommen hast. Danach steht das Regal immer hier.'),note,el('div','form',paste),open);
 }
 
 /* ===== Echte CDs eintragen: Barcode oder Suche ===== */
