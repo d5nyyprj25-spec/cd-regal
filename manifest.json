@@ -4,7 +4,7 @@
   "lang": "de",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#1b1f21",
-  "theme_color": "#1b1f21",
+  "background_color": "#131617",
+  "theme_color": "#131617",
   "icons": [{"src": "platte.png", "sizes": "512x512", "type": "image/png"}]
 }

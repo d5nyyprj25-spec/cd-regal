@@ -13,7 +13,7 @@ function drawTheme(){
   let t;try{t=JSON.parse(localStorage.getItem('prefs'))?.theme}catch{}
   const dark=t==='dark'||t!=='light'&&darkMode.matches;
   document.documentElement.dataset.theme=dark?'dark':'light';
-  document.querySelector('[name=theme-color]').content=dark?'#1b1f21':'#d9dedf';
+  document.querySelector('[name=theme-color]').content=dark?'#131617':'#f6f7f7';
 }
 drawTheme();darkMode.addEventListener('change',drawTheme);
 </script>
@@ -31,7 +31,7 @@ drawTheme();darkMode.addEventListener('change',drawTheme);
 /* ---------- Farben: Wand, Karten und Holz ---------- */
 :root{
   color-scheme:light;
-  --wall:#d9dedf;--card:#f4f6f6;--fill:#c8d0d1;--ink:#1a2022;--soft:#505b5e;--on:#f4f6f6;
+  --wall:#f6f7f7;--card:#fff;--fill:#e9ecec;--ink:#15191a;--soft:#5c6669;--on:#fff;--lift:#fff;
   --play:#1ed760;--play-ink:#08240f;
   --sign:#2b1a08;--wood:url(assets/eiche.webp);--wood-up:url(assets/eiche-hoch.webp);--wood-base:#c4975f;
   --shade:#2b160699;--carve:#3b2208;--lit:#ffe9c788;
@@ -40,23 +40,24 @@ drawTheme();darkMode.addEventListener('change',drawTheme);
 }
 [data-theme=dark]{
   color-scheme:dark;
-  --wall:#1b1f21;--card:#262b2e;--fill:#353c3f;--ink:#eef1f1;--soft:#a3adb0;--on:#1b1f21;
+  --wall:#131617;--card:#1d2123;--fill:#2a2f31;--ink:#f1f3f3;--soft:#9ba5a8;--on:#131617;--lift:#4a5255;
   --sign:#fbeeda;--wood:url(assets/nussbaum.webp);--wood-up:url(assets/nussbaum-hoch.webp);--wood-base:#543726;
   --shade:#0b050399;--carve:#f0d9c4;--lit:#d9a87a55;
 }
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overscroll-behavior-y:contain;padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overscroll-behavior-y:contain;padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 body:has(dialog[open]){overflow:hidden}
 .wrap{max-width:1080px;margin:0 auto;padding-inline:16px}
-button,input,select,.btn{font:inherit;min-height:48px;border:0;border-radius:10px;padding:10px 16px;background:var(--fill);color:var(--ink)}
+button,input,select,.btn{font:inherit;min-height:48px;border:0;border-radius:12px;padding:10px 16px;background:var(--fill);color:var(--ink)}
 button,select,.btn{cursor:pointer}
 select{-webkit-appearance:none;appearance:none;padding-right:40px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f8b8f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}
-input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]{-webkit-appearance:none;appearance:none}#q::-webkit-search-cancel-button{display:none}
 input::placeholder{color:var(--soft);opacity:1}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 svg.ic{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.main,.btn{border-radius:99px;padding-inline:22px}
 .main{background:var(--ink);color:var(--on);font-weight:650}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .play{background:var(--play);color:var(--play-ink);font-weight:700}
@@ -64,29 +65,35 @@ svg.ic{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke
 .square{flex:none;width:48px;padding:0;display:grid;place-items:center;position:relative}
 
 /* ---------- Kopf ---------- */
-header{display:flex;align-items:center;gap:8px;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:0}
-h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;overflow-wrap:anywhere}
-header div{flex:1;min-width:0}
-header:has(#home:not([hidden])) h1{font-size:26px}
-@media(max-width:374px){header:has(#home:not([hidden])) h1{font-size:19px}#home{padding-inline:12px}}
-#count{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 #tools{position:sticky;top:0;z-index:3;background:var(--wall)}
-#tools .wrap{padding-block:calc(env(safe-area-inset-top)*.6 + 8px) 8px}
-.top{display:flex;gap:8px}
-#q{flex:1;min-width:0}
-#filter.active::after{content:"";position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#d8432f;box-shadow:0 0 0 2px var(--fill)}
-#filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-#filters select{width:100%;min-width:0}
-#filters #sort,#box[hidden]+#lang{grid-column:1/-1}
-@media(max-width:374px){#filters select{padding-left:12px;padding-right:30px;background-position:right 9px center}}
-@media(min-width:760px){#filters{grid-template-columns:repeat(3,1fr)}#filters #sort,#box[hidden]+#lang{grid-column:auto}#filters:has(#box[hidden]){grid-template-columns:1fr 1fr}}
+header{display:flex;align-items:center;gap:2px;min-height:62px;padding-block:calc(env(safe-area-inset-top) + 8px) 6px}
+#heading{flex:1;min-width:0}
+h1{margin:0;font-size:27px;line-height:1.1;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere}
+#home:not([hidden])+div h1{font-size:21px}
+#count{display:block;color:var(--soft);font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+#count:empty{display:none}
+header .square{width:44px;min-height:44px;border-radius:50%;background:none}
+#home{margin-left:-12px}#setbtn,#searchbtn:last-child{margin-right:-10px}
+#q{flex:1;min-width:0;border-radius:99px;padding-inline:20px}
+header.finding :is(#heading,#home,#viewbtn,#setbtn){display:none}
+/* Zeile darunter: was gezeigt wird und wie es sortiert ist */
+#row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:8px}
+#filter{display:flex;align-items:center;gap:5px;min-height:44px;padding:0;background:none;color:var(--soft);font-weight:550;white-space:nowrap}
+#filter .ic{width:17px;height:17px;transition:transform .2s}#filter[aria-expanded=true] .ic{transform:rotate(180deg)}
+#filter.active::before{content:"";width:8px;height:8px;margin-right:3px;border-radius:50%;background:#d8432f}
+.tabs{display:flex;gap:20px}
+.tabs button{min-height:44px;padding:0;border-radius:0;background:none;color:var(--soft);font-weight:550}
+.tabs [aria-pressed=true]{color:var(--ink);font-weight:700;background:linear-gradient(var(--ink),var(--ink)) 0 calc(100% - 5px)/100% 2.5px no-repeat}
+#filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding-bottom:16px}
+#filters>*{width:100%;min-width:0;text-align:left}
+#moodbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:13px}#moodbtn .ic{width:19px;height:19px;color:var(--soft)}
 #status{margin:0}
 #status:not(:empty){margin:4px 0 12px;color:var(--soft);font-size:15px}
 #pull{height:0;overflow:hidden;text-align:center;font-size:22px}
 #setup{max-width:480px;padding-block:8px 24px}
 #setup p{margin:0 0 16px;font-size:18px;max-width:34ch}
 #setup div{display:grid;gap:10px}
-#reset{width:100%;margin-bottom:16px}
+#reset{width:100%;margin-bottom:16px;border-radius:99px}
 
 /* ---------- Möbel ---------- */
 #shelf{max-width:1080px;margin:0 auto}
@@ -124,9 +131,8 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 .cd.split span{margin-top:auto}
 /* Aufkleber für echte CDs */
 .cd.real{padding-top:28px}
-.cd.real::before,.jewel>.dot{content:"";position:absolute;z-index:1;border-radius:50%;background:var(--sticker);box-shadow:0 1px 2px #0008}
+.cd.real::before,.dot{content:"";position:absolute;z-index:1;border-radius:50%;background:var(--sticker);box-shadow:0 1px 2px #0008}
 .cd.real::before{top:10px;left:50%;width:14px;height:14px;margin-left:-7px}
-.cover.real .jewel>.dot{top:6px;right:6px;width:20px;height:20px}
 /* Bedruckter Einleger hinter klarem Kunststoff: rundum schaut die Schale hervor, mal schwarz, mal durchsichtig */
 .cd:not(.pak){--tray:#16191a;background:linear-gradient(90deg,#0000004d,#0000 22% 80%,#00000040) 50%/calc(100% - 4px) calc(100% - 14px) no-repeat,linear-gradient(var(--c),var(--c)) 50%/calc(100% - 4px) calc(100% - 14px) no-repeat,var(--tray)}
 .cd.clear:not(.pak){--tray:#a9b2b5}
@@ -164,13 +170,16 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 #rail span{width:var(--side);margin-left:auto;text-align:center;font-size:11px;line-height:1;font-weight:750;color:var(--carve);text-shadow:0 1px 0 var(--lit)}
 
 /* ---------- CDs von vorn ---------- */
-.fronts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:12px;align-items:end;padding:20px 12px 0}
-.unit.front{padding-bottom:18px}.unit.front::before{bottom:18px}
-.front .bay{contain-intrinsic-size:auto 200px;display:flex;flex-direction:column;justify-content:flex-end}
-.front .bay .board{position:absolute;left:0;right:0;bottom:46px}
-.cover{min-width:0;min-height:0;padding:0;background:none;border-radius:2px;color:#fff;text-align:left;display:block;transition:transform .28s}
-.cover b,.cover span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:17px}
-.cover b{margin-top:32px;font-weight:650}.cover span{color:#ffffffd0;padding-bottom:12px}
+.unit.front{display:block;padding:4px 16px 0;background:none;box-shadow:none}.unit.front::before,.unit.front::after{display:none}
+.front:has(#rail){padding-right:30px}
+.front .bay{contain-intrinsic-size:auto 176px;margin-inline:-8px;padding:0 8px;background:none}.front .bay::before,.front .bay::after{display:none}
+.fronts{display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:14px}
+.cover{min-width:0;min-height:0;padding:0;background:none;border-radius:8px;text-align:left;display:block}
+.cover b,.cover>span:last-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:19px}
+.cover b{margin-top:9px;font-weight:650}.cover>span:last-child{color:var(--soft);padding-bottom:18px}
+.dots{position:absolute;z-index:1;top:7px;right:7px;display:flex;gap:4px}
+.dots .dot{position:static;width:20px;height:20px}
+.dot.black{background:radial-gradient(circle,#f1f3f3 10%,#d8432f 12% 34%,#0000 36%),#15191a;box-shadow:0 0 0 1px #fff9,0 1px 2px #0008}
 @media(hover:hover){.cover:hover .jewel{transform:translateY(-4px)}}
 .jewel{position:relative;display:block;aspect-ratio:142/125;border-radius:3px;background:#17191a;box-shadow:0 0 0 .5px #fff5,0 5px 4px -1px #000b,0 10px 14px #0009;transition:transform .28s}
 .jewel .art{position:absolute;inset:1.6% 0 0 12.6%;width:85.6%;height:96.8%;object-fit:cover;display:block;background:var(--c)}
@@ -179,27 +188,31 @@ header:has(#home:not([hidden])) h1{font-size:26px}
   background:var(--tab) 32% 0/8% 3.6%,var(--tab) 79% 0/8% 3.6%,var(--tab) 32% 100%/8% 3.6%,var(--tab) 79% 100%/8% 3.6%,linear-gradient(112deg,#ffffff38 0 16%,#ffffff14 33%,#fff0 33.4% 71%,#ffffff17 71.4% 78%,#fff0 78.4%);background-repeat:no-repeat;
   --tab:linear-gradient(#ffffff59,#ffffff26);box-shadow:inset 0 0 0 1px #ffffff59,inset 0 1px 1px #ffffff80,inset 0 -2px 1px #0007,inset -2px 0 1px #0004}
 
+/* Schlichtes Cover, überall dort, wo keine Möbel stehen */
+.jewel.plain{aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--c);box-shadow:0 1px 2px #0003,0 5px 12px -2px #0003}
+.jewel.plain.sleeve{border-radius:3px;box-shadow:0 1px 2px #0003,0 5px 12px -2px #0003}
+.jewel.plain .art{inset:0;width:100%;height:100%}
+.jewel.plain::before{display:none}.jewel.plain::after{border-radius:inherit;background:none;box-shadow:inset 0 0 0 .5px #0003}
+
 /* Plattenhülle: quadratisch, ohne Scharnier, mit weichem Knick am Rücken */
 .jewel.sleeve{aspect-ratio:1;border-radius:1px;background:var(--c);box-shadow:0 0 0 .5px #0006,0 5px 4px -1px #000b,0 10px 14px #0009}
 .jewel.sleeve .art{inset:0;width:100%;height:100%}
 .jewel.sleeve::before{inset:0 96.5% 0 0;border-radius:0;background:linear-gradient(90deg,#ffffff4d,#0000 45%,#0005)}
 .jewel.sleeve::after{border-radius:1px;background:linear-gradient(118deg,#ffffff24,#fff0 38%);box-shadow:inset 0 0 0 1px #ffffff21,inset 0 0 7px #0004}
 .stage .sleeve{box-shadow:0 0 0 .5px #0006,0 16px 30px #0009}
-.cover .tag{position:absolute;z-index:1;left:6px;bottom:6px;max-width:calc(100% - 12px);padding:3px 8px;border-radius:5px;background:#14181ae6;color:#fff;font-size:13px;line-height:1.3;font-weight:650}
-.cover .jewel:not(.sleeve) .tag{left:calc(12% + 6px)}
+.cover .tag{position:absolute;z-index:1;left:6px;bottom:6px;max-width:calc(100% - 12px);padding:3px 8px;border-radius:99px;background:#14181ad9;color:#fff;font-size:13px;line-height:1.3;font-weight:650}
 .cover.given .art{filter:grayscale(1);opacity:.35}
 .cover .tag.gift{bottom:auto;top:6px;background:#ffd23c;color:#1a2022}
 
 /* ---------- Umschalter und Wunschliste ---------- */
 .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--fill)}
 .seg button{flex:1;min-width:0;min-height:44px;padding:6px 8px;background:none;border-radius:9px;font-weight:600;white-space:nowrap}
-.seg [aria-pressed=true]{background:var(--ink);color:var(--on)}
-#kinds{padding-bottom:8px}#kinds .seg{padding:3px}#kinds .seg button{min-height:42px;padding-block:4px}
+.seg [aria-pressed=true]{background:var(--lift);box-shadow:0 1px 3px #0003}
 #scan .seg{margin:14px 0}
 #wishbar{padding-block:2px 18px}
 #wishbar p{margin:0 0 12px;color:var(--soft);max-width:60ch}
 #wishbar>div{display:flex;flex-wrap:wrap;gap:8px}
-#wishbar>div>*{flex:1 1 150px;min-width:0}
+#wishbar>div>*{flex:1 1 130px;min-width:0}#wishbar>div>button{flex-grow:0;flex-basis:auto;white-space:nowrap}
 @media(min-width:760px){#wishbar{display:flex;align-items:center;justify-content:space-between;gap:24px}#wishbar p{margin:0}#wishbar>div{flex:none}#wishbar>div>*{flex:none}}
 
 /* ---------- Stimmungen ---------- */
@@ -207,12 +220,11 @@ header:has(#home:not([hidden])) h1{font-size:26px}
 .pickhead{display:flex;align-items:center;gap:8px;padding:4px 16px 12px}
 .pickhead h2{flex:1;min-width:0;margin:0;font-size:22px;line-height:1.2;font-weight:800}
 #picks .bay{content-visibility:visible}
-#picks .board{margin-inline:0}
-.mix{aspect-ratio:142/125;width:100%;min-height:0;padding:0;align-self:start;display:grid;place-content:center;justify-items:center;gap:6px;border-radius:3px;background:#0005;color:#fff;font-size:13px;font-weight:650;box-shadow:inset 0 0 0 1.5px #ffffff59}
-#moods,#family,#scan,#settings,#sync{--c:var(--card)}
+.mix{aspect-ratio:1;width:100%;min-height:0;padding:0;align-self:start;display:grid;place-content:center;justify-items:center;gap:6px;border-radius:9px;font-size:13px;font-weight:650}
+#moods,#scan,#settings,#sync{--c:var(--card)}
 #stats{--c:var(--soft)}
 dialog:not(#case) h2{padding-right:52px}
-#moods p,#family p,#scan p,#sync p{margin:6px 0 18px;color:var(--soft)}
+#moods p,#scan p,#sync p{margin:6px 0 18px;color:var(--soft)}
 /* Ein Stapel liegender CDs */
 .stack{display:grid;gap:2px}
 .stack button{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 22px;border-radius:2px;--tray:#16191a;
@@ -223,37 +235,37 @@ dialog:not(#case) h2{padding-right:52px}
 .stack button.clear{--tray:#a9b2b5}
 .stack button.pak{background:var(--c)}.stack button.pak::after{background:linear-gradient(#fff4,#0000 24% 72%,#0005)}
 .stack button[data-id]{translate:var(--x,0) 0;rotate:var(--r,0deg)}
-.stack span{font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
-#moods .any{width:100%;margin-top:14px}
+.stack span{font-weight:500;font-size:15px}
 
 .stack button.lp{background:var(--c);border-radius:1px}
 .stack button.lp::after{border-radius:1px;background:linear-gradient(#fff4,#0000 18% 74%,#0004)}
-/* Merkstapel: liegende CDs oben auf dem Möbel */
 #compare{padding-block:2px 16px}
-#pile{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:2px 26px 0;display:flex;align-items:flex-end;gap:16px}
-#pile .stack{gap:1px;grid-template-columns:minmax(0,1fr);min-height:104px;align-content:end}
-#pile .stack button{min-height:34px;padding:0 16px;font-size:14px;gap:10px;text-align:left}
-#pile .stack b,#pile .stack span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-#pile .stack b{flex:0 0 auto;max-width:55%}#pile .stack span{flex:0 1 auto;min-width:0}
-#pile .stack button{touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .18s ease-out,opacity .18s}
-#pile .heap{flex:0 1 270px;min-width:0}
-#pile p{margin:0 0 5px;min-height:24px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft)}
-#pile p button{position:relative;min-height:0;margin-right:-6px;padding:2px 10px;font-size:14px}#pile p button::after{content:"";position:absolute;inset:-11px -8px}
-/* CD des Tages: steht mit der Vorderseite auf dem Regal */
-.day{flex:none;display:flex;flex-direction:column-reverse;gap:5px;min-height:0;padding:0;background:none;border-radius:3px;text-align:left}
-.day .jewel{flex:none;width:118px}
-.day small{font-size:14px;color:var(--soft)}
-.day:not(.alone) b,.day:not(.alone) span span{display:none}
-.day:not(.alone) small{display:flex;align-items:center;min-height:24px}
-@media(min-width:760px){
-  #pile{justify-content:space-between}#pile .heap{flex:0 1 480px}
-  .day:not(.alone){flex:0 1 480px;min-width:0;flex-direction:row;align-items:center;gap:16px}
-  .day:not(.alone) :is(b,span span){display:block}.day:not(.alone) small{display:block;min-height:0}
-}
-.day.alone{flex:1;min-width:0;flex-direction:row;align-items:center;gap:16px}
-.day.alone>span:last-child{min-width:0;padding-bottom:8px}
-.day b,.day span span,.day small{display:block;overflow-wrap:anywhere}
-.day b{font-size:19px;line-height:1.2;font-weight:800;margin:2px 0}
+
+/* ---------- Entdecken ---------- */
+#find,#family{max-width:1080px;margin:0 auto;padding:4px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+#find h2,#family h2{margin:0;font-size:19px;line-height:1.3;font-weight:700}
+.title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}.title span{font-size:15px;color:var(--soft)}
+#find p{margin:0;color:var(--soft)}
+.day{display:flex;align-items:center;gap:18px;width:100%;padding:16px;border-radius:20px;text-align:left;background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.day .jewel{flex:none;width:112px}.day>span:last-child{min-width:0}
+.day b,.day small,.day span span{display:block;overflow-wrap:anywhere}
+.day small,.day span span{font-size:15px;color:color-mix(in srgb,var(--ink) 80%,var(--c))}
+.day b{hyphens:auto;-webkit-hyphens:auto}
+.day b{margin:3px 0;font-size:21px;line-height:1.15;font-weight:750}
+/* Reihe zum Wischen, am Rand schaut das nächste Cover hervor */
+.strip{display:flex;gap:13px;overflow:auto hidden;margin:-6px -16px -14px;padding:6px 16px 14px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:16px}.strip::-webkit-scrollbar{display:none}
+.tile{position:relative;flex:none;width:112px;scroll-snap-align:start}
+.tile .cover{width:100%}.tile .cover>span:last-child{padding:0}
+.tile .x{position:absolute;z-index:2;top:0;right:0;width:40px;min-height:40px;border-radius:0;background:none;color:#fff}
+.tile .x .ic{box-sizing:content-box;width:13px;height:13px;padding:6px;border-radius:50%;background:#14181ab3;stroke-width:3}
+.moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
+.moods button{align-self:start;min-height:0;padding:0;background:none;border-radius:14px;font-size:13px;line-height:1.3;text-align:center}
+.moods i{display:block;aspect-ratio:1.25;margin-bottom:6px;border-radius:14px;background:var(--c);box-shadow:inset 0 0 0 1px #0001}
+.any{width:100%;margin-top:16px}
+#statsbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 18px;border-radius:20px;background:var(--card);text-align:left}
+#statsbtn>span{flex:1}#statsbtn b,#statsbtn small{display:block}#statsbtn b{font-size:17px;font-weight:700}#statsbtn small{font-size:15px;color:var(--soft)}
+@media(max-width:374px){.moods button{font-size:12px;hyphens:auto;-webkit-hyphens:auto}.day .jewel{width:92px}}
+@media(min-width:760px){#find{gap:34px}.moods{grid-template-columns:repeat(8,minmax(0,1fr))}.tile{width:150px}.day .jewel{width:150px}.day{padding:20px}.any{width:auto}}
 
 /* ---------- Familie und echte CDs ---------- */
 .rows{display:grid;gap:8px;margin-bottom:24px}
@@ -286,8 +298,10 @@ dialog h3{margin:0 0 6px;font-size:18px}
 #settings .note{margin:12px 0 0;font-weight:600}
 #settings .form{margin:12px 0 0}#settings .form p{margin:0}
 #settings .seg{margin-top:14px}#settings .seg button{flex:1 0 auto}
-#family h2{margin-bottom:16px}
-#family .note,#scan .note,#sync .note{margin:0 0 14px;color:var(--ink);font-weight:600}
+#family{max-width:560px}#family section{padding:18px;border-radius:20px;background:var(--card)}#family h2{margin-bottom:12px}#family .form,#family .rows{margin:0}#family p{margin:-4px 0 14px;color:var(--soft)}#family>.note{margin:0;color:var(--ink);font-weight:600}
+#family .rows>div+div{border-top:1px solid color-mix(in srgb,var(--soft) 24%,transparent)}#family .rows{gap:0}#family .rows button{background:none;padding-inline:0;border-radius:6px}#family .rows .who{display:flex;align-items:center;gap:12px;min-height:60px}
+.face{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--fill);font-weight:700}
+#scan .note,#sync .note{margin:0 0 14px;color:var(--ink);font-weight:600}
 .cam{position:relative;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:4/3;margin-bottom:14px}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
 .cam:not(.square-cam){aspect-ratio:auto}.cam:not(.square-cam) video{height:auto;max-height:56vh;object-fit:contain}
@@ -348,47 +362,42 @@ label.btn{position:relative;font-size:16px;color:var(--ink)}label.btn:focus-with
   #stats.grow .rows:not(.who) i{animation:along .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
 }
 @keyframes up{from{transform:scaleY(0)}}@keyframes along{from{transform:scaleX(0)}}
-@media(max-width:374px){.ring{display:none}h1{font-size:24px}header{gap:6px}}
+@media(max-width:374px){.ring{display:none}h1{font-size:23px}#home:not([hidden])+div h1{font-size:18px}}
 @media(min-width:760px){#stats{max-width:940px;padding-inline:28px}.bento{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bento>:is(.wide,:not(.big)){grid-column:span 2}.bento .best{grid-row:span 2;align-content:center}.best .jewel{max-width:210px}.bento>*{padding:20px}.bento>.full{grid-column:1/-1}}
 .hits img{width:48px;height:48px;border-radius:4px;flex:none}
+.byhand>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:650;list-style:none}.byhand>summary::-webkit-details-marker{display:none}
+.byhand .go{flex:none;width:9px;height:9px;margin-right:6px;border:solid var(--soft);border-width:2.4px 2.4px 0 0;transform:rotate(45deg);transition:transform .2s}.byhand[open] .go{transform:rotate(135deg)}
+.byhand .form{margin:6px 0 0}
 .hits span{min-width:0}.hits b{display:block}
 
 /* ---------- Leiste unten ---------- */
-nav{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px #0002,0 8px 26px #0007}
-nav button{border-radius:11px;min-width:0;padding-inline:13px;background:none;font-weight:600}
-nav [aria-pressed=true]{background:var(--ink);color:var(--on)}
-nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-@media(max-width:374px){nav button{padding-inline:9px;font-size:15px}nav{gap:2px}}
-#toast{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(420px,100% - 32px);display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:12px;background:var(--ink);color:var(--on);box-shadow:0 8px 26px #0007;font-size:15px}
-#toast span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#toast button{background:none;color:inherit;font-weight:700;min-height:44px}
-/* Hinweis oben nach dem Hinzufügen */
-#added{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 10px);width:min(460px,100% - 20px);margin-left:max(-230px,-50vw + 10px);display:flex;align-items:center;gap:14px;padding:12px 8px 12px 14px;border-radius:16px;background:var(--ink);color:var(--on);box-shadow:0 12px 34px #000a;transition:transform .3s,opacity .3s;animation:drop .45s cubic-bezier(.2,1.2,.4,1)}
+nav{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:5px max(8px,50vw - 280px) calc(5px + env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 -1px 0 color-mix(in srgb,var(--ink) 9%,transparent)}
+nav button{display:grid;place-items:center;align-content:center;gap:3px;min-width:0;min-height:54px;padding:0;background:none;font-size:12.5px;line-height:1.2;font-weight:550;color:var(--soft)}
+nav [aria-pressed=true]{color:var(--ink);font-weight:700}nav [aria-pressed=true] .ic{stroke-width:2.5}
+nav #addbtn{place-self:center;width:50px;min-height:50px;border-radius:50%;background:var(--ink);color:var(--on)}
+/* Hinweis oben, zum Beispiel nach dem Hinzufügen */
+#added{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 8px);width:min(460px,100% - 20px);margin-left:max(-230px,-50vw + 10px);display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 8px 8px 14px;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 10px 34px #0005;transition:transform .3s,opacity .3s;animation:drop .45s cubic-bezier(.2,1.2,.4,1)}
 #added.gone{transform:translateY(-130%);opacity:0}
-#added>.pic{position:relative;flex:none;width:62px}
-#added .ok{position:absolute;z-index:1;right:-9px;bottom:-9px;width:28px;height:28px;padding:5px;border-radius:50%;background:#1fa855;color:#fff;box-shadow:0 0 0 3px var(--ink);animation:pop .4s .3s cubic-bezier(.3,1.7,.5,1) backwards}
+#added>.pic{position:relative;flex:none;width:54px;margin-block:4px}
+#added .ok{position:absolute;z-index:1;right:-9px;bottom:-9px;width:28px;height:28px;padding:5px;border-radius:50%;background:#1fa855;color:#fff;box-shadow:0 0 0 3px var(--card);animation:pop .4s .3s cubic-bezier(.3,1.7,.5,1) backwards}
 #added .ok svg{width:18px;height:18px;stroke-width:3.4}
 #added>.text{flex:1;min-width:0}
 #added .text>*{display:block}
-#added b{font-size:17px;line-height:1.25;font-weight:750}
+#added b{font-size:16px;line-height:1.3;font-weight:650}
 #added .name{font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #added small{margin-top:3px;font-size:14px;line-height:1.3;opacity:.8}
 #added button{flex:none;min-height:44px;padding:6px 10px;background:none;color:inherit;font-size:15px;font-weight:700}
 @keyframes drop{from{transform:translateY(-130%)}}@keyframes pop{from{transform:scale(0)}}
 #ghmsg{margin:20px 0 0;color:var(--soft);font-size:15px;text-align:center}
 
-/* ---------- Aussehen: alles außer „Holzregal“ kommt ohne Möbel aus ---------- */
+/* ---------- Aussehen: alles außer „Holz“ kommt ohne Möbel aus. „klar“ gilt überall, wo keine Rücken zu sehen sind ---------- */
 :root:not([data-look=holz]){--sign:var(--ink);--carve:var(--soft);--lit:#0000}
 :root:not([data-look=holz]) .unit::before,:root:not([data-look=holz]) .unit::after,:root:not([data-look=holz]) .bay::before,:root:not([data-look=holz]) .bay::after,:root:not([data-look=holz]) .board::before{display:none}
 :root:not([data-look=holz]) :is(.unit,.bay){background:none;box-shadow:none}
 :root:not([data-look=holz]) .unit{padding-top:0;padding-bottom:0}
 :root:not([data-look=holz]) .sign{background:var(--wall);box-shadow:none;margin-bottom:6px}
-:root:not([data-look=holz]) .cover{color:var(--ink)}
-:root:not([data-look=holz]) .cover span{color:var(--soft)}
 :root:not([data-look=holz]) .sep{background:none;box-shadow:none}
 :root:not([data-look=holz]) .sep::before{background:none;box-shadow:none;color:var(--ink);text-align:left;font-size:16px}
-:root:not([data-look=holz]) .mix{background:var(--fill);color:var(--ink);box-shadow:none}
-:root:not([data-look=holz]) #pile{margin-bottom:22px}
 /* Wandbord: schmale Bretter direkt an der Wand */
 [data-look=wand]{--glow:#ffffff8c}[data-look=wand][data-theme=dark]{--glow:#ffe2b01f}
 [data-look=wand] body,[data-look=wand] #tools{background:url(assets/putz.webp) 0 0/320px 320px var(--wall)}
@@ -396,9 +405,6 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 [data-look=wand] .board{height:26px;margin-inline:-9px;padding:0;border-radius:1px 1px 2px 2px;box-shadow:0 1px 1px #0006,0 5px 6px -2px #0006,0 26px 26px -10px #0007}
 [data-look=wand] .board::before{display:block;border-radius:inherit;background:linear-gradient(90deg,#ffffff40,#0000 2px calc(100% - 2px),#0006),linear-gradient(#0000004d,#0000001a 5px,#0000 8px,var(--lit) 9px,#fff4 10px,#0000 12px,#0000 18px,#00000059)}
 [data-look=wand] .rack .bay{padding-bottom:34px}
-[data-look=wand] .front .bay{padding-bottom:16px}
-[data-look=wand] .front .bay .board{bottom:70px}
-[data-look=wand] .cover b{margin-top:28px}
 [data-look=wand] .cd:not(.lean){box-shadow:0 4px 4px -1px #0009,7px 7px 12px #0004,1px 0 1.5px #000a}
 /* Stapel: CDs liegen, die Titel sind ohne Kopfdrehen lesbar */
 [data-look=stapel] .rack{row-gap:30px;align-items:end}
@@ -407,12 +413,6 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 [data-look=stapel] .rack .board{height:36px;margin:-9px -21px 0;padding:0;box-shadow:0 14px 18px -8px #0008}
 [data-look=stapel] .rack .board::before{display:block;background:linear-gradient(#0000 0 20px,var(--lit) 21px,#fff3 22px,#0000 24px,#0006),radial-gradient(closest-side,#0009,#0000) 50% -9px/96% 30px no-repeat}
 [data-look=stapel] .rack .stack{position:relative;z-index:1}
-/* Cover: von oben auf den Tisch geschaut */
-[data-look=stapel] .front{padding-block:10px 14px;background:linear-gradient(#0002,#0000 30px),var(--wood) 0 0/1024px 256px,var(--wood-base)!important}
-[data-look=stapel] .front .board{display:none}
-[data-look=stapel] .front .cover{color:var(--sign)!important}[data-look=stapel] .front .cover span{color:var(--sign)}
-[data-look=stapel] .front .jewel{rotate:var(--r2,0deg);translate:var(--x2,0) 0;box-shadow:0 0 0 .5px #fff5,0 2px 3px #000a,4px 7px 13px #0008}
-[data-look=stapel] .front .cover.pair .jewel{margin-top:-2px;box-shadow:0 0 0 .5px #fff5,0 2px 3px #000a,3px 4px 0 -1px #2a2f31,3px 4px 0 -.5px #ffffff73,7px 10px 14px #0009}
 .tower p{margin:0 0 6px 2px;font-size:16px;font-weight:800}
 .tower .stack{gap:1px;grid-template-columns:minmax(0,1fr)}
 .tower .stack button{min-height:44px;gap:12px;text-align:left;font-size:15px}
@@ -421,7 +421,6 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 .tower .stack b{flex:0 0 auto;max-width:52%}.tower .stack span{flex:0 1 auto;min-width:0}
 .tower .stack button.real{padding-right:42px}
 .tower .stack button.real::before{content:"";position:absolute;right:18px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--sticker);box-shadow:0 1px 2px #0008}
-[data-look=stapel] .front .cover b{margin-top:13px}
 /* Farbwand: nur Farbstreifen oder Cover, ohne Lücken und ohne Glanz */
 [data-look=farbe] .board,[data-look=farbe] .cd::after{display:none}
 [data-look=farbe] .row{margin-bottom:0;padding:0}
@@ -431,14 +430,6 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 [data-look=farbe] .cd.lean{transform:none}
 [data-look=farbe] .sep{margin-right:0;width:5px}
 [data-look=farbe] .sep:first-child{width:0}
-[data-look=farbe] .fronts{gap:3px;padding:0 0 3px}
-[data-look=farbe] .cover :is(b,.jewel~span){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
-[data-look=farbe] #shelf .cover,[data-look=farbe] #picks .cover{position:relative;border-radius:0}
-[data-look=farbe] #shelf .wishes .cover :is(b,.jewel~span){position:static;width:auto;height:auto;clip-path:none}
-[data-look=farbe] .fronts .jewel{aspect-ratio:1;border-radius:0;box-shadow:none;background:var(--c)}
-[data-look=farbe] .fronts .jewel .art{inset:0;width:100%;height:100%}
-[data-look=farbe] .fronts .jewel::before,[data-look=farbe] .fronts .jewel::after{display:none}
-[data-look=farbe] .mix{aspect-ratio:1;border-radius:0}
 /* Kiste: Die Seite ist so lang wie die Sammlung, Scrollen blättert die Cover nach vorn */
 .crate{position:relative}
 .box{position:sticky;top:var(--top,64px);height:var(--h,560px);max-width:600px;margin:0 auto;overflow:hidden}
@@ -454,7 +445,7 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 .card{position:absolute;left:50%;bottom:84px;width:var(--w);min-height:0;margin-left:calc(var(--w)/-2);padding:0;border-radius:2px;background:none;transform-origin:50% 100%;will-change:transform}
 .card .jewel{box-shadow:0 0 0 .5px #fff4,0 -3px 9px #0007}.card .jewel::after{transition:none}
 .card::after{content:"";position:absolute;inset:0;border-radius:2px;background:#000;opacity:var(--dim,0);pointer-events:none}
-.card.real .dot{top:8px;right:8px;width:24px;height:24px}
+.card .dot{top:8px;right:8px;width:24px;height:24px}
 .box #rail{z-index:3001;bottom:112px}.box #rail div{position:static;height:calc(100% - 16px);margin:8px 0}
 .box #rail span{color:var(--soft);text-shadow:none}
 @media(min-width:760px){.box #rail{right:20px}}
@@ -468,7 +459,7 @@ nav #moodbtn[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inse
 
 /* ---------- Geöffnete CD ---------- */
 dialog{width:100%;max-width:520px;max-height:92dvh;margin:auto auto 0;padding:0 20px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;color:var(--ink);overflow:hidden auto;overflow-wrap:anywhere;overscroll-behavior:contain;
-  background:linear-gradient(color-mix(in srgb,var(--c) 55%,var(--card)),var(--card) 330px)}
+  background:linear-gradient(color-mix(in srgb,var(--c) 32%,var(--card)),var(--card) 340px)}
 dialog:focus{outline:0}
 dialog::backdrop{background:#0a0d0ec0}
 dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
@@ -476,8 +467,8 @@ dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:760px){dialog{margin:auto;border-radius:22px}@keyframes sheet{from{transform:translateY(40px);opacity:0}}}
 .keep{width:100%;margin-top:10px}
 .grip{width:40px;height:5px;border-radius:9px;background:var(--ink);opacity:.28;margin:10px auto 18px}
-.close{position:absolute;z-index:2;top:12px;right:12px;width:44px;min-height:44px;border-radius:50%;background:var(--fill)}
-#case>.close{background:#0006;color:#fff}#case>.grip{background:#fff;opacity:.6;box-shadow:0 0 0 1px #0003}
+.close,.head .square{width:44px;min-height:44px;border-radius:50%;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.close{position:absolute;z-index:2;top:12px;right:12px}
 /* Flug zwischen Regal und Fenster: eine Kopie in der obersten Ebene */
 .fly.stage{position:fixed;inset:auto;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none;color:inherit}
 .fly::after{display:none}.fly .turn,.fly .disc{animation:none}.fly .disc{transform:translateZ(-4px)}
@@ -511,8 +502,8 @@ dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes slide{from{transform:translateX(0) translateZ(-4px) rotate(-190deg)}}
 .head{display:flex;align-items:flex-start;gap:8px}
 .head div{flex:1;min-width:0}
-.pilebtn[aria-pressed=true]{background:var(--ink);color:var(--card)}
-dialog h2{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.head .pilebtn[aria-pressed=true]{background:var(--ink);color:var(--card)}
+dialog h2{margin:0;font-size:24px;line-height:1.15;font-weight:750;letter-spacing:-.015em;text-wrap:balance}
 dialog .artist{margin:4px 0 18px;font-size:18px}
 dialog .meta{margin:8px 0 18px;color:var(--soft);font-size:15px}
 .menu{display:grid;gap:12px;margin-bottom:16px}
@@ -525,11 +516,16 @@ dialog .meta{margin:8px 0 18px;color:var(--soft);font-size:15px}
 .addrow{display:flex;gap:8px}
 .addrow input{flex:1}.addrow button{flex:none}
 ol{list-style:none;margin:16px 0 0;padding:0}
-li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
-.track{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 0;color:inherit;text-decoration:none}
+li{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.track{display:flex;align-items:center;gap:12px;min-height:50px}
 .track small{flex:none;width:22px;text-align:right;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
-.track span{flex:1;min-width:0}
-.track svg{flex:none;width:18px;height:18px;fill:var(--soft);stroke:none}
+.track :is(a,span){flex:1;min-width:0;padding:12px 0;color:inherit;text-decoration:none}
+/* Hörprobe: Der Ring füllt sich in 30 Sekunden */
+.sample{position:relative;flex:none;width:46px;min-height:46px;margin-right:-4px;padding:0;display:grid;place-items:center;border-radius:50%;background:none}
+.sample::before{content:"";position:absolute;inset:5px;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.sample.on::before{background:conic-gradient(var(--ink) calc(var(--p,0)*1%),color-mix(in srgb,var(--ink) 16%,transparent) 0);-webkit-mask:radial-gradient(circle closest-side,#0000 84%,#000 86%);mask:radial-gradient(circle closest-side,#0000 84%,#000 86%)}
+.sample .ic{width:15px;height:15px;fill:currentColor;stroke:none}
+ol+.meta{margin:14px 0 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 </style>
 </head>
@@ -545,50 +541,57 @@ li{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
   <symbol id="i-pile" viewBox="0 0 24 24"><rect x="3" y="17" width="18" height="4.5" rx="1"/><rect x="5" y="12.5" width="15" height="4.5" rx="1"/><path d="M12 2.5v7M8.5 6h7"/></symbol>
   <symbol id="i-piled" viewBox="0 0 24 24"><rect x="3" y="17" width="18" height="4.5" rx="1"/><rect x="5" y="12.5" width="15" height="4.5" rx="1"/><path d="M8 6l3 3 5.5-6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-covers" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-rack" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 4v16M19.5 5L21 20"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><path d="M12 3.500l2 6.500 6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.200"/><circle cx="16.500" cy="10" r="2.600"/><path d="M2.500 19c.6-3.400 2.700-5 5.500-5s4.900 1.600 5.500 5M15.500 14.800c3-.3 5 1.200 5.800 4.200"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.2" d="M5 12h0M12 12h0M19 12h0"/></symbol>
 </svg>
 
-<header class="wrap">
-  <div><h1 id="title">CD-Regal</h1><span id="count"></span></div>
-  <button id="home" hidden>Mein Regal</button>
-  <button id="statsbtn" class="square" aria-label="Rückblick" title="Rückblick" aria-haspopup="dialog" hidden><svg class="ic"><use href="#i-stats"/></svg></button>
-  <button id="setbtn" class="square" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog" hidden><svg class="ic"><use href="#i-gear"/></svg></button>
-  <button id="addbtn" class="square" aria-label="Echte CD eintragen" aria-haspopup="dialog" hidden><svg class="ic"><use href="#i-plus"/></svg></button>
-</header>
+<div id="tools"><header class="wrap">
+  <button id="home" class="square" aria-label="Zurück zu meinem Regal" title="Mein Regal" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+  <div id="heading"><h1 id="title">CD-Regal</h1><span id="count"></span></div>
+  <input id="q" type="search" placeholder="Künstler oder Album" aria-label="Suchen" autocomplete="off" enterkeyhint="search" hidden>
+  <button id="searchbtn" class="square" aria-label="Suchen" title="Suchen" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+  <button id="viewbtn" class="square" hidden></button>
+  <button id="setbtn" class="square" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog" hidden><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
+</header></div>
 <section id="setup" class="wrap">
   <p>Deine Spotify-Alben als CDs im Regal. Einmal verbinden, dann kannst du stöbern.</p>
   <div><button id="login" class="main">Mit Spotify verbinden</button><button id="hascode">Ich habe einen Code</button><button id="demo">Demo ansehen</button><a class="btn" href="anleitung/">Anleitung</a></div>
 </section>
-<div id="tools" hidden><div class="wrap">
-  <div class="top">
-    <input id="q" type="search" placeholder="Künstler oder Album" aria-label="Suchen" autocomplete="off">
-    <button id="filter" class="square" aria-label="Filter und Sortierung" aria-expanded="false" aria-controls="filters"><svg class="ic"><use href="#i-filter"/></svg></button>
-  </div>
-  <div id="filters" hidden>
-    <select id="sort" aria-label="Sortierung"><option value="az">Sortiert von A bis Z</option><option value="genre">Nach Genre</option><option value="decade">Nach Jahrzehnt</option><option value="new">Neu hinzugefügt</option><option value="often">Oft gehört</option><option value="old">Lange nicht gehört</option></select>
-    <select id="box" aria-label="Fach"></select>
-    <select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select>
-  </div>
-</div></div>
+<div id="row" class="wrap" hidden>
+  <div id="kinds" class="tabs" role="group" aria-label="CDs oder Schallplatten"></div>
+  <button id="filter" aria-label="Sortieren und filtern" aria-expanded="false" aria-controls="filters"><span></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
+</div>
+<div id="filters" class="wrap" hidden>
+  <select id="sort" aria-label="Sortierung"><option value="az">A bis Z</option><option value="genre">Genre</option><option value="decade">Jahrzehnt</option><option value="new">Neu hinzugefügt</option><option value="often">Oft gehört</option><option value="old">Lange nicht gehört</option></select>
+  <select id="box" aria-label="Fach"></select>
+  <select id="lang" aria-label="Sprache"><option value="">Alle Sprachen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="?">Unklar / andere</option></select>
+  <button id="moodbtn" aria-haspopup="dialog" aria-pressed="false"><span></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
+</div>
 <div id="pull" aria-hidden="true">↓</div>
 <div class="wrap"><p id="status" role="status"></p><button id="reset" hidden>Suche und Filter zurücksetzen</button></div>
 <section id="compare" class="wrap chips" aria-label="Regale vergleichen" hidden></section>
-<section id="kinds" class="wrap" aria-label="CDs oder Schallplatten" hidden></section>
 <section id="wishbar" class="wrap" aria-label="Wunschliste teilen" hidden></section>
 <section id="picks" aria-label="Vorschläge" hidden></section>
-<section id="pile" aria-label="Merkstapel" hidden></section>
+<section id="find" aria-label="Entdecken" hidden></section>
+<section id="family" aria-label="Familie" hidden></section>
 <main id="shelf"></main>
-<div id="toast" role="status" hidden></div>
 <div id="added" role="status" hidden></div>
-<nav id="nav" aria-label="Ansicht" hidden>
-  <button data-v="rack" aria-pressed="true">Regal</button><button data-v="covers" aria-pressed="false">Cover</button>
-  <button data-v="wish" aria-pressed="false">Wünsche</button>
-  <button id="moodbtn" aria-haspopup="dialog" aria-pressed="false">Stimmung</button>
+<nav id="nav" aria-label="Bereiche" hidden>
+  <button data-v="rack"><svg class="ic" aria-hidden="true"><use href="#i-rack"/></svg>Regal</button><button data-v="find"><svg class="ic" aria-hidden="true"><use href="#i-find"/></svg>Entdecken</button>
+  <button id="addbtn" aria-haspopup="dialog" hidden><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+  <button data-v="wish"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Wünsche</button><button data-v="family"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Familie</button>
 </nav>
 <input type="file" id="file" accept=".json" hidden>
 <dialog id="case" tabindex="-1" aria-labelledby="case-title"></dialog>
 <dialog id="moods" tabindex="-1" aria-labelledby="moods-title"></dialog>
-<dialog id="family" tabindex="-1" aria-labelledby="family-title"></dialog>
 <dialog id="settings" tabindex="-1" aria-labelledby="settings-title"><p id="ghmsg" role="status"></p></dialog>
 <dialog id="sync" tabindex="-1" aria-labelledby="sync-title"></dialog>
 <dialog id="stats" tabindex="-1" aria-labelledby="stats-title"></dialog>
@@ -616,7 +619,10 @@ let albums=[];  // was davon im Regal steht, dazu echte CDs
 let guest=null; // geöffnetes Familienregal
 let showHidden=false, demo=false;
 const prefs=store.get('prefs')||{};
-let view=prefs.view==='covers'?'covers':'rack';
+let started=false; // steht schon ein Regal da oder noch der Startbildschirm?
+let view=prefs.view==='covers'?'covers':'rack'; // rack und covers zeigen das Regal, dazu find, wish und family
+const isShelf=()=>view==='rack'||view==='covers';
+const pageNow=()=>guest?(guest.wish?'wish':'shelf'):isShelf()?'shelf':view;
 
 // Eigene Angaben, die zwischen Geräten abgeglichen werden
 const own=Object.fromEntries(['fach','hide','langs','myg','mood','stack','cds','friends','opts','years','lps','wish','wishers'].map(n=>[n,store.get(n)||{}]));
@@ -1153,8 +1159,8 @@ async function loadGenres(){
 
 /* ===== Stimmungen ===== */
 const MOODS={
-  'Ruhig':['#24506b','#e6f1f5'],'Gemütlich':['#8a4a2b','#ffe9cf'],'Gute Laune':['#f2c230','#2b2208'],'Party':['#c2256b','#fff0f6'],
-  'Energie':['#d63a22','#fff3e8'],'Roadtrip':['#2f7a5b','#f3f7dc'],'Melancholisch':['#3a3560','#dcd8f5'],'Konzentration':['#e4e7e4','#20282a'],
+  'Ruhig':'#2f6484','Gemütlich':'#a0593a','Gute Laune':'#f2c230','Party':'#cf3a7c',
+  'Energie':'#de4a31','Roadtrip':'#3a8b69','Melancholisch':'#4c4680','Konzentration':'#c9d0d1',
 };
 // Grobe Zuordnung: Muster fürs Genre, dann Stimmungen bei unbekanntem/mittlerem, langsamem und schnellem Tempo
 const FEEL=[
@@ -1202,7 +1208,6 @@ function fillPicks(list,avoid=[]){
 function drawPicks(list){
   const box=$('picks'),on=!!feeling&&!$('q').value&&!showHidden;
   box.hidden=!on;
-  $('moodbtn').setAttribute('aria-pressed',!!feeling);
   if(!on)return box.replaceChildren();
   fillPicks(list);
   const change=el('button','','Ändern'),off=el('button','square',icon('close'));
@@ -1214,25 +1219,28 @@ function drawPicks(list){
   mix.onclick=()=>{const before=picks;picks=[];fillPicks(list,before);drawPicks(list);box.querySelector('.mix').focus({preventScroll:true})};
   const cells=[...picks.map(front),...(list.length>5?[mix]:[])],per=box.clientWidth>=760?6:3,unit=el('div','unit front');
   unit.style.setProperty('--cols',1);unit.style.setProperty('--per',per);
-  for(let i=0;i<cells.length;i+=per)unit.append(bay(el('div','fronts',...cells.slice(i,i+per))));
+  for(let i=0;i<cells.length;i+=per)unit.append(fronts(cells.slice(i,i+per)));
   box.replaceChildren(head,unit);
 }
 function setMood(m){
   feeling=m;picks=[];$('moods').close();
-  if(!busy)say('');
-  if(m){showHidden=false;$('q').value='';leaveWishes();loadGenres()}
+  if(!busy||!m)say('');
+  if(m){showHidden=false;seek(false);toShelf();loadGenres()}
   render();scrollTo(0,0);
+}
+// Kacheln für alle Stimmungen, list: Alben, aus denen gezogen wird
+function moodTiles(list){
+  const any=el('button','main any','Egal, zieh mir welche');any.onclick=()=>setMood('*');
+  return [el('div','moods',...Object.entries(MOODS).map(([m,c])=>{
+    const b=el('button','',el('i'),m);b.style.setProperty('--c',c);b.title=m+': '+amount(list.filter(a=>moodsOf(a).includes(m)).length);
+    b.onclick=()=>setMood(m);return b;
+  })),any];
 }
 function openMoods(){
   const feel=feeling;if($('moods').open)return;
   feeling='';const base=matches(false);feeling=feel; // Anzahl ohne die gerade gewählte Stimmung
-  const rows=Object.entries(MOODS).map(([m,[c,i]])=>{
-    const n=base.filter(a=>moodsOf(a).includes(m)).length,b=el('button','',m,n?el('span','',amount(n)):null);
-    b.style.setProperty('--c',c);b.style.setProperty('--i',i);b.onclick=()=>setMood(m);return b;
-  });
-  const any=el('button','main any','Egal, zieh mir welche');any.onclick=()=>setMood('*');
-  const missing=!guest&&base.some(a=>!mood[a.id]&&!a.demo&&!(a.id in genres));
-  sheet('moods','Wonach ist dir?',el('p','',missing?'Such dir eine Stimmung aus. Beim ersten Mal werden die CDs nach und nach zugeordnet.':'Such dir eine Stimmung aus, du bekommst fünf CDs.'),el('div','stack',...rows),any).scrollTop=0;
+    const missing=!guest&&base.some(a=>!mood[a.id]&&!a.demo&&!(a.id in genres));
+  sheet('moods','Wonach ist dir?',el('p','',missing?'Such dir eine Stimmung aus. Beim ersten Mal werden die CDs nach und nach zugeordnet.':'Such dir eine Stimmung aus, du bekommst fünf CDs.'),...moodTiles(base)).scrollTop=0;
 }
 $('moodbtn').onclick=openMoods;
 
@@ -1362,15 +1370,18 @@ function body(a,src){
   side.setAttribute('aria-hidden','true');
   return el('div','turn',disc,jewel(a,src),side);
 }
+// Schlichtes Cover ohne Hülle, mit Punkten für echte CD und Schallplatte
+function cover(a){
+  const j=jewel(a,a.mid||a.img),dots=[isReal(a)&&el('span','dot'),isLp(a)&&!a.wish&&el('span','dot black')].filter(Boolean);
+  j.classList.add('plain');if(dots.length)j.append(el('span','dots',...dots));return j;
+}
 function front(a){
-  const b=el('button','cover',jewel(a,a.mid||a.img),el('b','',a.name),el('span','',a.artist));
-  if(isReal(a)){b.classList.add('real');b.firstChild.append(el('span','dot'))}
-  if(note(a))b.setAttribute('aria-label',a.name+', '+a.artist+note(a));
+  const b=el('button',isReal(a)?'cover real':'cover',cover(a),el('b','',a.name),el('span','',a.artist));
+  b.setAttribute('aria-label',a.name+', '+a.artist+note(a));
   b.dataset.id=a.id;paint(b,a);wantTint(a);b.onclick=()=>open_(a,b);
-  const v=hash(a.name+a.id);if(v%3===0)b.classList.add('pair');
-  b.style.setProperty('--r2',(v%9-4)*.7+'deg');b.style.setProperty('--x2',v%7-3+'px');
   return b;
 }
+const fronts=cells=>el('div','bay',el('div','fronts',...cells));
 const bay=content=>el('div','bay',content,el('div','board'));
 // Verteilt CDs auf Fächer, bis die Breite voll ist
 function rackBays(items,width,letters){
@@ -1416,7 +1427,7 @@ function towers(items,letters){
 function frontBays(items,per,letters){
   const bays=[];let current='';
   for(let i=0;i<items.length;i+=per){
-    const part=items.slice(i,i+per),b=bay(el('div','fronts',...part.map(front)));
+    const part=items.slice(i,i+per),b=fronts(part.map(front));
     if(letters)for(const a of part)if(letter(a)!==current){current=letter(a);b.dataset.l=(b.dataset.l||'')+current}
     bays.push(b);
   }
@@ -1503,31 +1514,78 @@ function fillBoxes(){
   $('box').replaceChildren(new Option('Alle Fächer',''),...(Object.keys(cds).length?[new Option('Nur echte CDs',REAL)]:[]),...allTags().map(n=>new Option(n,n)));
   $('box').value=v;if($('box').selectedIndex<0)$('box').value='';
 }
-// Merkstapel oben auf dem Regal
-let pileOpen=false;
-function drawPile(){
-  const box=$('pile'),byId=new Map(albums.map(a=>[a.id,a]));
-  const when=id=>stack[id]?.t||stack[id],away=id=>typeof stack[id]==='object'&&stack[id]?{...cdinfo[id],...stack[id],id,away:true,tracks:cdinfo[id]?.tracks||[],ids:cdinfo[id]?.ids||[]}:null;
-  const list=Object.keys(stack).sort((a,b)=>when(b)-when(a)).map(id=>byId.get(id)||away(id)).filter(Boolean),day=dayCd(list),today=day&&ofKind(day)&&kindNow()!=='lp'?day:null;
-  box.hidden=!list.length&&!today||!!guest||!!only||showHidden||!!feeling||!!$('q').value||!!$('box').value||!!$('lang').value;
-  if(box.hidden)return box.replaceChildren();
-  const parts=[];
-  if(list.length){
-    const shown=pileOpen?list:list.slice(0,3),note=el('p','','Merkstapel');
-    if(list.length>3){
-      const b=el('button','',pileOpen?'Weniger':'Alle '+list.length);b.onclick=()=>{pileOpen=!pileOpen;drawPile()};
-      note.append(b);
-    }
-    parts.push(el('div','heap',note,el('div','stack',...shown.map(a=>{
-      const b=lying(a,'',el('b','',a.artist),el('span','',a.name));b.onclick=()=>open_(a,b);swipe(b,()=>takeOff(a));return b;
-    }))));
-  }
+/* ===== Entdecken ===== */
+function pileList(){
+  const byId=new Map(albums.map(a=>[a.id,a])),when=id=>stack[id]?.t||stack[id];
+  const away=id=>typeof stack[id]==='object'&&stack[id]?{...cdinfo[id],...stack[id],id,away:true,tracks:cdinfo[id]?.tracks||[],ids:cdinfo[id]?.ids||[]}:null;
+  return Object.keys(stack).sort((a,b)=>when(b)-when(a)).map(id=>byId.get(id)||away(id)).filter(Boolean);
+}
+// Cover zum Wischen. remove: Kreuz in der Ecke
+function strip(name,list,removeText,remove){
+  const s=el('div','strip',...list.map(a=>{
+    const b=front(a),x=el('button','x',icon('close'));b.onclick=()=>{order=list;open_(a,b)};
+    x.setAttribute('aria-label',a.name+removeText);x.onclick=()=>remove(a);
+    return el('div','tile',b,x);
+  }));
+  s.dataset.name=name;return s;
+}
+function drawFind(){
+  const box=$('find'),pile=pileList(),today=dayCd(pile),fresh=freshList(),mine=albums.filter(a=>!isHidden(a)),parts=[];
+  const section=(title,extra,...kids)=>parts.push(el('section','',el('div','title',el('h2','',title),extra?el('span','',extra):null),...kids));
+  const at=Object.fromEntries([...box.querySelectorAll('.strip')].map(s=>[s.dataset.name,s.scrollLeft]));
   if(today){
-    const b=el('button',list.length?'day':'day alone',jewel(today,today.mid||today.img),el('span','',el('small','','CD des Tages'),el('b','',today.name),el('span','',today.artist)));
-    b.dataset.id=today.id;b.setAttribute('aria-label','CD des Tages: '+today.artist+', '+today.name);paint(b,today);wantTint(today);b.onclick=()=>open_(today,b);
+    const b=el('button','day',cover(today),el('span','',el('small','','CD des Tages'),el('b','',today.name),el('span','',today.artist)));
+    b.dataset.id=today.id;b.setAttribute('aria-label','CD des Tages: '+today.artist+', '+today.name);paint(b,today);wantTint(today);b.onclick=()=>{order=[];open_(today,b)};
     parts.push(b);
   }
-  box.replaceChildren(...parts);
+  section('Merkstapel',pile.length?pile.length+(pile.length===1?' Album':' Alben'):'',pile.length?strip('pile',pile,' vom Merkstapel nehmen',takeOff):el('p','','Noch leer. Öffne ein Album und tippe auf das Stapel-Symbol.'));
+  if(fresh.length)section('Neu von deinen Künstlern','',strip('fresh',fresh,' nicht mehr zeigen',a=>{latest.off.push(a.dz);store.set('cdnews',latest);drawFind()}));
+  if(mine.length){
+    section('Wonach ist dir?','',...moodTiles(mine));
+    const b=el('button','',el('span','',el('b','','Rückblick'),el('small','','Deine Sammlung in Zahlen')),icon('stats'));b.id='statsbtn';b.onclick=showStats;parts.push(b);
+  }
+  box.replaceChildren(...parts);order=[];
+  for(const s of box.querySelectorAll('.strip'))s.scrollLeft=at[s.dataset.name]||0;
+}
+// Neue Alben der Künstler im Regal, laut Deezer. Jeder Künstler wird höchstens einmal in der Woche nachgesehen.
+// by: {Künstler: {id bei Deezer, t}}, list: gefundene Alben, off: weggetippte
+const latest={by:{},list:[],off:[],...store.get('cdnews')},YEAR=365*864e5;
+const freshList=()=>{
+  const mine=[...ownShelf(),...wishList()];
+  return latest.list.filter(x=>!latest.off.includes(x.dz)&&Date.parse(x.d)>Date.now()-YEAR&&!mine.some(a=>likeness(a,x))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,20)
+    .map(x=>({...x,id:'dz-'+x.dz,mid:x.img,tracks:[],ids:[],fresh:true}));
+};
+let digging=false;
+async function loadNews(){
+  if(digging||demo||guest||!navigator.onLine)return;
+  digging=true;
+  const by=new Map();
+  for(const a of ownShelf())if(!isHidden(a)&&!isVarious(a.artist)){
+    const k=plain(a.artist),x=by.get(k)||{k,name:a.artist,album:a,n:0};
+    x.n+=50+(score[a.id]||0)+(a.id in cds||a.id in lps?100:0);by.set(k,x);
+  }
+  const due=[...by.values()].sort((a,b)=>b.n-a.n).slice(0,80).filter(x=>!(latest.by[x.k]?.t>Date.now()-7*864e5)).slice(0,40);
+  let row=0,count=latest.list.length;
+  for(const x of due){
+    try{
+      let id=latest.by[x.k]?.id;
+      if(id===undefined){
+        // Über ein Album suchen, das im Regal steht. So trifft es auch bei gleichen Namen den richtigen Künstler.
+        const hits=(await deezer('search/album',{q:x.name+' '+bare(x.album.name),limit:10})).data.filter(r=>plain(r.artist.name)===x.k),title=t=>plain(bare(t)||t);
+        id=(hits.find(r=>title(r.title)===title(x.album.name))||hits[0])?.artist.id||0;await sleep(300);
+      }
+      const found=new Map();
+      if(id)for(const r of (await deezer('artist/'+id+'/albums',{limit:20})).data){
+        const t=Date.parse(r.release_date),k=plain(bare(r.title)||r.title);
+        if(['album','ep'].includes(r.record_type)&&t>Date.now()-YEAR&&t<=Date.now()&&issue(r.title)===r.title&&!found.has(k))found.set(k,{dz:r.id,name:r.title,artist:x.name,img:r.cover_big||r.cover_medium,thumb:r.cover_small,d:r.release_date});
+      }
+      latest.list=latest.list.filter(y=>plain(y.artist)!==x.k).concat(...found.values());
+      latest.by[x.k]={id,t:Date.now()};store.set('cdnews',latest);row=0;
+      if(latest.list.length!==count&&view==='find'&&!guest){count=latest.list.length;redraw()}
+    }catch{if(++row>=3)break}
+    await sleep(300);
+  }
+  digging=false;
 }
 // Jeden Tag eine andere CD, am liebsten eine, die zwei Monate nicht lief. Sie bleibt bis Mitternacht dieselbe.
 function dayCd(pile){
@@ -1542,101 +1600,85 @@ function dayCd(pile){
 }
 function takeOff(a){
   const when=stack[a.id];
-  delete stack[a.id];changed('stack');drawPile();
+  delete stack[a.id];changed('stack');redraw();
   toast('Vom Merkstapel genommen: '+a.name,()=>{stack[a.id]=when;changed('stack');redraw()});
 }
-// Zur Seite wischen. Senkrechtes Wischen scrollt weiter die Seite.
-function swipe(node,remove){
-  let x0=0,dx=0,t0=0,on=false,moved=false;
-  const place=()=>{node.style.transform=dx?`translateX(${dx}px) rotate(${dx/60}deg)`:'';node.style.opacity=dx?1-Math.min(.7,Math.abs(dx)/320):''};
-  node.addEventListener('pointerdown',e=>{if(e.button)return;on=true;moved=false;dx=0;x0=e.clientX;t0=e.timeStamp;node.style.transition='none'});
-  node.addEventListener('pointermove',e=>{
-    if(!on)return;
-    dx=e.clientX-x0;
-    if(!moved&&Math.abs(dx)<8){dx=0;return}
-    if(!moved){moved=true;node.setPointerCapture(e.pointerId)}
-    place();
-  });
-  const end=e=>{
-    if(!on)return;
-    on=false;node.style.transition='';
-    const quick=Math.abs(dx)>30&&Math.abs(dx)/Math.max(1,e.timeStamp-t0)>.5;
-    if(e.type==='pointerup'&&moved&&(Math.abs(dx)>90||quick)){
-      dx=Math.sign(dx)*innerWidth;place();setTimeout(remove,180);
-    }else{dx=0;place()}
-  };
-  node.addEventListener('pointerup',end);node.addEventListener('pointercancel',end);
-  // Nach dem Wischen soll sich die CD nicht zusätzlich öffnen
-  node.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();e.preventDefault();moved=false}},true);
-}
-let toastTimer;
-function toast(text,undo){
-  const b=el('button','','Rückgängig');
-  b.onclick=()=>{$('toast').hidden=true;undo()};
-  $('toast').replaceChildren(el('span','',text),b);$('toast').hidden=false;
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,6000);
-}
+// Kurzer Hinweis mit „Rückgängig“
+const toast=(text,undo)=>announce({head:text,undo:()=>{undo();return null}});
 // Bestätigt oben, dass etwas hinzugefügt wurde, und verschwindet von selbst. Antippen blendet es sofort aus.
 let addedTimer;
 function announce({head,name,extra='',img,lp,undo}){
-  const box=$('added'),a={id:'',name,artist:'',wish:true,lp},pic=el('div','pic',jewel(a,img),el('span','ok',icon('check')));
+  const box=$('added'),a={id:'',name:name||'',artist:'',wish:true,lp,img},pic=name?el('div','pic',cover(a),el('span','ok',icon('check'))):null;
   const hide=()=>{clearTimeout(addedTimer);box.classList.add('gone');addedTimer=setTimeout(()=>box.hidden=true,300)},wait=ms=>{clearTimeout(addedTimer);addedTimer=setTimeout(hide,ms)};
-  paint(pic,a);
-  const text=el('div','text',el('b','',head),el('span','name',name),extra?el('small','',extra):null),parts=[pic,text];
+  if(pic)paint(pic,a);
+  const text=el('div','text',el('b','',head),name?el('span','name',name):null,extra?el('small','',extra):null),parts=pic?[pic,text]:[text];
   if(undo){
     const b=el('button','','Rückgängig');
     b.onclick=async e=>{
-      e.stopPropagation();b.disabled=true;clearTimeout(addedTimer);const more=(await undo()).trim();redraw();
-      pic.remove();b.remove();text.replaceChildren(el('b','','Wieder entfernt'),el('span','name',name),...(more?[el('small','',more)]:[]));wait(more?8000:3000);
+      e.stopPropagation();b.disabled=true;clearTimeout(addedTimer);let more=await undo();redraw();
+      if(more===null)return hide();
+      more=more.trim();pic.remove();b.remove();text.replaceChildren(el('b','','Wieder entfernt'),el('span','name',name),...(more?[el('small','',more)]:[]));wait(more?8000:3000);
     };
     parts.push(b);
   }
   // Neu einsetzen, damit die Bewegung auch beim zweiten Mal läuft
   box.hidden=true;box.classList.remove('gone');box.onclick=hide;box.replaceChildren(...parts);void box.offsetWidth;
-  // Das Plus bleibt frei, sonst träfe ein schneller zweiter Tipp „Rückgängig“
-  const under=$('addbtn').getBoundingClientRect().bottom;box.style.top=under>0?under+10+'px':'';box.hidden=false;
+  box.hidden=false;
   wait(extra?8000:5000);
 }
+const perRow=(width,small)=>Math.max(2,Math.floor(width/(width>=700?150:small)));
 let drawnWidth=0,order=[]; // order: Alben in der gezeigten Reihenfolge, zum Weiterwischen
 // Titel und Knöpfe oben. Aus Familienregal und Ausgeblendetem führt „Mein Regal“ zurück.
-function drawHead(wishes){
-  const away=!!guest||showHidden;
-  $('title').textContent=guest?(wishes?'Wünsche von ':'Regal von ')+guest.name:wishes?'Wünsche':showHidden?'Ausgeblendet':'CD-Regal';
-  $('home').hidden=!away;$('statsbtn').hidden=away;$('setbtn').hidden=showHidden;
-  $('addbtn').hidden=demo||away||!store.get('tok');
+function drawHead(page=pageNow()){
+  const away=!!guest||showHidden,shelf=page==='shelf',rack=view!=='covers';
+  $('title').textContent=guest?(guest.wish?'Wünsche von ':'Regal von ')+guest.name:showHidden?'Ausgeblendet':{shelf:'Regal',find:'Entdecken',wish:'Wünsche',family:'Familie'}[page];
+  $('home').hidden=!away;$('setbtn').hidden=showHidden;$('viewbtn').hidden=!shelf;$('searchbtn').hidden=!shelf&&page!=='wish';
+  $('viewbtn').replaceChildren(icon(rack?'covers':'rack'));$('viewbtn').title=rack?'Cover zeigen':'Rücken zeigen';$('viewbtn').setAttribute('aria-label',$('viewbtn').title);
+  const tab=guest?'family':shelf?'rack':page;
+  for(const b of tabs){b.setAttribute('aria-pressed',b.dataset.v===tab);b.hidden=demo&&b.dataset.v==='family'}
+  $('nav').hidden=!!guest&&!linked()&&!library.length;
+  $('addbtn').hidden=demo||away||!store.get('tok');$('addbtn').setAttribute('aria-label',page==='wish'?'Wunsch eintragen':'Eintragen, was du wirklich besitzt');
 }
 // Nimmt den Hinweis auf ein leeres Regal zurück, sobald wieder etwas zu sehen ist
 function sayFound(){if(/^(Dazu|Du hast nichts|Dein Regal)/.test($('status').textContent))say('')}
 function render(){
-  const look=drawLook();
-  arrange();mixed=!wishing()&&albums.some(a=>hasLp(a)&&!isHidden(a));
-  const wishes=wishing();
-  $('filter').hidden=wishes;drawHead(wishes);$('addbtn').setAttribute('aria-label',wishes?'Wunsch eintragen':'Eintragen, was du wirklich besitzt');
-  $('wishbar').hidden=!wishes;
-  if(wishes)return drawWishes();
+  const look=drawLook(),page=pageNow(),shelf=page==='shelf';
+  arrange();mixed=shelf&&albums.some(a=>hasLp(a)&&!isHidden(a));
+  drawHead(page);
+  for(const id of ['find','family'])if(page!==id){$(id).hidden=true;$(id).replaceChildren()}else $(id).hidden=false;
+  $('row').hidden=!shelf;$('wishbar').hidden=page!=='wish';
+  if(!shelf){
+    for(const id of ['compare','picks','filters','reset'])$(id).hidden=true;
+    $('filter').setAttribute('aria-expanded',false);sayFound();crate=null;
+    if(page==='wish')return drawWishes();
+    $('shelf').replaceChildren();$('count').textContent='';
+    if(page==='find')drawFind();else if(!$('family').childElementCount)drawFamily();
+    return;
+  }
   drawKinds();drawCompare();fillBoxes();guessLangs();
   const sort=$('sort').value,covers=view==='covers',groupOf={genre,decade}[sort]||(()=>''),letters=sort==='az';
   const filtered=!!(only||$('q').value||$('box').value||$('lang').value||feeling&&feeling!=='*'||versus);
-  $('filter').classList.toggle('active',sort!=='az'||!!$('box').value||!!$('lang').value);
+  $('filter').classList.toggle('active',!!$('box').value||!!$('lang').value);$('filter').firstChild.textContent=$('sort').selectedOptions[0].text;
+  $('moodbtn').firstChild.textContent=feeling&&feeling!=='*'?'Stimmung: '+feeling:'Alle Stimmungen';$('moodbtn').setAttribute('aria-pressed',!!feeling);
   const list=matches(showHidden).sort((a,b)=>(SORT[sort]?.(a,b)||0)||byName(a,b));
   const total=albums.filter(a=>isHidden(a)===showHidden&&ofKind(a)).length;
   $('count').textContent=albums.length?(filtered?list.length+' von ':'')+amount(total)+(showHidden?' ausgeblendet':''):'';
   $('reset').hidden=!!list.length||!filtered;
   drawnWidth=$('shelf').clientWidth;
-  drawPicks(list);drawPile();order=list;crate=null;
+  drawPicks(list);order=list;crate=null;
   if(!list.length){$('shelf').replaceChildren();if(albums.length)if(!busy)say(filtered?'Dazu steht nichts im Regal.':showHidden?'Du hast nichts ausgeblendet.':'Dein Regal ist noch leer.');return}
   sayFound();
 
   if(look==='kiste'&&!covers){
     crate=crateOf(list,a=>groupOf(a)||(letters?letter(a):''),letters);$('shelf').replaceChildren(crate.root);crate.size();return;
   }
-  const cols=drawnWidth>=760?2:1,width=(drawnWidth-16*(cols+1))/cols,per=Math.max(2,Math.floor(width/(kindNow()==='lp'?150:112)));
+  const cols=drawnWidth>=760&&!covers?2:1,width=(drawnWidth-16*(cols+1))/cols,per=perRow(width,kindNow()==='lp'?150:112);
   const groups=new Map();
   for(const a of list){const g=groupOf(a);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(a)}
   const units=[...groups].map(([g,items])=>{
     const unit=el('div','unit '+(covers?'front':'rack')),bays=covers?frontBays(items,per,letters):look==='stapel'?towers(items,letters):rackBays(items,width,letters);
     unit.style.setProperty('--cols',cols);unit.style.setProperty('--per',per);
-    while(bays.length%cols)bays.push(bay(el('div',covers?'fronts':'row')));
+    while(bays.length%cols)bays.push(bay(el('div','row')));
     if(g){unit.classList.add('named');unit.append(el('div','sign',el('h2','',g),el('span','',amount(items.length))))}
     unit.append(...bays);
     if(letters)rail(unit);
@@ -1652,15 +1694,14 @@ new ResizeObserver(()=>{if(Math.abs($('shelf').clientWidth-drawnWidth)>1)redraw(
 function drawKinds(){
   const box=$('kinds');box.hidden=!mixed||showHidden;
   if(box.hidden)return box.replaceChildren();
-  box.replaceChildren(el('div','seg',...[['','Alles'],['cd','CDs'],['lp','Platten']].map(([k,t])=>{
+  box.replaceChildren(...[['','Alles'],['cd','CDs'],['lp','Platten']].map(([k,t])=>{
     const b=el('button','',t);b.setAttribute('aria-pressed',kind===k);
     b.onclick=()=>{kind=k;prefs.kind=k;store.set('prefs',prefs);picks=[];render()};return b;
-  })));
+  }));
 }
 
 /* ===== Wunschliste ===== */
-const wishing=()=>guest?!!guest.wish:view==='wish';
-const leaveWishes=()=>{if(view==='wish')setView(prefs.view==='covers'?'covers':'rack')};
+const toShelf=()=>{if(!isShelf())setView(prefs.view==='covers'?'covers':'rack')};
 function wishList(){
   const lib=new Map(library.map(a=>[a.id,a]));
   return Object.entries(wish).map(([id,w])=>{
@@ -1684,18 +1725,15 @@ function wishFront(a){
   return b;
 }
 function drawWishes(){
-  for(const id of ['compare','kinds','picks','pile'])$(id).hidden=true;
-  $('filters').hidden=$('reset').hidden=true;$('filter').setAttribute('aria-expanded',false);$('moodbtn').setAttribute('aria-pressed',false);
   const every=guest?albums:wishList(),list=every.filter(searched());
   $('count').textContent=every.length?every.length+(every.length===1?' Wunsch':' Wünsche'):'';
   if(every.length&&!list.length)say('Dazu steht nichts auf der Liste.');else sayFound();
   drawWishBar(every.length);
-  drawnWidth=$('shelf').clientWidth;order=list;crate=null;
+  drawnWidth=$('shelf').clientWidth;order=list;
   if(!list.length)return $('shelf').replaceChildren();
-  const cols=drawnWidth>=760?2:1,per=Math.max(2,Math.floor((drawnWidth-16*(cols+1))/cols/150)),unit=el('div','unit front wishes'),bays=[];
-  for(let i=0;i<list.length;i+=per)bays.push(bay(el('div','fronts',...list.slice(i,i+per).map(wishFront))));
-  while(bays.length%cols)bays.push(bay(el('div','fronts')));
-  unit.style.setProperty('--cols',cols);unit.style.setProperty('--per',per);unit.append(...bays);
+  const per=perRow(drawnWidth-32,150),unit=el('div','unit front wishes');
+  for(let i=0;i<list.length;i+=per)unit.append(fronts(list.slice(i,i+per).map(wishFront)));
+  unit.style.setProperty('--per',per);
   $('shelf').replaceChildren(unit);
 }
 function drawWishBar(n,message=''){
@@ -1708,7 +1746,7 @@ function drawWishBar(n,message=''){
     return;
   }
   const run=(b,job)=>attempt(b,job,t=>drawWishBar(n,t));
-  if(!n&&!opts.wished){text.textContent='Noch keine Wünsche. Tippe oben auf das Plus, oder öffne ein Album und tippe auf die drei Punkte.';return}
+  if(!n&&!opts.wished){text.textContent='Noch keine Wünsche. Tippe unten auf das Plus, oder öffne ein Album und tippe auf die drei Punkte.';return}
   if(demo||!linked()){text.textContent='';return}
   if(opts.wished){
     const send=el('button','main','Link verschicken'),off=el('button','','Teilen beenden');
@@ -1815,7 +1853,7 @@ function fly(g,p,back,done){
 let away=null; // der leere Platz im Regal, solange die CD offen ist
 const vacate=n=>{if(away)away.style.visibility='';away=n||null;if(away)away.style.visibility='hidden'};
 const onView=n=>{const r=(n.querySelector('.jewel')||n).getBoundingClientRect();return r.width>0&&r.bottom>$('tools').getBoundingClientRect().bottom+20&&r.top<innerHeight-60};
-const placeOf=id=>[...document.querySelectorAll(['#shelf','#picks','#pile'].map(s=>s+' [data-id="'+CSS.escape(id)+'"]').join())];
+const placeOf=id=>[...document.querySelectorAll(['#shelf','#picks','#find'].map(s=>s+' [data-id="'+CSS.escape(id)+'"]').join())];
 // Beim Schließen fliegt die CD zurück an ihren Platz, falls der zu sehen ist
 let landing=null;
 $('case').close=function(){
@@ -1971,12 +2009,27 @@ function open_(a,from,next=false){
   const day=!guest&&a.added?new Date(a.added).toLocaleDateString('de-DE'):'';
   const meta=a.manual?'Von Hand eingetragen':(a.id in cds||a.id in lps)&&!library.some(x=>x.id===a.id)?(a.id in cds?'Echte CD':'Schallplatte')+(day?', eingetragen am '+day:''):a.saved?'In deiner Bibliothek'+(day?' seit '+day:''):a.tracks.length+' gelikte Songs'+(day?', der erste am '+day:'');
   let listen;
-  if(!a.demo&&!a.manual){listen=el('a','btn play',icon('play'),'In Spotify hören');listen.href=web+'album/'+a.id;listen.target='_blank';listen.rel='noopener'}
-  const list=el('ol'),fill=()=>list.replaceChildren(...a.tracks.map((t,i)=>{
-    const id=a.ids?.[i],row=el(id?'a':'div','track',el('small','',String(i+1)),el('span','',t),id?icon('play'):null);
-    if(id){row.href=web+'track/'+id;row.target='_blank';row.rel='noopener'}
+  if(!a.demo&&!a.manual&&!a.fresh){listen=el('a','btn play',icon('play'),'In Spotify hören');listen.href=web+'album/'+a.id;listen.target='_blank';listen.rel='noopener'}
+  if(a.fresh){listen=el('a','btn play','Bei Spotify suchen');listen.href=web+'search/'+encodeURIComponent(a.artist+' '+a.name);listen.target='_blank';listen.rel='noopener'}
+  // Ein Song: Der Titel führt zu Spotify, der Knopf spielt die Hörprobe
+  const list=el('ol'),source=el('p','meta');source.setAttribute('role','status');let samples=new Map();
+  const fill=()=>list.replaceChildren(...a.tracks.map((t,i)=>{
+    const id=a.ids?.[i],name=el(id?'a':'span','',t),url=samples.get(songKey(t)),row=el('div','track',el('small','',String(i+1)),name);
+    if(id){name.href=web+'track/'+id;name.target='_blank';name.rel='noopener'}
+    if(url){const b=el('button','sample',icon('play'));b.setAttribute('aria-label','Hörprobe: '+t);b.setAttribute('aria-pressed','false');b.onclick=()=>playSample(b,url,m=>source.textContent=m);row.append(b)}
     return el('li','',row);
   }));
+  // Erst kurz warten, damit schnelles Weiterwischen keine Anfragen kostet
+  if(!a.demo)setTimeout(async()=>{
+    const open=()=>dlg.open&&dlg.album===a;
+    if(!open())return;
+    try{
+      const found=await findSamples(a);if(!open())return;
+      if(a.fresh&&!a.tracks.length)a.tracks=found.map(t=>t.title);
+      samples=new Map(found.filter(t=>/^https:\/\//.test(t.preview)).map(t=>[songKey(t.title),t.preview]));fill();
+      if(list.querySelector('.sample'))source.textContent='Hörproben von Deezer, je 30 Sekunden';
+    }catch{} // dann eben ohne Hörproben
+  },500);
   fill();
   // Aus einem Familienregal auf den eigenen Merkstapel. Hat man das Album selbst, kommt das eigene drauf.
   let keep=null;
@@ -1992,7 +2045,12 @@ function open_(a,from,next=false){
   if(a.away){
     keep=el('button','btn keep','Vom Merkstapel nehmen');keep.onclick=()=>{dlg.close();takeOff(a)};
   }
-  if(!a.tracks.length&&!a.manual&&!a.demo&&!guest&&store.get('tok')){
+  if(a.fresh){
+    const draw=()=>keep.textContent=a.id in wish?'Von der Wunschliste nehmen':'Auf die Wunschliste';
+    keep=el('button','btn keep');draw();
+    keep.onclick=()=>{if(a.id in wish){delete wish[a.id];changed('wish')}else addWish(a.id,{...a,manual:true},!!prefs.lp);draw()};
+  }
+  if(!a.tracks.length&&!a.manual&&!a.fresh&&!a.demo&&!guest&&store.get('tok')){
     api('https://api.spotify.com/v1/albums/'+encodeURIComponent(a.id)).then(d=>{
       keepCd(d);
       Object.assign(a,{tracks:cdinfo[a.id].tracks,ids:cdinfo[a.id].ids});fill();
@@ -2000,11 +2058,11 @@ function open_(a,from,next=false){
   }
   const menu=a.wish&&!guest?wishMenu(a,dlg):el('div','menu',el('div','list',...real,wishBtn),...extra,el('div','list',feelRow,genreRow,yearRow,langRow,tagRow),mine,el('div','list',...hideRow,a.manual?hideBtn('Eintrag löschen',null):null),el('p','meta',meta));menu.hidden=true;
   more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden)};
-  if(guest||a.away)more.hidden=pileBtn.hidden=true;
+  if(guest||a.away||a.fresh)more.hidden=pileBtn.hidden=true;
   if(a.wish){pileBtn.hidden=true;keep=guest&&!ownLink()?giftBox(a):null}
-  dlg.leave=()=>{if(!a.wish)add()};
+  dlg.leave=()=>{stopSample();if(!a.wish)add()};
   dlg.onclose=()=>{dlg.leave();vacate();render();land(a,dlg.moved)};
-  dlg.replaceChildren(el('div','grip'),closer(dlg),stage,el('div','head',el('div','',title,el('p','artist',a.artist+(a.from?' (aus dem Regal von '+a.from+')':a.wish?' (als '+thing(a.lp)+')':''))),pileBtn,more),menu,...(listen?[listen]:[]),...(keep?[keep]:[]),list);
+  dlg.replaceChildren(el('div','grip'),closer(dlg),stage,el('div','head',el('div','',title,el('p','artist',a.artist+(a.from?' (aus dem Regal von '+a.from+')':a.wish?' (als '+thing(a.lp)+')':a.fresh?' (erschienen am '+new Date(a.d).toLocaleDateString('de-DE')+')':''))),pileBtn,more),menu,...(listen?[listen]:[]),...(keep?[keep]:[]),list,source);
   if(next){stage.classList.add('landed');vacate(placeOf(a.id).find(onView))}
   else dlg.showModal();
   dlg.focus();dlg.scrollTop=0;
@@ -2015,6 +2073,31 @@ function open_(a,from,next=false){
   fly(g,p,false,()=>stage.classList.replace('wait','landed'));
 }
 
+/* ===== Hörproben von Deezer ===== */
+const songKey=t=>plain(bare(t)||t);
+async function findSamples(a){
+  let id=a.dz||/^dz-(\d+)$/.exec(a.id)?.[1];
+  if(!id){
+    const who=isVarious(a.artist)?'':a.artist,title=t=>plain(issue(bare(t)||t));
+    const hits=(await deezer('search/album',{q:(who+' '+(bare(a.name).trim()||a.name)).trim(),limit:10})).data.filter(r=>!who||plain(r.artist.name)===plain(who)||norm(who)&&norm(r.artist.name).includes(norm(who)));
+    id=(hits.find(r=>title(r.title)===title(a.name))||who&&hits[0])?.id;
+  }
+  return id?(await deezer('album/'+id+'/tracks',{limit:100})).data||[]:[];
+}
+let player=null,playing=null;
+function stopSample(){
+  if(!playing)return;
+  const b=playing;playing=null;player.pause();
+  b.classList.remove('on');b.setAttribute('aria-pressed','false');b.replaceChildren(icon('play'));
+}
+function playSample(b,url,tell){
+  if(playing===b)return stopSample();
+  stopSample();player||=new Audio();playing=b;
+  b.classList.add('on');b.setAttribute('aria-pressed','true');b.style.setProperty('--p',0);b.replaceChildren(icon('pause'));
+  player.ontimeupdate=()=>{if(playing===b&&player.duration)b.style.setProperty('--p',player.currentTime/player.duration*100)};
+  player.onended=stopSample;player.src=url;
+  player.play().catch(()=>{if(playing===b){stopSample();tell('Die Hörprobe lässt sich gerade nicht abspielen.')}});
+}
 // Schneidet die Mitte quadratisch aus und legt das Bild online ab, damit alle Geräte es sehen
 async function savePhoto(file){
   let img;try{img=await createImageBitmap(file)}catch{throw Error('Das Bild lässt sich nicht öffnen.')}
@@ -2060,7 +2143,7 @@ function openStats(first){
 
   const best=mine.filter(a=>score[a.id]).sort((a,b)=>score[b.id]-score[a.id]).slice(0,6),one=best[0];
   if(one)cards.push(card('best wide','',
-    open(el('button','one',jewel(one,one.mid||one.img),el('span','',el('small','','Am meisten gehört'),el('b','',one.name),el('small','',one.artist))),one,'Meistgehört'),
+    open(el('button','one',cover(one),el('span','',el('small','','Am meisten gehört'),el('b','',one.name),el('small','',one.artist))),one,'Meistgehört'),
     best.length>1?el('div','after',...best.slice(1).map((a,i)=>open(el('button','',art(a)),a,'Platz '+(i+2)))):null));
 
   const artists=group(a=>a.artist);for(const n of artists.keys())if(isVarious(n))artists.delete(n);
@@ -2082,11 +2165,11 @@ function openStats(first){
 
   const kinds=group(genre),noGenre=kinds.get(NOGENRE)?.length||0;kinds.delete(NOGENRE);
   const lead=top(kinds,5),people=top(new Map([...artists].filter(([,l])=>l.length>1)),5);
-  if(lead.length||noGenre)cards.push(card(people.length?'':'wide','Genres',el('div','rows',...lead.map(([name,list])=>{
+  if(lead.length)cards.push(card(people.length?'':'wide','Genres',el('div','rows',...lead.map(([name,list])=>{
     const bar=el('i');bar.style.width=list.length/lead[0][1].length*100+'%';
     return show(el('button','',el('span','',name),el('small','',num(list.length)),bar),name,list,a=>genre(a)===name);
   })),noGenre?el('p','',num(noGenre)+' noch ohne Genre'):null));
-  if(people.length)cards.push(card(lead.length||noGenre?'':'wide','Künstler',el('div','rows who',...people.map(([name,list])=>
+  if(people.length)cards.push(card(lead.length?'':'wide','Künstler',el('div','rows who',...people.map(([name,list])=>
     show(el('button','',art(list[0]),el('span','',name),el('small','',num(list.length))),name,list,a=>a.artist===name)))));
 
   // Ab zwei Spalten: eine einzelne letzte Karte geht über die ganze Breite
@@ -2096,31 +2179,42 @@ function openStats(first){
   dlg.classList.toggle('grow',!!first);
   if(one)paint(dlg,one);else dlg.style.removeProperty('--c');
 }
-$('statsbtn').onclick=async()=>{
+async function showStats(){
   if(!albums.length)return;
   openStats(true);$('stats').scrollTop=0;
   if(demo||!navigator.onLine||busy)return;
   const had=Object.keys(genres).length;
   await loadGenres();
   if($('stats').open&&Object.keys(genres).length!==had){const y=$('stats').scrollTop;openStats();$('stats').scrollTop=y}
-};
+}
 
 /* ===== Bedienung ===== */
-function show(){
-  $('setup').hidden=true;$('tools').hidden=$('nav').hidden=false;
-  drawHead(wishing());
-  $('nav').hidden=!!guest?.wish;$('nav').querySelector('[data-v=wish]').hidden=!!guest;
-}
-function remember(){if(view!=='wish')prefs.view=view;if(!guest)prefs.sort=$('sort').value;store.set('prefs',prefs)}
+function show(){started=true;$('setup').hidden=true;$('nav').hidden=false;drawHead()}
+function remember(){if(isShelf())prefs.view=view;if(!guest)prefs.sort=$('sort').value;store.set('prefs',prefs)}
 function restoreSort(){$('sort').value=prefs.sort||'az';if($('sort').selectedIndex<0)$('sort').value='az'}
+// Suchfeld im Kopf öffnen oder schließen. Beim Schließen ist die Suche wieder leer.
+function seek(on){
+  $('q').hidden=!on;if(!on)$('q').value='';
+  document.querySelector('header').classList.toggle('finding',on);
+  $('searchbtn').replaceChildren(icon(on?'close':'search'));$('searchbtn').title=on?'Suche schließen':'Suchen';$('searchbtn').setAttribute('aria-label',$('searchbtn').title);
+}
+$('searchbtn').onclick=()=>{const on=$('q').hidden,had=!!$('q').value;seek(on);if(on)$('q').focus();else if(had)render()};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('q').blur();if(e.key==='Escape')$('searchbtn').click()};
 $('q').oninput=render;
 $('box').onchange=$('lang').onchange=render;
 $('sort').onchange=()=>{remember();render();if($('sort').value==='genre')loadGenres();if(needYears()&&store.get('tok'))refresh(true)};
 $('filter').onclick=()=>{const f=$('filters');f.hidden=!f.hidden;$('filter').setAttribute('aria-expanded',!f.hidden)};
-$('reset').onclick=()=>{versus='';only=null;$('q').value=$('box').value=$('lang').value='';setMood('')};
-const viewButtons=document.querySelectorAll('nav [data-v]');
-function setView(v){view=v;viewButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
-viewButtons.forEach(b=>b.onclick=()=>{setView(b.dataset.v);remember();render();scrollTo(0,0)});
+$('reset').onclick=()=>{versus='';only=null;seek(false);$('box').value=$('lang').value='';setMood('')};
+const tabs=document.querySelectorAll('nav [data-v]');
+function setView(v){view=v}
+for(const b of tabs)b.onclick=()=>{
+  const v=b.dataset.v;
+  if(guest)goHome();
+  seek(false);showHidden=false;
+  if(v==='rack')toShelf();else setView(v);
+  render();scrollTo(0,0);if(v==='find')loadNews();
+};
+$('viewbtn').onclick=()=>{setView(view==='covers'?'rack':'covers');remember();render();scrollTo(0,0)};
 // Nach unten ziehen: auf der Seite neu laden, in der geöffneten CD schließen
 function drag(node,canStart,move,end){
   let x,y,d=0,on=false;
@@ -2134,7 +2228,7 @@ function drag(node,canStart,move,end){
   const stop=e=>{if(on){on=false;end(e.type==='touchend'?d:0)}};
   node.addEventListener('touchend',stop);node.addEventListener('touchcancel',stop);
 }
-drag(document,e=>!document.querySelector('dialog[open]')&&!guest&&!loading&&scrollY<=0&&!$('tools').hidden&&!e.target.closest('input,select,nav,#rail'),
+drag(document,e=>!document.querySelector('dialog[open]')&&!guest&&!loading&&scrollY<=0&&started&&!e.target.closest('input,select,nav,#rail'),
   d=>{$('pull').style.height=Math.min(d/2,60)+'px';$('pull').textContent=d>110?'↻':'↓'},
   d=>{$('pull').style.height='0';if(d>110)refresh(true)});
 // Alle Fenster schließen beim Tippen daneben und beim Herunterziehen
@@ -2156,7 +2250,7 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
 const LOOKS={holz:'Holz',wand:'Wand',stapel:'Stapel',farbe:'Farbe',kiste:'Kiste'};
 function drawLook(){
   const look=opts.look in LOOKS?opts.look:'holz';
-  document.documentElement.dataset.look=look==='kiste'?'holz':look; // gleiche Möbel, nur anders geblättert
+  document.documentElement.dataset.look=pageNow()!=='shelf'||view==='covers'?'klar':look==='kiste'?'holz':look; // die Kiste ist aus demselben Holz
   return look;
 }
 function sample(look){
@@ -2210,11 +2304,10 @@ function openSettings(message=''){
       go.onclick=()=>{prefs.save=true;store.set('prefs',prefs);store.set('reopen','settings');login()};
       ask.replaceChildren(el('p','','Dafür brauchst du einmal die Erlaubnis von Spotify. Danach geht es hier weiter.'),go);ask.hidden=false;
     });
-    const known=Object.keys(friends).length;
     parts.push(el('h3','','Regal'),el('div','list',likes,line('Ausgeblendete Alben',gone?String(gone):'Keine',away(()=>{resetView();showHidden=true;render()})),store.get('tok')?save:null),ask,
-      el('h3','','Teilen und Geräte'),el('div','list',line('Familie',known?known+(known===1?' Regal':' Regale'):'',away(()=>openFamily())),line('Geräte verbinden',code?'Verbunden':'',away(()=>openSync()))),
+      el('h3','','Geräte'),el('div','list',line('Geräte verbinden',code?'Verbunden':'',away(()=>openSync()))),
       el('h3','','Daten'),el('div','list',line('Daten sichern','',saveFile,false),line('Sicherung laden','',()=>$('file').click(),false),
-        line('App aktualisieren','Version 10.2',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
+        line('App aktualisieren','Version 11.0',async()=>{try{await fetch(redirect,{cache:'reload'})}catch{}location.reload()},false)));
   }
   const guide=part=>()=>location.href='anleitung/'+part;
   parts.push(el('h3','','Hilfe'),el('div','list',line('Anleitung','',guide('')),line('Auf dem iPhone installieren','',guide('#iphone')),line('Auf Android installieren','',guide('#android'))));
@@ -2246,7 +2339,7 @@ function cleanShelf(d){
     id:a.id,name:text(a.name),artist:text(a.artist)||'Unbekannt',img:pic(a.img),mid:pic(a.mid),thumb:pic(a.thumb),genre:text(a.genre)||undefined,y:+a.y>=1900&&+a.y<2200?Math.floor(a.y):0,
     moods:(Array.isArray(a.moods)?a.moods:[]).filter(m=>m in MOODS),tracks:(Array.isArray(a.tracks)?a.tracks:[]).map(text),ids:[],manual:!!a.manual,cd:!!a.cd,lp:a.lp==='only'?'only':!!a.lp}));
 }
-function resetView(){leaveWishes();versus='';only=null;feeling='';picks=[];showHidden=false;$('q').value=$('box').value=$('lang').value='';scrollTo(0,0)}
+function resetView(){toShelf();seek(false);versus='';only=null;feeling='';picks=[];showHidden=false;$('box').value=$('lang').value='';scrollTo(0,0)}
 async function visit(token,wishes=false){
   try{
     if(!/^[0-9a-f]{32}$/.test(token))throw Error('Dieser Link ist unvollständig.');
@@ -2260,7 +2353,7 @@ async function visit(token,wishes=false){
     if(known[token]!==name&&!(wishes&&ownLink())){known[token]=name;changed(wishes?'wishers':'friends')}
   }catch(e){
     say('');
-    if($('tools').hidden){goHome();say(e.message)}else openFamily(e.message);
+    if(started)openFamily(e.message);else{goHome();say(e.message)}
     return;
   }
   resetView();
@@ -2275,8 +2368,8 @@ function goHome(){
   restoreSort();
   $('box').hidden=false;
   if(!linked()&&!library.length){
-    $('shelf').replaceChildren();$('picks').replaceChildren();$('count').textContent='';
-    for(const id of ['tools','nav','home','statsbtn','setbtn','addbtn'])$(id).hidden=true;
+    started=false;$('shelf').replaceChildren();$('picks').replaceChildren();$('count').textContent='';
+    for(const id of ['row','filters','compare','wishbar','nav','home','searchbtn','viewbtn','setbtn'])$(id).hidden=true;
     $('title').textContent='CD-Regal';$('setup').hidden=false;return;
   }
   show();render();if(linked()&&!loading)refresh();
@@ -2291,17 +2384,21 @@ function sheet(id,heading,...kids){
   return dlg;
 }
 function openFamily(message=''){
+  if(guest)goHome();
+  setView('family');render();drawFamily(message);
+}
+function drawFamily(message=''){
   const note=el('p','note',message);note.setAttribute('role','status');
   const known=(box,what,wishes)=>Object.entries(own[box]).sort((a,b)=>a[1].localeCompare(b[1],'de')).map(([t,n])=>{
-    const go=el('button','',what+' von '+n),del=el('button','square',icon('close'));
-    go.onclick=()=>{$('family').close();visit(t,wishes)};
+    const go=el('button','who',el('span','face',(n.trim()[0]||'?').toUpperCase()),what+' von '+n),del=el('button','square',icon('close'));
+    go.onclick=()=>visit(t,wishes);
     del.setAttribute('aria-label',what+' von '+n+' aus der Liste nehmen');del.onclick=()=>{delete own[box][t];changed(box);openFamily()};
     return el('div','',go,del);
   });
   const rows=[...known('friends','Regal',false),...known('wishers','Wünsche',true)];
   const paste=el('input'),open=el('button','','Öffnen');
   paste.placeholder='Link einfügen';paste.setAttribute('aria-label','Link zu einem Regal');paste.autocomplete='off';
-  open.onclick=()=>{const t=paste.value.match(/[0-9a-f]{32}/)?.[0];if(!t){note.textContent='In dem Text steckt kein Link zu einem Regal.';return}$('family').close();visit(t,/wunsch=/.test(paste.value))};
+  open.onclick=()=>{const t=paste.value.match(/[0-9a-f]{32}/)?.[0];if(!t)return drawFamily('In dem Text steckt kein Link zu einem Regal.');visit(t,/wunsch=/.test(paste.value))};
 
   const name=el('input');name.value=opts.name||'';name.placeholder='z. B. Papa';name.maxLength=40;name.autocomplete='off';
   const link=()=>redirect+'?regal='+opts.shared;
@@ -2322,11 +2419,11 @@ function openFamily(message=''){
     mine.push(on);
   }
   name.onchange=()=>{opts.name=name.value.trim();changed('opts');publish()};
-  sheet('family','Familie',note,
-    ...(rows.length?[el('div','rows',...rows)]:[]),
-    el('h3','','Ein Regal ansehen'),el('div','form',el('div','addrow',paste,open)),
-    el('h3','','Mein Regal'),el('p','','Wer den Link hat, sieht deine Alben. Hörverlauf und Ausgeblendetes bleiben privat.'),
-    el('div','form',el('label','','Dein Name',name),...mine));
+  const section=(title,...kids)=>el('section','',el('h2','',title),...kids);
+  $('family').replaceChildren(...(message?[note]:[]),
+    ...(rows.length?[section('Regale und Wünsche',el('div','rows',...rows))]:[]),
+    section('Ein Regal ansehen',el('div','form',el('div','addrow',paste,open))),
+    ...(linked()?[section('Mein Regal',el('p','','Wer den Link hat, sieht deine Alben. Hörverlauf und Ausgeblendetes bleiben privat.'),el('div','form',el('label','','Dein Name',name),...mine))]:[]));
 }
 
 /* ===== Echte CDs eintragen: Barcode oder Suche ===== */
@@ -2629,7 +2726,8 @@ function openScan(message='',wishes=false){
       // Das Verzeichnis hat Cover und Titel gleich mitgeliefert
       hits.append(hitButton(img,name,(artist||'Verschiedene')+' (von Discogs, nicht zum Abspielen)',()=>guard(async()=>enter(artist||'Verschiedene',name,{img,tracks:(tracks||[]).slice(0,60)}))));
     }
-    manual.replaceChildren(el('h3','','Nicht dabei?'),a,n,other,ok);manual.hidden=false;
+    const extra=el('details','byhand',el('summary','',found.length?'Nicht dabei? Von Hand eintragen':'Von Hand eintragen',el('span','go')),el('div','form',a,n,other,ok));
+    extra.open=!hits.childElementCount;manual.replaceChildren(extra);manual.hidden=false;
   };
   const verdict=f=>f.hits?.length||f.tracks?.length?'Welche ist es?':f.name?'Diese CD gibt es nicht bei Spotify.':f.failed?'Nicht gefunden, aber nicht alle Verzeichnisse haben geantwortet. Versuch es gleich noch mal oder such die CD über den Namen.':'Diesen Barcode kennt kein Verzeichnis. Tipp Künstler oder Album ein.';
   const lookup=code=>guard(async()=>{
